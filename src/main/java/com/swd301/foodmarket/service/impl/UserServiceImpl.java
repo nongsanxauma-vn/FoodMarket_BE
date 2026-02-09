@@ -1,5 +1,13 @@
 package com.swd301.foodmarket.service.impl;
 
+import com.swd301.foodmarket.entity.Role;
+import com.swd301.foodmarket.entity.ShipperProfile;
+import com.swd301.foodmarket.entity.ShopProfile;
+import com.swd301.foodmarket.enums.RoleName;
+import com.swd301.foodmarket.enums.UserStatus;
+import com.swd301.foodmarket.repository.ShipperProfileRepository;
+import com.swd301.foodmarket.repository.ShopProfileRepository;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -18,6 +26,8 @@ import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.UserService;
 
 import java.util.List;
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
@@ -25,50 +35,115 @@ import java.util.List;
 public class UserServiceImpl implements UserService {
 
     UserRepository userRepository;
-
     RoleRepository roleRepository;
-
     UserMapper userMapper;
-
     PasswordEncoder passwordEncoder;
+    ShopProfileRepository shopProfileRepository;
+    ShipperProfileRepository shipperProfileRepository;
 
     @Override
-    public UserResponse createUser(UserCreationRequest request){
-        log.info("createUser");
-        if (userRepository.findByEmail(request.getEmail()).isPresent()){
+    @Transactional
+    public UserResponse createUser(UserCreationRequest request) {
+
+        log.info("Create user with email={}, role={}", request.getEmail(), request.getRole());
+
+        // 1. check email tồn tại
+        if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new AppException(ErrorCode.USER_EXISTED);
         }
 
+        // 2. map basic user
         User user = userMapper.toUser(request);
-        System.out.println("Creating user with email: " + request.getEmail());
-        System.out.println("Raw password: " + request.getPassword());
-        user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
-        // Set other fields from request as needed
-//    HashSet<Role> roles = new HashSet<>();
-//    roles.add(roleRepository.findByName("USER").orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND)));
+        user.setStatus(UserStatus.ACTIVE);
 
+        // 3. xác định role (nếu null -> BUYER)
+        RoleName roleName = request.getRole() != null
+                ? request.getRole()
+                : RoleName.BUYER;
+
+        Role role = roleRepository.findByName(roleName)
+                .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+
+        user.setRole(role);
+
+        // 4. save user trước
         User savedUser = userRepository.save(user);
+
+        // 5. tạo profile theo role
+        switch (roleName) {
+
+            case SHOP_OWNER -> {
+                ShopProfile shopProfile = ShopProfile.builder()
+                        .owner(savedUser)
+                        .shopName("TEMP_SHOP")
+                        .address("TEMP_ADDRESS")
+                        .ratingAverage(0)
+                        .build();
+            }
+
+            case SHIPPER -> {
+                ShipperProfile shipperProfile = ShipperProfile.builder()
+                        .user(savedUser)
+                        .status(UserStatus.ACTIVE)
+                        .build();
+                shipperProfileRepository.save(shipperProfile);
+            }
+
+            // BUYER / ADMIN → không cần profile riêng
+            default -> {}
+        }
+
         return userMapper.toUserResponse(savedUser);
     }
 
+
+
     @Override
     public UserResponse updateUser(Integer userId, UserUpdateRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Update user id={}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
+        userMapper.updateUser(user, request);
+
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            user.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
+
+        return userMapper.toUserResponse(userRepository.save(user));
     }
 
     @Override
     public UserResponse getUserById(Integer userId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Get user by id={}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
+        return userMapper.toUserResponse(user);
     }
 
     @Override
     public List<UserResponse> getAllUsers() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Get all users");
+
+        return userRepository.findAll()
+                .stream()
+                .map(userMapper::toUserResponse)
+                .toList();
     }
 
     @Override
     public void deleteUser(Integer userId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info("Delete user id={}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_FOUND));
+
+        userRepository.delete(user);
     }
 }
+
+

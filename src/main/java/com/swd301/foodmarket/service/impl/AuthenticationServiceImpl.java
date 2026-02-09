@@ -84,15 +84,13 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
                     .subject(String.valueOf(user.getId()))
                     .claim("email", user.getEmail())
-                    .claim("roles",
-                            user.getRoles()
-                                    .stream()
-                                    .map(Role::getName)
-                                    .toList())
+                    .claim("role", user.getRole().getName().name())
                     .issueTime(now)
                     .expirationTime(expiry)
                     .jwtID(jti)
                     .build();
+
+
 
             SignedJWT jwt = new SignedJWT(
                     new JWSHeader(JWSAlgorithm.HS512),

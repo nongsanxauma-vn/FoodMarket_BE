@@ -6,12 +6,9 @@ import java.util.Set;
 
 @Data
 @Builder
-@NoArgsConstructor
-@AllArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserResponse {
-    long id;
-    String email;
-    Set<RoleResponse> roles;
-
+    private int id;
+    private String email;
+    private String role;   // ADMIN, BUYER, ...
+    private String status;
 }
