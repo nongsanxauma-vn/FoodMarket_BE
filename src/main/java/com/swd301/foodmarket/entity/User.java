@@ -1,27 +1,140 @@
 package com.swd301.foodmarket.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.swd301.foodmarket.enums.UserStatus;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
 
-import java.util.Set;
+import java.util.List;
 
 @Entity
-@Data
-@Builder
+@Table(name = "users")
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
 public class User {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int id;
-    private String email;
-    private String password;
+    Integer id;
 
-    @ManyToOne
-    @JoinColumn(name = "role_id", nullable = false)
-    private Role role;
+    // ===== AUTH =====
+    @Column(unique = true, nullable = false)
+    String email;
 
+    @Column(nullable = false)
+    String password;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "role_id")
+    Role role;
+
+    @Enumerated(EnumType.STRING)
+    UserStatus status;
+
+    // ===== PROFILE =====
+    String fullName;
+    String phoneNumber;
+    String address;
+
+    // ===== SHOP INFO =====
+    String shopName;
+    String bankAccount;
+    Double ratingAverage;
+
+    @Column(length = 500)
+    String description;
+
+    String logoUrl;
+    String achievement;
+
+    // ===== SHIPPER =====
+    String license;
+    String vehicleNumber;
+
+    // ================= RELATIONSHIPS =================
+
+    // ADMIN
+    @OneToMany(mappedBy = "admin")
+    @JsonIgnore
+    List<Blog> blogs;
+
+    @OneToMany(mappedBy = "admin")
+    @JsonIgnore
+    List<Notification> adminNotifications;
+
+    @OneToMany(mappedBy = "admin")
+    @JsonIgnore
+    List<WithdrawRequest> withdrawRequests;
+
+    @OneToOne(mappedBy = "admin")
+    @JsonIgnore
+    Wallet adminWallet;
+
+    // SHOP OWNER
+    @OneToOne(mappedBy = "shopOwner")
+    @JsonIgnore
+    Wallet shopWallet;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<Product> products;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<Voucher> vouchers;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<Order> shopOrders;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<Review> shopReviews;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<ReturnRequest> shopReturns;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<MysteryBox> mysteryBoxes;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<BuildCombo> combos;
+
+    @OneToMany(mappedBy = "shopOwner")
+    @JsonIgnore
+    List<Notification> shopNotifications;
+
+    // BUYER
+    @OneToMany(mappedBy = "buyer")
+    @JsonIgnore
+    List<Order> buyerOrders;
+
+    @OneToMany(mappedBy = "buyer")
+    @JsonIgnore
+    List<Review> buyerReviews;
+
+    @OneToMany(mappedBy = "buyer")
+    @JsonIgnore
+    List<ReturnRequest> buyerReturns;
+
+    @OneToMany(mappedBy = "buyer")
+    @JsonIgnore
+    List<BuildPlan> buildPlans;
+
+    @OneToMany(mappedBy = "buyer")
+    @JsonIgnore
+    List<Notification> buyerNotifications;
+
+    // SHIPPER
+    @OneToMany(mappedBy = "shipper")
+    @JsonIgnore
+    List<Order> shipperOrders;
 }
