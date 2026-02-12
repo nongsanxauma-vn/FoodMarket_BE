@@ -26,7 +26,10 @@ public class SecurityConfig {
 
     private final String[] PUBLIC_ENDPOINTS_POST = {
             "/auth/login",
-            "/users/register"
+            "/users/register",
+            "/otp-verification/send-otp",
+            "/otp-verification/verify-otp",
+            "/forgot-password/reset/**",
     };
 
     private final String[] PUBLIC_ENDPOINTS_GET = {

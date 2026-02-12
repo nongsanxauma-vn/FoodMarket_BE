@@ -22,6 +22,8 @@ public enum ErrorCode {
     PASSWORD_REQUIRED(1008, "Password required", HttpStatus.BAD_REQUEST),
     PASSWORD_WRONG(1013, "Password wrong", HttpStatus.BAD_REQUEST),
     ROLE_REQUIRED(1012, "Role required", HttpStatus.BAD_REQUEST),
+    PASSWORD_MISMATCH(1014, "The verification password does not match", HttpStatus.BAD_REQUEST),
+    PASSWORD_SAME_AS_OLD(1015, "The new password must not be the same as the old password", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;
