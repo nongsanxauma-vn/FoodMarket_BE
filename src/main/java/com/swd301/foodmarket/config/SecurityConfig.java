@@ -26,7 +26,7 @@ public class SecurityConfig {
 
     private final String[] PUBLIC_ENDPOINTS_POST = {
             "/auth/login",
-            //"/users/register"
+            "/users/register"
     };
 
     private final String[] PUBLIC_ENDPOINTS_GET = {

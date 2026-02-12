@@ -15,10 +15,13 @@ public enum ErrorCode {
     INVALID_KEY(1005, "Invalid key", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(10010, "User not existed",HttpStatus.NOT_FOUND),
 //   Create user errors
-    EMAIL_INVALID(1006, "EMAIL_INVALID", HttpStatus.BAD_REQUEST),
-    EMAIL_REQUIRED(1009, "EMAIL_REQUIRED", HttpStatus.BAD_REQUEST),
-    INVALID_PASSWORD(1007, "PASSWORD_INVALID", HttpStatus.BAD_REQUEST),
-    PASSWORD_REQUIRED(1008, "PASSWORD_REQUIRED", HttpStatus.BAD_REQUEST)
+    EMAIL_INVALID(1006, "Email invalid", HttpStatus.BAD_REQUEST),
+    EMAIL_REQUIRED(1009, "Email required", HttpStatus.BAD_REQUEST),
+    EMAIL_TOO_LONG(1011, "Email too long", HttpStatus.BAD_REQUEST),
+    INVALID_PASSWORD(1007, "Password must be at least 8 characters", HttpStatus.BAD_REQUEST),
+    PASSWORD_REQUIRED(1008, "Password required", HttpStatus.BAD_REQUEST),
+    PASSWORD_WRONG(1013, "Password wrong", HttpStatus.BAD_REQUEST),
+    ROLE_REQUIRED(1012, "Role required", HttpStatus.BAD_REQUEST),
     ;
 
     private final int code;

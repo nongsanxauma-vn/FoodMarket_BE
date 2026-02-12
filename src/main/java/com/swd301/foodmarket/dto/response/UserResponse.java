@@ -1,8 +1,8 @@
 package com.swd301.foodmarket.dto.response;
 
+import com.swd301.foodmarket.enums.UserStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
-import java.util.Set;
 
 @Data
 @Builder
@@ -10,8 +10,23 @@ import java.util.Set;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserResponse {
-    long id;
+    Integer id;
     String email;
-    Set<RoleResponse> roles;
+    String fullName;
+    String phoneNumber;
+    String address;
+    UserStatus status;
+    RoleResponse role;
 
+    // Shop Owner specific
+    String shopName;
+    String bankAccount;
+    Double ratingAverage;
+    String description;
+    String logoUrl;
+    String achievement;
+
+    // Shipper specific
+    String license;
+    String vehicleNumber;
 }
