@@ -59,10 +59,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     public AuthenticationResponse authenticated(AuthenticationRequest request) {
 
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            throw new AppException(ErrorCode.UNAUTHENTICATED);
+            throw new AppException(ErrorCode.PASSWORD_WRONG);
         }
 
         String token = generateToken(user);
@@ -82,13 +82,10 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             String jti = UUID.randomUUID().toString();
 
             JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
-                    .subject(String.valueOf(user.getId()))
+                    .subject(user.getEmail())  // ← Đổi thành email
+                    .claim("userId", user.getId())  // ← Thêm userId vào claim
                     .claim("email", user.getEmail())
-                    .claim("roles",
-                            user.getRoles()
-                                    .stream()
-                                    .map(Role::getName)
-                                    .toList())
+                    .claim("scope", user.getRole().getName())
                     .issueTime(now)
                     .expirationTime(expiry)
                     .jwtID(jti)

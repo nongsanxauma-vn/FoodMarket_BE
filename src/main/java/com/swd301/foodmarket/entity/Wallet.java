@@ -1,0 +1,82 @@
+package com.swd301.foodmarket.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.swd301.foodmarket.enums.WalletStatus;
+import jakarta.persistence.*;
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Entity
+@Table(name = "wallets")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class Wallet {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "wallet_id")
+    Integer id;
+
+    // ===============================
+    // 1-1 → Shop Owner Wallet
+    // ===============================
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shop_id", unique = true)
+    @JsonIgnore
+    User shopOwner;
+
+    // ===============================
+    // 1-1 → Admin Wallet
+    // ===============================
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admin_id", unique = true)
+    @JsonIgnore
+    User admin;
+
+    // ===============================
+    // 1-N → Roll Requests
+    // ===============================
+    @OneToMany(mappedBy = "wallet",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    @JsonIgnore
+    List<WithdrawRequest> withdrawRequests;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    WalletStatus status;
+
+    @Column(name = "create_at")
+    LocalDateTime createAt;
+
+    @Column(name = "total_balance", precision = 18, scale = 2)
+    BigDecimal totalBalance;
+
+    @Column(name = "frozen_balance", precision = 18, scale = 2)
+    BigDecimal frozenBalance;
+
+    @Column(name = "withdraw_amount", precision = 18, scale = 2)
+    BigDecimal withdrawAmount;
+
+    @Column(name = "total_revenue_all_time", precision = 18, scale = 2)
+    BigDecimal totalRevenueAllTime;
+
+    @Column(name = "total_withdrawn", precision = 18, scale = 2)
+    BigDecimal totalWithdrawn;
+
+    @Column(name = "commission_wallet", precision = 18, scale = 2)
+    BigDecimal commissionWallet;
+
+    @PrePersist
+    void onCreate() {
+        createAt = LocalDateTime.now();
+    }
+}

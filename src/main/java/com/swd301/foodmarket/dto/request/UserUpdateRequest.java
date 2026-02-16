@@ -1,6 +1,6 @@
 package com.swd301.foodmarket.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
+import com.swd301.foodmarket.enums.UserStatus;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -11,7 +11,24 @@ import lombok.experimental.FieldDefaults;
 @AllArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class UserUpdateRequest {
-    @NotBlank(message = "PASSWORD_REQUIRED")
+
     @Size(min = 8, message = "INVALID_PASSWORD")
     String password;
+
+    String fullName;
+    String phoneNumber;
+    String address;
+
+    // Shop Owner specific
+    String shopName;
+    String bankAccount;
+    String description;
+    String logoUrl;
+    String achievement;
+
+    // Shipper specific
+    String license;
+    String vehicleNumber;
+
+    UserStatus status;
 }
