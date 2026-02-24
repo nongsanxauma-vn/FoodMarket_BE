@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+import org.springframework.web.multipart.MultipartFile;
 
 @Data
 @Builder
@@ -37,6 +38,7 @@ public class UserCreationRequest {
     String bankAccount;
     String description;
     String logoUrl;
+    String achievement;
 
     // Shipper specific
     String license;
