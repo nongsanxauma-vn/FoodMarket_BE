@@ -1,0 +1,95 @@
+package com.swd301.foodmarket.service.impl;
+
+import com.swd301.foodmarket.dto.request.ProductCreationRequest;
+import com.swd301.foodmarket.dto.request.ProductUpdateRequest;
+import com.swd301.foodmarket.dto.response.ProductResponse;
+import com.swd301.foodmarket.entity.Category;
+import com.swd301.foodmarket.entity.Product;
+import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.enums.ProductStatus;
+import com.swd301.foodmarket.exception.AppException;
+import com.swd301.foodmarket.exception.ErrorCode;
+import com.swd301.foodmarket.mapper.ProductMapper;
+import com.swd301.foodmarket.repository.CategoryRepository;
+import com.swd301.foodmarket.repository.ProductRepository;
+import com.swd301.foodmarket.repository.UserRepository;
+import com.swd301.foodmarket.service.ProductService;
+import com.swd301.foodmarket.service.UserService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class ProductServiceImpl implements ProductService {
+    private final ProductMapper productMapper;
+    private ProductRepository productRepository;
+    private UserRepository userRepository;
+    private CategoryRepository categoryRepository;
+
+    @Override
+    public ProductResponse createProduct(ProductCreationRequest request) {
+
+        Product product = productMapper.toProduct(request);
+
+        product.setStatus(ProductStatus.AVAILABLE);
+        product.setShopOwner(getCurrentUser());
+
+        Category category = categoryRepository.findById(
+                Long.valueOf(request.getCategoryId())
+        ).orElseThrow(() -> new RuntimeException("Category not found"));
+
+        product.setCategory(category);
+
+        return productMapper.toResponse(productRepository.save(product));
+    }
+
+    @Override
+    public ProductResponse updateProduct(Integer id, ProductUpdateRequest request) {
+
+        Product product = productRepository.findById(Long.valueOf(id))
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        if (!product.getShopOwner().getId().equals(getCurrentUser().getId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+
+        productMapper.update(product, request);
+
+        return productMapper.toResponse(productRepository.save(product));
+    }
+
+    @Override
+    public void deleteProduct(Integer id) {
+        Product product = productRepository.findById(Long.valueOf(id))
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        if (!product.getShopOwner().getId().equals(getCurrentUser().getId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+
+        productRepository.delete(product);
+    }
+
+    @Override
+    public List<ProductResponse> getAll() {
+        return productRepository.findAll()
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    private User getCurrentUser() {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+    }
+}
