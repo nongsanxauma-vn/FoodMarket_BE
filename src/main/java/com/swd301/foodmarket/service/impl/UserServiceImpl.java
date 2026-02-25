@@ -63,7 +63,14 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
 
         user.setRole(role);
-        user.setStatus(UserStatus.ACTIVE);
+        // ===== SET STATUS BASED ON ROLE =====
+        if (request.getRoleName() == RoleName.BUYER) {
+            user.setStatus(UserStatus.ACTIVE);
+            log.info("User status set to ACTIVE for role: {}", request.getRoleName());
+        } else if (request.getRoleName() == RoleName.SHOP_OWNER || request.getRoleName() == RoleName.SHIPPER) {
+            user.setStatus(UserStatus.PENDING);
+            log.info("User status set to PENDING for role: {}", request.getRoleName());
+        }
 
         // ===== SHOP OWNER =====
         if (request.getRoleName().equals(RoleName.SHOP_OWNER)) {
@@ -250,5 +257,55 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
 
         log.info("User deactivated successfully: {}", userId);
+    }
+
+    @Override
+    public UserResponse approveShopOwner(Integer userId) {
+        log.info("Approving shop owner with ID: {}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Validate role
+        if (user.getRole().getName() != RoleName.SHOP_OWNER) {
+            throw new AppException(ErrorCode.MISS_ROLE);
+        }
+
+        // Validate current status
+        if (user.getStatus() != UserStatus.PENDING) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+
+        user.setStatus(UserStatus.ACTIVE);
+        User approvedUser = userRepository.save(user);
+
+        log.info("Shop owner approved successfully: {}", userId);
+
+        return userMapper.toUserResponse(approvedUser);
+    }
+
+    @Override
+    public UserResponse approveShipper(Integer userId) {
+        log.info("Approving shipper with ID: {}", userId);
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Validate role
+        if (user.getRole().getName() != RoleName.SHIPPER) {
+            throw new AppException(ErrorCode.MISS_ROLE);
+        }
+
+        // Validate current status
+        if (user.getStatus() != UserStatus.PENDING) {
+            throw new AppException(ErrorCode.INVALID_KEY);
+        }
+
+        user.setStatus(UserStatus.ACTIVE);
+        User approvedUser = userRepository.save(user);
+
+        log.info("Shipper approved successfully: {}", userId);
+
+        return userMapper.toUserResponse(approvedUser);
     }
 }
