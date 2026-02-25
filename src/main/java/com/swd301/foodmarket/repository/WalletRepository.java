@@ -1,0 +1,23 @@
+package com.swd301.foodmarket.repository;
+
+import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.entity.Wallet;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+
+public interface WalletRepository extends JpaRepository<Wallet, Integer> {
+
+    Optional<Wallet> findByShopOwner_Id(Integer shopOwnerId);
+
+    Optional<Wallet> findByShopOwner(User shopOwner);
+
+    Optional<Wallet> findByAdmin_Id(Integer adminId);
+
+    boolean existsByShopOwner_Id(Integer shopOwnerId);
+
+    boolean existsByAdmin_Id(Integer adminId);
+
+    boolean existsByShopOwner(User shopOwner);
+
+}
