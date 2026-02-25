@@ -1,10 +1,12 @@
 package com.swd301.foodmarket.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import com.swd301.foodmarket.dto.request.UserCreationRequest;
@@ -12,6 +14,7 @@ import com.swd301.foodmarket.dto.request.UserUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.UserResponse;
 import com.swd301.foodmarket.service.UserService;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -26,11 +29,18 @@ public class UserController {
     /**
      * Register new user (Public endpoint)
      */
-    @PostMapping("/register")
-    public ApiResponse<UserResponse> createUser(@RequestBody @Valid UserCreationRequest request) {
-        log.info("Register user with role: {}", request.getRoleName());
+    @PostMapping(value = "/register", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<UserResponse> createUser(
+            @RequestPart("data") String data,
+            @RequestPart(value = "logoUrl", required = false) MultipartFile logoUrl,
+            @RequestPart(value = "achievement", required = false) MultipartFile achievement
+    ) throws Exception {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        UserCreationRequest request = objectMapper.readValue(data, UserCreationRequest.class);
+
         return ApiResponse.<UserResponse>builder()
-                .result(userService.createUser(request))
+                .result(userService.createUser(request, logoUrl, achievement))
                 .build();
     }
 
@@ -83,17 +93,25 @@ public class UserController {
     /**
      * Update user (Admin only)
      */
-    @PutMapping("/{userId}")
+    /**
+     * Update user (Admin only)
+     */
+    @PutMapping(value = "/{userId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<UserResponse> updateUser(
             @PathVariable Integer userId,
-            @RequestBody @Valid UserUpdateRequest request) {
-        log.info("Update user: {}", userId);
-        return ApiResponse.<UserResponse>builder()
-                .result(userService.updateUser(userId, request))
-                .build();
-    }
+            @RequestPart("data") @Valid UserUpdateRequest request,
+            @RequestPart(value = "logoUrl", required = false) MultipartFile logoUrl,
+            @RequestPart(value = "achievement", required = false) MultipartFile achievement
+    ) {
+        log.info("[PUT] /users/{} - Update user", userId);
 
+        UserResponse result = userService.updateUser(userId, request, logoUrl, achievement);
+
+        ApiResponse<UserResponse> response = new ApiResponse<>();
+        response.setResult(result);
+        return response;
+    }
     /**
      * Delete user (Admin only)
      */

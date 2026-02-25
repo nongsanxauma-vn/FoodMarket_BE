@@ -3,13 +3,14 @@ package com.swd301.foodmarket.service;
 import com.swd301.foodmarket.dto.request.UserCreationRequest;
 import com.swd301.foodmarket.dto.request.UserUpdateRequest;
 import com.swd301.foodmarket.dto.response.UserResponse;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
 public interface UserService {
-    UserResponse createUser(UserCreationRequest request);
+    UserResponse createUser(UserCreationRequest request, MultipartFile logoUrl, MultipartFile achievement) ;
 
-    UserResponse updateUser(Integer userId, UserUpdateRequest request);
+    UserResponse updateUser(Integer userId, UserUpdateRequest request, MultipartFile logoUrl, MultipartFile achievement);
 
     UserResponse getUserById(Integer userId);
 

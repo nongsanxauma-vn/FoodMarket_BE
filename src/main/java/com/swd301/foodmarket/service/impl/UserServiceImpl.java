@@ -1,7 +1,9 @@
 package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.entity.Role;
+import com.swd301.foodmarket.enums.RoleName;
 import com.swd301.foodmarket.enums.UserStatus;
+import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -20,6 +22,7 @@ import com.swd301.foodmarket.mapper.UserMapper;
 import com.swd301.foodmarket.repository.RoleRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.UserService;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -34,40 +37,56 @@ public class UserServiceImpl implements UserService {
     RoleRepository roleRepository;
     UserMapper userMapper;
     PasswordEncoder passwordEncoder;
+    CloudinaryService cloudinaryService;
 
     @Override
-    public UserResponse createUser(UserCreationRequest request){
+    public UserResponse createUser(
+            UserCreationRequest request,
+            MultipartFile logoUrl,
+            MultipartFile achievement
+    ) {
         log.info("Creating user with role: {}", request.getRoleName());
 
-        // Check if email already exists
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new AppException(ErrorCode.USER_EXISTED);
         }
 
-        // Map request to User entity
         User user = userMapper.toUser(request);
-
-        // Encode password
         user.setPassword(passwordEncoder.encode(request.getPassword()));
 
-        // Get role based on roleName from request
         Role role = roleRepository.findByName(request.getRoleName())
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
 
         user.setRole(role);
         user.setStatus(UserStatus.ACTIVE);
 
-        // Initialize role-specific fields to null if not applicable
-        if (!request.getRoleName().equals("SHOP_OWNER")) {
+        // ===== SHOP OWNER =====
+        if (request.getRoleName().equals(RoleName.SHOP_OWNER)) {
+
+            if (logoUrl != null && !logoUrl.isEmpty()) {
+                String logoCloudUrl = cloudinaryService.uploadImage(logoUrl);
+                user.setLogoUrl(logoCloudUrl);
+            }
+
+            if (achievement != null && !achievement.isEmpty()) {
+                String achievementCloudUrl = cloudinaryService.uploadImage(achievement);
+                user.setAchievement(achievementCloudUrl);
+            }
+
+        } else {
             user.setShopName(null);
             user.setBankAccount(null);
             user.setRatingAverage(null);
             user.setDescription(null);
-            user.setLogoUrl(null);
+            if (logoUrl != null && !logoUrl.isEmpty()) {
+                String logoCloudUrl = cloudinaryService.uploadImage(logoUrl);
+                user.setLogoUrl(logoCloudUrl);
+            }
             user.setAchievement(null);
         }
 
-        if (!request.getRoleName().equals("SHIPPER")) {
+        // ===== SHIPPER =====
+        if (!request.getRoleName().equals(RoleName.SHIPPER)) {
             user.setLicense(null);
             user.setVehicleNumber(null);
         }
@@ -79,19 +98,36 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse updateUser(Integer userId, UserUpdateRequest request) {
+    public UserResponse updateUser(
+            Integer userId,
+            UserUpdateRequest request,
+            MultipartFile logoUrl,
+            MultipartFile achievement
+    ) {
         log.info("Updating user with ID: {}", userId);
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // Update password if provided
+        // Update password nếu có
         if (request.getPassword() != null && !request.getPassword().isEmpty()) {
             user.setPassword(passwordEncoder.encode(request.getPassword()));
         }
 
-        // Update other fields using mapper
+        // Update các field khác
         userMapper.updateUser(user, request);
+
+        // ===== Update logo nếu có =====
+        if (logoUrl != null && !logoUrl.isEmpty()) {
+            String logoCloudUrl = cloudinaryService.uploadImage(logoUrl);
+            user.setLogoUrl(logoCloudUrl);
+        }
+
+        // ===== Update achievement nếu có =====
+        if (achievement != null && !achievement.isEmpty()) {
+            String achievementCloudUrl = cloudinaryService.uploadImage(achievement);
+            user.setAchievement(achievementCloudUrl);
+        }
 
         User updatedUser = userRepository.save(user);
         log.info("User updated successfully: {}", userId);

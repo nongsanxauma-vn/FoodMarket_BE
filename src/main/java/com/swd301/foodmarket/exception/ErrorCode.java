@@ -25,6 +25,7 @@ public enum ErrorCode {
     PASSWORD_MISMATCH(1014, "The verification password does not match", HttpStatus.BAD_REQUEST),
     PASSWORD_SAME_AS_OLD(1015, "The new password must not be the same as the old password", HttpStatus.BAD_REQUEST),
 
+    MYSTERY_BOX_NOT_FOUND(2001, "Mystery box not found", HttpStatus.NOT_FOUND),
     NOTIFICATION_NOT_FOUND(1016, "Notification not found", HttpStatus.NOT_FOUND),
     INVALID_NOTIFICATION_REQUEST(1017, "Invalid request data", HttpStatus.BAD_REQUEST),
     ;
