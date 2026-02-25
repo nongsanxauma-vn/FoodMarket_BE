@@ -12,6 +12,8 @@ public enum ErrorCode {
     ROLE_NOT_FOUND(1002, "Role not found", HttpStatus.NOT_FOUND),
     PRODUCT_NOT_FOUND(1003, "Product not found", HttpStatus.NOT_FOUND),
     CATEGORY_NOT_FOUND(1004, "Category not found", HttpStatus.NOT_FOUND),
+    ORDER_NOT_FOUND(1005, "Order not found", HttpStatus.NOT_FOUND),
+    INVALID_ORDER_STATUS(1006, "Invalid order status", HttpStatus.BAD_REQUEST),
     UNAUTHENTICATED(1003, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1004, "Unauthorized", HttpStatus.FORBIDDEN),
     INVALID_KEY(1005, "Invalid key", HttpStatus.BAD_REQUEST),

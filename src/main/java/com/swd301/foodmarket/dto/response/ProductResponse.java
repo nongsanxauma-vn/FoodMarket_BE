@@ -12,6 +12,8 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @Builder
 public class ProductResponse {
+    Integer id;
+
     String productName;
     String unit;
     BigDecimal sellingPrice;

@@ -55,7 +55,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse updateProduct(Integer id, ProductUpdateRequest request) {
 
-        Product product = productRepository.findById(Long.valueOf(id))
+        Product product = productRepository.findById(Integer.valueOf(id))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         if (!product.getShopOwner().getId().equals(getCurrentUser().getId())) {
@@ -69,7 +69,7 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     public void deleteProduct(Integer id) {
-        Product product = productRepository.findById(Long.valueOf(id))
+        Product product = productRepository.findById(Integer.valueOf(id))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
         if (!product.getShopOwner().getId().equals(getCurrentUser().getId())) {
