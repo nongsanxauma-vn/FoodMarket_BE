@@ -63,8 +63,8 @@ public class Wallet {
     @Column(name = "frozen_balance", precision = 18, scale = 2)
     BigDecimal frozenBalance;
 
-    @Column(name = "withdraw_amount", precision = 18, scale = 2)
-    BigDecimal withdrawAmount;
+//    @Column(name = "withdraw_amount", precision = 18, scale = 2)
+//    BigDecimal withdrawAmount;
 
     @Column(name = "total_revenue_all_time", precision = 18, scale = 2)
     BigDecimal totalRevenueAllTime;
