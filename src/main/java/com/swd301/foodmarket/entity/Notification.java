@@ -53,11 +53,21 @@ public class Notification {
     @Column(name = "create_at")
     LocalDateTime createAt;
 
+    // Lưu danh sách role nhận, cách nhau bởi dấu phẩy: "BUYER,SHIPPER" hoặc "BUYER,SHOP_OWNER,SHIPPER"
+    // Hoặc lưu userId cụ thể khi gửi 1-1: "USER_123"
     @Column(name = "receiver_type", length = 100)
     String receiverType;
+
+    // Trạng thái đã đọc (cho FE toggle true/false)
+    @Column(name = "is_read")
+    @Builder.Default
+    Boolean isRead = false;
 
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();
+        if (isRead == null) {
+            isRead = false;
+        }
     }
 }
