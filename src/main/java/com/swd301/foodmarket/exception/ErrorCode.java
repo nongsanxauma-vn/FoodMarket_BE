@@ -28,6 +28,7 @@ public enum ErrorCode {
     MYSTERY_BOX_NOT_FOUND(2001, "Mystery box not found", HttpStatus.NOT_FOUND),
     NOTIFICATION_NOT_FOUND(1016, "Notification not found", HttpStatus.NOT_FOUND),
     INVALID_NOTIFICATION_REQUEST(1017, "Invalid request data", HttpStatus.BAD_REQUEST),
+    MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST)
     ;
 
     private final int code;
