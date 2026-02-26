@@ -2,8 +2,11 @@ package com.swd301.foodmarket.repository;
 
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.entity.Wallet;
+import com.swd301.foodmarket.entity.WithdrawRequest;
+import com.swd301.foodmarket.enums.WalletType;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface WalletRepository extends JpaRepository<Wallet, Integer> {
@@ -20,4 +23,5 @@ public interface WalletRepository extends JpaRepository<Wallet, Integer> {
 
     boolean existsByShopOwner(User shopOwner);
 
+    Optional<Wallet> findByType(WalletType type);
 }

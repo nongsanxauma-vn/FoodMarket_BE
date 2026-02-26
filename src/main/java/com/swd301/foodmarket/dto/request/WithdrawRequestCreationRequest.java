@@ -15,6 +15,10 @@ public class WithdrawRequestCreationRequest {
 
     private String reason;
 
-    // optional – nếu null thì dùng bankAccount của shop owner
-    private String bankAccount;
+    // 👉 nếu null thì fallback sang bank info của shop owner
+    private String bankName;
+
+    private String bankAccountNumber;
+
+    private String bankAccountHolder;
 }

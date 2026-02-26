@@ -9,9 +9,10 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface WithdrawRequestMapper {
+
     @Mapping(target = "walletId", source = "wallet.id")
     @Mapping(target = "shopOwnerId", source = "wallet.shopOwner.id")
-    WithdrawRequestResponse toResponse(WithdrawRequest entity);
+    WithdrawRequestResponse toResponse(WithdrawRequest wr);
 
-    List<WithdrawRequestResponse> toResponses(List<WithdrawRequest> entities);
+    List<WithdrawRequestResponse> toResponses(List<WithdrawRequest> list);
 }
