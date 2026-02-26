@@ -25,4 +25,8 @@ public interface UserService {
     void activateUser(Integer userId);
 
     void deactivateUser(Integer userId);
+
+    UserResponse approveShopOwner(Integer userId);
+
+    UserResponse approveShipper(Integer userId);
 }

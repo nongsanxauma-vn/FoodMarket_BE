@@ -35,12 +35,6 @@ public enum ErrorCode {
     BANK_ACCOUNT_NOT_FOUND(3005, "Bank account not found for this user", HttpStatus.BAD_REQUEST),
     WITHDRAW_REQUEST_ALREADY_PROCESSED(3006, "Withdraw request has already been processed", HttpStatus.BAD_REQUEST),
     INVALID_AMOUNT(3007, "Invalid amount for withdraw request", HttpStatus.BAD_REQUEST),
-    PLATFORM_WALLET_NOT_FOUND(3008, "Platform wallet not found", HttpStatus.INTERNAL_SERVER_ERROR),
-    PLATFORM_BALANCE_NOT_ENOUGH(3009, "Platform balance is not enough to approve this withdraw request", HttpStatus.INTERNAL_SERVER_ERROR),
-    INVALID_WITHDRAW_STATUS(3010, "Invalid withdraw request status for this operation", HttpStatus.BAD_REQUEST),
-    PAYOS_CREATE_QR_FAILED(4001, "Failed to create PayOS QR code", HttpStatus.INTERNAL_SERVER_ERROR),
-    WALLET_FROZEN_BALANCE_NOT_ENOUGH(3011, "Frozen balance in wallet is not enough to approve this withdraw request", HttpStatus.INTERNAL_SERVER_ERROR),
-
     ;
 
     private final int code;

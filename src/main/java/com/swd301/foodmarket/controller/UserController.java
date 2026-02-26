@@ -150,4 +150,31 @@ public class UserController {
                 .message("User deactivated successfully")
                 .build();
     }
+    // ================= APPROVE ENDPOINTS =================
+
+    /**
+     * Approve shop owner (Admin only)
+     */
+    @PatchMapping("/{userId}/approve-shop-owner")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<UserResponse> approveShopOwner(@PathVariable Integer userId) {
+        log.info("Approve shop owner: {}", userId);
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.approveShopOwner(userId))
+                .message("Shop owner approved successfully")
+                .build();
+    }
+
+    /**
+     * Approve shipper (Admin only)
+     */
+    @PatchMapping("/{userId}/approve-shipper")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<UserResponse> approveShipper(@PathVariable Integer userId) {
+        log.info("Approve shipper: {}", userId);
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.approveShipper(userId))
+                .message("Shipper approved successfully")
+                .build();
+    }
 }
