@@ -50,17 +50,23 @@ public class WalletController {
     }
 
     // Admin duyệt
-    @PutMapping("/withdraw-requests/{id}/approve")
+    @PutMapping("/withdraw-requests/{id}/confirm-success")
     @PreAuthorize("hasRole('ADMIN')")
-    public ApiResponse<WithdrawRequestResponse> approve(
+    public ApiResponse<WithdrawRequestResponse> confirmSuccess(
             @PathVariable Integer id,
             @RequestParam(required = false) String note
     ) {
         return ApiResponse.<WithdrawRequestResponse>builder()
-                .result(walletService.approveWithdraw(id, note))
+                .result(walletService.confirmWithdrawSuccess(id, note))
                 .build();
     }
-
+    @PostMapping("/withdraw-requests/{id}/create-qr")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<WithdrawRequestResponse> createQr(@PathVariable Integer id) {
+        return ApiResponse.<WithdrawRequestResponse>builder()
+                .result(walletService.createWithdrawQr(id))
+                .build();
+    }
     // Admin từ chối
     @PutMapping("/withdraw-requests/{id}/reject")
     @PreAuthorize("hasRole('ADMIN')")
@@ -70,6 +76,20 @@ public class WalletController {
     ) {
         return ApiResponse.<WithdrawRequestResponse>builder()
                 .result(walletService.rejectWithdraw(id, note))
+                .build();
+    }
+    @GetMapping("/withdraw-requests/my")
+    @PreAuthorize("hasRole('SHOP_OWNER')")
+    public ApiResponse<List<WithdrawRequestResponse>> myWithdrawRequests() {
+        return ApiResponse.<List<WithdrawRequestResponse>>builder()
+                .result(walletService.getMyWithdrawRequests())
+                .build();
+    }
+    @GetMapping("/withdraw-requests")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<List<WithdrawRequestResponse>> getAllWithdrawRequests() {
+        return ApiResponse.<List<WithdrawRequestResponse>>builder()
+                .result(walletService.getAllWithdrawRequests())
                 .build();
     }
 }

@@ -2,6 +2,7 @@ package com.swd301.foodmarket.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.swd301.foodmarket.enums.WalletStatus;
+import com.swd301.foodmarket.enums.WalletType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -78,5 +79,14 @@ public class Wallet {
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();
+        if (totalBalance == null) totalBalance = BigDecimal.ZERO;
+        if (frozenBalance == null) frozenBalance = BigDecimal.ZERO;
+        if (totalRevenueAllTime == null) totalRevenueAllTime = BigDecimal.ZERO;
+        if (totalWithdrawn == null) totalWithdrawn = BigDecimal.ZERO;
+        if (commissionWallet == null) commissionWallet = BigDecimal.ZERO;
     }
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    WalletType type;
 }

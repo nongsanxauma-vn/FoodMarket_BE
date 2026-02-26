@@ -1,7 +1,6 @@
 package com.swd301.foodmarket.dto.response;
 
 import com.swd301.foodmarket.enums.WithdrawRequestStatus;
-import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -11,6 +10,9 @@ import java.time.LocalDateTime;
 public class WithdrawRequestResponse {
     private Integer id;
     private BigDecimal amount;
+    private BigDecimal fee;
+    private BigDecimal receiveAmount;
+
     private String reason;
     private WithdrawRequestStatus status;
     private String adminNote;
@@ -19,6 +21,19 @@ public class WithdrawRequestResponse {
     private Integer walletId;
     private Integer shopOwnerId;
 
-    // 👉 FE sẽ thấy STK rút tiền
-    private String bankAccount;
+    // Bank info
+    private String bankName;
+    private String bankAccountNumber;
+    private String bankAccountHolder;
+
+    // Payout info
+    private String payoutProvider;
+    private String payoutStatus;
+    private String payoutTransactionId;
+    private String payoutMessage;
+    private LocalDateTime payoutAt;
+
+
+    private String qrCodeUrl;
+    private String checkoutUrl;
 }

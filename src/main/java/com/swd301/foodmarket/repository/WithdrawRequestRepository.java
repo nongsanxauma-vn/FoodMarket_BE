@@ -11,4 +11,8 @@ public interface WithdrawRequestRepository extends JpaRepository<WithdrawRequest
     List<WithdrawRequest> findByWallet_ShopOwner_Id(Integer shopOwnerId);
 
     List<WithdrawRequest> findByStatus(WithdrawRequestStatus status);
+
+    List<WithdrawRequest> findByWallet_ShopOwner_IdOrderByIdDesc(Integer shopOwnerId);
+
+    List<WithdrawRequest> findAllByOrderByIdDesc();
 }

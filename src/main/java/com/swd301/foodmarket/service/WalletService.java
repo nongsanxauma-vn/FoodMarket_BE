@@ -18,4 +18,12 @@ public interface WalletService {
     WithdrawRequestResponse rejectWithdraw(Integer requestId, String adminNote);
 
     List<WithdrawRequestResponse> getPendingWithdrawRequests();
+
+    List<WithdrawRequestResponse> getMyWithdrawRequests();
+
+    List<WithdrawRequestResponse> getAllWithdrawRequests();
+
+    WithdrawRequestResponse createWithdrawQr(Integer requestId);
+
+    WithdrawRequestResponse confirmWithdrawSuccess(Integer requestId, String adminNote);
 }
