@@ -43,7 +43,11 @@ public class User {
 
     // ===== SHOP INFO =====
     String shopName;
+    // Thông tin ngân hàng
+    String bankName;
     String bankAccount;
+    String bankAccountHolder;
+
     Double ratingAverage;
 
     @Column(length = 500)

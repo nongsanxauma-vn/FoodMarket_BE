@@ -26,6 +26,16 @@ public enum ErrorCode {
     PASSWORD_SAME_AS_OLD(1015, "The new password must not be the same as the old password", HttpStatus.BAD_REQUEST),
 
     MYSTERY_BOX_NOT_FOUND(2001, "Mystery box not found", HttpStatus.NOT_FOUND),
+
+    // Wallet errors
+    WALLET_EXISTED(3001, "Wallet already exists for this shop owner", HttpStatus.BAD_REQUEST),
+    WALLET_NOT_FOUND(3002, "Wallet not found for this shop owner", HttpStatus.NOT_FOUND),
+    WITHDRAW_REQUEST_NOT_FOUND(3003, "Withdraw request not found", HttpStatus.NOT_FOUND),
+    INSUFFICIENT_BALANCE(3004, "Insufficient balance in wallet", HttpStatus.BAD_REQUEST),
+    BANK_ACCOUNT_NOT_FOUND(3005, "Bank account not found for this user", HttpStatus.BAD_REQUEST),
+    WITHDRAW_REQUEST_ALREADY_PROCESSED(3006, "Withdraw request has already been processed", HttpStatus.BAD_REQUEST),
+    INVALID_AMOUNT(3007, "Invalid amount for withdraw request", HttpStatus.BAD_REQUEST),
+
     NOTIFICATION_NOT_FOUND(1016, "Notification not found", HttpStatus.NOT_FOUND),
     INVALID_NOTIFICATION_REQUEST(1017, "Invalid request data", HttpStatus.BAD_REQUEST),
     MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST),

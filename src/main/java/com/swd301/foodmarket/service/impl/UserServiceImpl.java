@@ -1,8 +1,11 @@
 package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.entity.Role;
+import com.swd301.foodmarket.entity.Wallet;
 import com.swd301.foodmarket.enums.RoleName;
 import com.swd301.foodmarket.enums.UserStatus;
+import com.swd301.foodmarket.enums.WalletStatus;
+import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +27,7 @@ import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.UserService;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,6 +42,7 @@ public class UserServiceImpl implements UserService {
     UserMapper userMapper;
     PasswordEncoder passwordEncoder;
     CloudinaryService cloudinaryService;
+    WalletRepository walletRepository;
 
     @Override
     public UserResponse createUser(
@@ -98,8 +103,29 @@ public class UserServiceImpl implements UserService {
             user.setVehicleNumber(null);
         }
 
+        // ===== SAVE USER =====
         User savedUser = userRepository.save(user);
         log.info("User created successfully with ID: {}", savedUser.getId());
+
+        // ===== AUTO CREATE WALLET FOR SHOP OWNER =====
+        if (savedUser.getRole().getName().equals(RoleName.SHOP_OWNER)) {
+
+            if (!walletRepository.existsByShopOwner(savedUser)) {
+
+                Wallet wallet = Wallet.builder()
+                        .shopOwner(savedUser)
+                        .status(WalletStatus.ACTIVE)
+                        .totalBalance(BigDecimal.ZERO)
+                        .frozenBalance(BigDecimal.ZERO)
+                        .totalRevenueAllTime(BigDecimal.ZERO)
+                        .totalWithdrawn(BigDecimal.ZERO)
+                        .commissionWallet(BigDecimal.ZERO)
+                        .build();
+
+                walletRepository.save(wallet);
+                log.info("Wallet created for shop owner ID: {}", savedUser.getId());
+            }
+        }
 
         return userMapper.toUserResponse(savedUser);
     }

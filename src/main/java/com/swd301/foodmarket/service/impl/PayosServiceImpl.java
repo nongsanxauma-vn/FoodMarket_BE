@@ -1,0 +1,188 @@
+package com.swd301.foodmarket.service.impl;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.swd301.foodmarket.config.PayOSConfig;
+import com.swd301.foodmarket.config.PayosClient;
+import com.swd301.foodmarket.dto.request.PayOSCreateRequest;
+import com.swd301.foodmarket.dto.request.PayosPayoutRequest;
+import com.swd301.foodmarket.dto.response.PayOSCreateResponse;
+import com.swd301.foodmarket.dto.response.PayosPayoutResponse;
+import com.swd301.foodmarket.entity.PayosPayoutResult;
+import com.swd301.foodmarket.service.PayosService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.codec.digest.DigestUtils;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.*;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.SortedMap;
+import java.util.TreeMap;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class PayosServiceImpl implements PayosService {
+
+    private final PayOSConfig payOSConfig;
+    private final PayosClient payosClient;
+    @Value("${payos.client-id}")
+    private String clientId;
+
+    @Value("${payos.api-key}")
+    private String apiKey;
+
+    @Value("${payos.checksum-key}")
+    private String checksumKey;
+
+    @Value("${payos.api-url}")
+    private String apiUrl;
+
+    private final RestTemplate restTemplate = new RestTemplate();
+    private final ObjectMapper mapper = new ObjectMapper();
+
+
+    @Override
+    public PayosPayoutResult payout(
+            String bankAccountNumber,
+            String bankName,
+            String bankAccountHolder,
+            BigDecimal amount
+    ) {
+        String orderCode = "WD_" + java.util.UUID.randomUUID();
+
+        PayosPayoutRequest request = PayosPayoutRequest.builder()
+                .clientId(payOSConfig.getClientId())
+                .bankAccountNumber(bankAccountNumber)
+                .bankName(bankName)
+                .accountHolder(bankAccountHolder)
+                .amount(amount)
+                .orderCode(orderCode)
+                .checksum(buildChecksum(orderCode, amount))
+                .build();
+
+        PayosPayoutResponse response = payosClient.payout(request);
+
+        return PayosPayoutResult.builder()
+                .success(response.isSuccess())
+                .orderCode(orderCode)                 // lưu DB
+                .transactionId(response.getTransactionId())
+                .message(response.getMessage())
+                .checkoutUrl(response.getCheckoutUrl())
+                .qrCodeUrl(response.getQrCodeUrl())
+                .build();
+    }
+
+    private String buildChecksum(String orderCode, BigDecimal amount) {
+        String raw = String.format(
+                "amount=%s&orderCode=%s&clientId=%s&checksumKey=%s",
+                amount.toPlainString(),
+                orderCode,
+                payOSConfig.getClientId(),
+                payOSConfig.getChecksumKey()
+        );
+        return DigestUtils.sha256Hex(raw);
+    }
+
+    public PayOSCreateResponse createPaymentLink(PayOSCreateRequest request) {
+        try {
+            String signature = generateSignature(request);
+            request.setSignature(signature);
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-client-id", clientId);
+            headers.set("x-api-key", apiKey);
+
+            HttpEntity<PayOSCreateRequest> entity = new HttpEntity<>(request, headers);
+
+            // 👇 LOG REQUEST GỬI ĐI
+            log.info("📤 PayOS REQUEST: {}", mapper.writeValueAsString(request));
+
+            ResponseEntity<PayOSCreateResponse> response = restTemplate.exchange(
+                    apiUrl, HttpMethod.POST, entity, PayOSCreateResponse.class
+            );
+
+            // 👇 LOG FULL RESPONSE
+            log.info("✅ PayOS RESPONSE STATUS: {}", response.getStatusCode());
+            log.info("✅ PayOS RESPONSE BODY: {}", mapper.writeValueAsString(response.getBody()));
+
+            return response.getBody();
+
+        } catch (Exception e) {
+            // 👇 LOG FULL LỖI (thường PayOS trả 400/401 ở đây)
+            log.error("❌ Lỗi khi gọi PayOS createPaymentLink | request = {}", request, e);
+            return null;
+        }
+    }
+
+    @Override
+    public PayosPayoutResult createQr(
+            BigDecimal amount,
+            Integer withdrawRequestId,
+            String bankName,
+            String bankAccountNumber,
+            String bankAccountHolder
+    ) {
+        long orderCode = withdrawRequestId; // hoặc System.currentTimeMillis()
+
+        PayOSCreateRequest request = PayOSCreateRequest.builder()
+                .orderCode(orderCode)
+                .amount(amount.longValue())
+                .description("Rut tien:  " + bankAccountHolder)
+                .returnUrl("https://fe-admin.com/withdraw/success")
+                .cancelUrl("https://fe-admin.com/withdraw/cancel")
+                .build();
+
+        PayOSCreateResponse response = createPaymentLink(request);
+
+        if (response == null || response.getData() == null) {
+            return PayosPayoutResult.builder()
+                    .success(false)
+                    .message("Không tạo được QR PayOS")
+                    .build();
+        }
+
+        return PayosPayoutResult.builder()
+                .success(true)
+                .orderCode(String.valueOf(orderCode))
+                .transactionId(response.getData().getPaymentLinkId())
+                .checkoutUrl(response.getData().getCheckoutUrl())
+                .qrCodeUrl(response.getData().getQrCode())
+                .build();
+    }
+    private String generateSignature(PayOSCreateRequest request) throws Exception {
+        SortedMap<String, String> sortedParams = new TreeMap<>();
+        sortedParams.put("amount", String.valueOf(request.getAmount()));
+        sortedParams.put("cancelUrl", request.getCancelUrl());
+        sortedParams.put("description", request.getDescription());
+        sortedParams.put("orderCode", String.valueOf(request.getOrderCode()));
+        sortedParams.put("returnUrl", request.getReturnUrl());
+
+        StringBuilder rawData = new StringBuilder();
+        for (Map.Entry<String, String> entry : sortedParams.entrySet()) {
+            if (rawData.length() > 0) rawData.append("&");
+            rawData.append(entry.getKey()).append("=").append(entry.getValue());
+        }
+
+        Mac hmac = Mac.getInstance("HmacSHA256");
+        SecretKeySpec secretKey = new SecretKeySpec(checksumKey.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+        hmac.init(secretKey);
+        byte[] bytes = hmac.doFinal(rawData.toString().getBytes(StandardCharsets.UTF_8));
+
+        StringBuilder hash = new StringBuilder();
+        for (byte b : bytes) {
+            hash.append(String.format("%02x", b));
+        }
+
+        return hash.toString();
+    }
+
+
+}
