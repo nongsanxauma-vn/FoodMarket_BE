@@ -14,6 +14,7 @@ import com.swd301.foodmarket.dto.response.IntrospectResponse;
 import com.swd301.foodmarket.entity.InvalidatedToken;
 import com.swd301.foodmarket.entity.Role;
 import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.enums.UserStatus;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.repository.InvalidatedTokenRepository;
@@ -63,6 +64,9 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new AppException(ErrorCode.PASSWORD_WRONG);
+        }
+        if(user.getStatus() == UserStatus.PENDING) {
+            throw new AppException(ErrorCode.USER_PENDING);
         }
 
         String token = generateToken(user);
