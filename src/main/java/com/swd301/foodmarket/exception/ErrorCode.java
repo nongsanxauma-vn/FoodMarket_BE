@@ -27,6 +27,11 @@ public enum ErrorCode {
 
     MYSTERY_BOX_NOT_FOUND(2001, "Mystery box not found", HttpStatus.NOT_FOUND),
 
+    NOTIFICATION_NOT_FOUND(1016, "Notification not found", HttpStatus.NOT_FOUND),
+    INVALID_NOTIFICATION_REQUEST(1017, "Invalid request data", HttpStatus.BAD_REQUEST),
+    MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST),
+
+    USER_PENDING(1019, "User account is pending approval", HttpStatus.FORBIDDEN),
     // Wallet errors
     WALLET_EXISTED(3001, "Wallet already exists for this shop owner", HttpStatus.BAD_REQUEST),
     WALLET_NOT_FOUND(3002, "Wallet not found for this shop owner", HttpStatus.NOT_FOUND),
@@ -35,12 +40,11 @@ public enum ErrorCode {
     BANK_ACCOUNT_NOT_FOUND(3005, "Bank account not found for this user", HttpStatus.BAD_REQUEST),
     WITHDRAW_REQUEST_ALREADY_PROCESSED(3006, "Withdraw request has already been processed", HttpStatus.BAD_REQUEST),
     INVALID_AMOUNT(3007, "Invalid amount for withdraw request", HttpStatus.BAD_REQUEST),
-
-    NOTIFICATION_NOT_FOUND(1016, "Notification not found", HttpStatus.NOT_FOUND),
-    INVALID_NOTIFICATION_REQUEST(1017, "Invalid request data", HttpStatus.BAD_REQUEST),
-    MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST),
-
-    USER_PENDING(1019, "User account is pending approval", HttpStatus.FORBIDDEN)
+    INVALID_WITHDRAW_STATUS(3008, "Invalid status for withdraw request", HttpStatus.BAD_REQUEST),
+    PAYOS_CREATE_QR_FAILED(3009, "Failed to create QR code for PayOS", HttpStatus.INTERNAL_SERVER_ERROR),
+    PLATFORM_WALLET_NOT_FOUND(3010, "Platform wallet not found", HttpStatus.INTERNAL_SERVER_ERROR),
+    WALLET_FROZEN_BALANCE_NOT_ENOUGH(3011, "Frozen balance in wallet is not enough for this operation", HttpStatus.BAD_REQUEST),
+    PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR)
     ;
 
     private final int code;
