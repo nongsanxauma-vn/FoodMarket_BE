@@ -5,6 +5,7 @@ import com.swd301.foodmarket.entity.Wallet;
 import com.swd301.foodmarket.enums.RoleName;
 import com.swd301.foodmarket.enums.UserStatus;
 import com.swd301.foodmarket.enums.WalletStatus;
+import com.swd301.foodmarket.enums.WalletType;
 import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.AccessLevel;
@@ -120,6 +121,7 @@ public class UserServiceImpl implements UserService {
                         .totalRevenueAllTime(BigDecimal.ZERO)
                         .totalWithdrawn(BigDecimal.ZERO)
                         .commissionWallet(BigDecimal.ZERO)
+                        .type(WalletType.SHOP)
                         .build();
 
                 walletRepository.save(wallet);
