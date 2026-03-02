@@ -67,4 +67,19 @@ public class ProductController {
                 .message("PRODUCT_DELETED")
                 .build();
     }
+
+    @GetMapping("/{id}")
+    public ApiResponse<ProductResponse> getById(@PathVariable Integer id) {
+        return ApiResponse.<ProductResponse>builder()
+                .result(productService.getById(id))
+                .build();
+    }
+
+    // GET /products/shop/{shopId}
+    @GetMapping("/shop/{shopId}")
+    public ApiResponse<List<ProductResponse>> getByShopId(@PathVariable Integer shopId) {
+        return ApiResponse.<List<ProductResponse>>builder()
+                .result(productService.getByShopId(shopId))
+                .build();
+    }
 }
