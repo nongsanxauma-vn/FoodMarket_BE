@@ -87,6 +87,22 @@ public class ProductServiceImpl implements ProductService {
                 .toList();
     }
 
+    @Override
+    public ProductResponse getById(Integer id) {
+        Product product = productRepository.findById(Integer.valueOf(id))
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        return productMapper.toResponse(product);
+    }
+
+    @Override
+    public List<ProductResponse> getByShopId(Integer shopId) {
+        return productRepository.findByShopOwnerId(Integer.valueOf(shopId))
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
     private User getCurrentUser() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByEmail(email)

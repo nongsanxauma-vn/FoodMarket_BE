@@ -15,4 +15,9 @@ public interface ProductService {
     void deleteProduct(Integer id);
 
     List<ProductResponse> getAll();
+
+    // get by id
+    ProductResponse getById(Integer id);
+
+     List<ProductResponse> getByShopId(Integer shopId);
 }
