@@ -51,6 +51,14 @@ public enum ErrorCode {
     PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR),
 
     BLOG_NOT_FOUND(4001, "Blog not found", HttpStatus.NOT_FOUND),
+
+    //PAYMENT
+    PAYMENT_NOT_FOUND(5001, "Payment not found", HttpStatus.NOT_FOUND),
+    ORDER_INVALID_STATUS(5002, "Order is in invalid status for this operation", HttpStatus.BAD_REQUEST),
+    PAYOS_CREATE_FAILED(5003, "Failed to create PayOS payment", HttpStatus.INTERNAL_SERVER_ERROR),
+    ORDER_NOT_PAYABLE(5004, "Order is not in a payable status", HttpStatus.BAD_REQUEST),
+    INVALID_REQUEST(5005, "Invalid request data", HttpStatus.BAD_REQUEST),
+
     ;
 
     private final int code;
