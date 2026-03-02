@@ -102,21 +102,18 @@ public class PayosServiceImpl implements PayosService {
 
             HttpEntity<PayOSCreateRequest> entity = new HttpEntity<>(request, headers);
 
-            // 👇 LOG REQUEST GỬI ĐI
             log.info("📤 PayOS REQUEST: {}", mapper.writeValueAsString(request));
 
             ResponseEntity<PayOSCreateResponse> response = restTemplate.exchange(
                     apiUrl, HttpMethod.POST, entity, PayOSCreateResponse.class
             );
 
-            // 👇 LOG FULL RESPONSE
             log.info("✅ PayOS RESPONSE STATUS: {}", response.getStatusCode());
             log.info("✅ PayOS RESPONSE BODY: {}", mapper.writeValueAsString(response.getBody()));
 
             return response.getBody();
 
         } catch (Exception e) {
-            // 👇 LOG FULL LỖI (thường PayOS trả 400/401 ở đây)
             log.error("❌ Lỗi khi gọi PayOS createPaymentLink | request = {}", request, e);
             return null;
         }
