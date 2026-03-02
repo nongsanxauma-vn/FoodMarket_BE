@@ -1,0 +1,60 @@
+package com.swd301.foodmarket.controller;
+
+import com.swd301.foodmarket.dto.request.OrderCreationRequest;
+import com.swd301.foodmarket.dto.request.OrderUpdateRequest;
+import com.swd301.foodmarket.dto.response.ApiResponse;
+import com.swd301.foodmarket.dto.response.OrderResponse;
+import com.swd301.foodmarket.entity.Order;
+import com.swd301.foodmarket.service.OrderService;
+import jakarta.validation.Valid;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/orders")
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class OrderController {
+    private OrderService orderService;
+
+    @GetMapping
+    public ApiResponse< List<OrderResponse>> getAllOrders() {
+        return ApiResponse.<List<OrderResponse>>builder()
+                .result(orderService.getAllOrders())
+                .build();
+    }
+
+    @PostMapping
+    public ApiResponse<OrderResponse> createOrder(
+            @RequestBody @Valid OrderCreationRequest request
+    ) {
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderService.createOrder(request))
+                .build();
+    }
+
+    @PatchMapping("/{id}")
+    public ApiResponse<OrderResponse> updateOrder(
+            @PathVariable Integer id,
+            @RequestBody @Valid OrderUpdateRequest request
+    ) {
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderService.updateOrder(id, request))
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ApiResponse<String> deleteOrder(@PathVariable Integer id) {
+        orderService.deleteOrder(id);
+
+        return ApiResponse.<String>builder()
+                .result("Delete order successfully")
+                .build();
+    }
+}
