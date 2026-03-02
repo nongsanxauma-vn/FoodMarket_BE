@@ -21,7 +21,9 @@ public class UserUpdateRequest {
 
     // Shop Owner specific
     String shopName;
+    String bankName;
     String bankAccount;
+    String bankAccountHolder;
     String description;
     String logoUrl;
     String achievement;
