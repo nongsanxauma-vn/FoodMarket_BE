@@ -44,7 +44,9 @@ public enum ErrorCode {
     PAYOS_CREATE_QR_FAILED(3009, "Failed to create QR code for PayOS", HttpStatus.INTERNAL_SERVER_ERROR),
     PLATFORM_WALLET_NOT_FOUND(3010, "Platform wallet not found", HttpStatus.INTERNAL_SERVER_ERROR),
     WALLET_FROZEN_BALANCE_NOT_ENOUGH(3011, "Frozen balance in wallet is not enough for this operation", HttpStatus.BAD_REQUEST),
-    PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR)
+    PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    BLOG_NOT_FOUND(4001, "Blog not found", HttpStatus.NOT_FOUND),
     ;
 
     private final int code;

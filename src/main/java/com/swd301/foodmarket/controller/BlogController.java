@@ -1,0 +1,112 @@
+package com.swd301.foodmarket.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.swd301.foodmarket.dto.request.BlogCreationRequest;
+import com.swd301.foodmarket.dto.request.BlogUpdateRequest;
+import com.swd301.foodmarket.dto.response.ApiResponse;
+import com.swd301.foodmarket.dto.response.BlogResponse;
+import com.swd301.foodmarket.service.BlogService;
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
+import lombok.experimental.FieldDefaults;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/blogs")
+@RequiredArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
+@Slf4j
+public class BlogController {
+
+    BlogService blogService;
+
+    /**
+     * Create blog (Admin only) - multipart vì có upload ảnh
+     */
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<BlogResponse> createBlog(
+            @RequestPart("data") String data,
+            @RequestPart(value = "picture", required = false) MultipartFile picture
+    ) throws Exception {
+        ObjectMapper objectMapper = new ObjectMapper();
+        BlogCreationRequest request = objectMapper.readValue(data, BlogCreationRequest.class);
+
+        log.info("[POST] /blogs - Create blog");
+        return ApiResponse.<BlogResponse>builder()
+                .result(blogService.createBlog(request, picture))
+                .build();
+    }
+
+    /**
+     * Update blog (Admin only)
+     */
+    @PutMapping(value = "/{blogId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<BlogResponse> updateBlog(
+            @PathVariable Integer blogId,
+            @RequestPart("data") String data,
+            @RequestPart(value = "picture", required = false) MultipartFile picture
+    ) throws Exception {
+        ObjectMapper objectMapper = new ObjectMapper();
+        BlogUpdateRequest request = objectMapper.readValue(data, BlogUpdateRequest.class);
+
+        log.info("[PUT] /blogs/{} - Update blog", blogId);
+        return ApiResponse.<BlogResponse>builder()
+                .result(blogService.updateBlog(blogId, request, picture))
+                .build();
+    }
+
+    /**
+     * Get blog by ID (Public)
+     */
+    @GetMapping("/{blogId}")
+    public ApiResponse<BlogResponse> getBlogById(@PathVariable Integer blogId) {
+        log.info("[GET] /blogs/{}", blogId);
+        return ApiResponse.<BlogResponse>builder()
+                .result(blogService.getBlogById(blogId))
+                .build();
+    }
+
+    /**
+     * Get all blogs (Admin only)
+     */
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<List<BlogResponse>> getAllBlogs() {
+        log.info("[GET] /blogs - Get all blogs");
+        return ApiResponse.<List<BlogResponse>>builder()
+                .result(blogService.getAllBlogs())
+                .build();
+    }
+
+    /**
+     * Get published blogs (Public - dành cho người dùng xem)
+     */
+    @GetMapping("/published")
+    public ApiResponse<List<BlogResponse>> getPublishedBlogs() {
+        log.info("[GET] /blogs/published - Get published blogs");
+        return ApiResponse.<List<BlogResponse>>builder()
+                .result(blogService.getPublishedBlogs())
+                .build();
+    }
+
+    /**
+     * Delete blog (Admin only)
+     */
+    @DeleteMapping("/{blogId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<Void> deleteBlog(@PathVariable Integer blogId) {
+        log.info("[DELETE] /blogs/{}", blogId);
+        blogService.deleteBlog(blogId);
+        return ApiResponse.<Void>builder()
+                .message("Blog deleted successfully")
+                .build();
+    }
+}
