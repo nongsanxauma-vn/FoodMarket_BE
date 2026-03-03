@@ -22,6 +22,13 @@ public class MysteryBoxController {
 
     private final MysteryBoxService mysteryBoxService;
 
+    @GetMapping
+    public ApiResponse<List<MysteryBoxResponse>> getAll() {
+        return ApiResponse.<List<MysteryBoxResponse>>builder()
+                .result(mysteryBoxService.getAll())
+                .build();
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 //    @PreAuthorize("hasRole('SHOP_OWNER')")
     public ApiResponse<MysteryBoxResponse> create(

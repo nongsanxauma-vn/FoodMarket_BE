@@ -93,6 +93,14 @@ public class MysteryBoxServiceImpl implements MysteryBoxService {
                 .toList();
     }
 
+    @Override
+    public List<MysteryBoxResponse> getAll() {
+        return mysteryBoxRepository.findAll()
+                .stream()
+                .map(mysteryBoxMapper::toResponse)
+                .toList();
+    }
+
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
 
