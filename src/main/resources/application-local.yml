@@ -2,14 +2,26 @@ spring:
   application:
     name: FoodMarket
 
-
+  # ===============================
+  # GOOGLE OAUTH2
+  # ===============================
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - email
+              - profile
   # ===============================
   # DATABASE (MYSQL)
   # ===============================
   datasource:
     url: jdbc:mysql://localhost:3306/test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=utf8
     username: root
-    password: 123456
+    password: root
     driver-class-name: com.mysql.cj.jdbc.Driver
 
     hikari:
