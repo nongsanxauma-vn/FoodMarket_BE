@@ -1,6 +1,7 @@
 package com.swd301.foodmarket.controller;
 
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.swd301.foodmarket.dto.request.ProductCreationRequest;
 import com.swd301.foodmarket.dto.request.ProductUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
@@ -12,7 +13,9 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -34,24 +37,34 @@ public class ProductController {
 
 
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<ProductResponse> createProduct(
-            @RequestBody @Valid ProductCreationRequest request
-    ) {
+            @RequestPart("data") String data,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws Exception {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        ProductCreationRequest request =
+                objectMapper.readValue(data, ProductCreationRequest.class);
+
         return ApiResponse.<ProductResponse>builder()
-                .result(productService.createProduct(request))
+                .result(productService.createProduct(request, image))
                 .build();
     }
 
-    @PutMapping("/{id}")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiResponse<ProductResponse> updateProduct(
             @PathVariable Integer id,
-            @RequestBody @Valid ProductUpdateRequest request
-    ) {
-        log.info("Update product id={}", id);
+            @RequestPart("data") String data,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) throws Exception {
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        ProductUpdateRequest request =
+                objectMapper.readValue(data, ProductUpdateRequest.class);
 
         return ApiResponse.<ProductResponse>builder()
-                .result(productService.updateProduct(id, request))
+                .result(productService.updateProduct(id, request, image))
                 .build();
     }
 
