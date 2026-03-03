@@ -56,6 +56,13 @@ spring:
           auth: true
           starttls:
             enable: true
+  # ===============================
+  # MULTIPART / FILE UPLOAD
+  # ===============================
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 35MB
 
 # ===============================
 # JWT CONFIG (MAP FROM .env)
@@ -86,22 +93,19 @@ logging:
       springframework:
         web: INFO
 
-  # ===============================
-  # Cloudinary CONFIG (MAP FROM .env)
-  # ===============================
+# ===============================
+# Cloudinary CONFIG (MAP FROM .env)
+# ===============================
 cloudinary:
   cloud-name: ${CLOUDINARY_CLOUD_NAME}
   api-key: ${CLOUDINARY_API_KEY}
   api-secret: ${CLOUDINARY_API_SECRET}
-  # ===============================
-  # PAYOS (MAP FROM .env)
-  # ===============================
+
+# ===============================
+# PAYOS (MAP FROM .env)
+# ===============================
 payos:
   client-id: ${PAYOS_CLIENT_ID}
   api-key: ${PAYOS_API_KEY}
   checksum-key: ${PAYOS_CHECKSUM_KEY}
   api-url: https://api-merchant.payos.vn/v2/payment-requests
-servlet:
-    multipart:
-      max-file-size: 30MB
-      max-request-size: 35MB
