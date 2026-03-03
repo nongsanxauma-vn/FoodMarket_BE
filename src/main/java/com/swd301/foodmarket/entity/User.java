@@ -26,7 +26,7 @@ public class User {
     @Column(unique = true, nullable = false)
     String email;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     String password;
 
     @ManyToOne(fetch = FetchType.EAGER)
