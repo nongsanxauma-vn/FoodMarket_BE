@@ -38,14 +38,8 @@ public class BuildCombo {
     Order order;
 
     // M-N Products
-    @ManyToMany
-    @JoinTable(
-            name = "combo_products",
-            joinColumns = @JoinColumn(name = "combo_id"),
-            inverseJoinColumns = @JoinColumn(name = "product_id")
-    )
-    @JsonIgnore
-    List<Product> products;
+    @OneToMany(mappedBy = "combo", cascade = CascadeType.ALL, orphanRemoval = true)
+    List<ProductCombo> items;
 
     // ================= DATA =================
 
