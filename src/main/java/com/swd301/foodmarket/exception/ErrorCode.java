@@ -51,6 +51,9 @@ public enum ErrorCode {
     PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR),
 
     BLOG_NOT_FOUND(4001, "Blog not found", HttpStatus.NOT_FOUND),
+    ORDER_ALREADY_TAKEN(4009, "Order already accepted by another shipper", HttpStatus.BAD_REQUEST),
+    LOCATION_NOT_FOUND(4004, "Shipper location not found for this order", HttpStatus.NOT_FOUND),
+
     ;
 
     private final int code;

@@ -36,7 +36,9 @@ public class SecurityConfig {
     private final String[] PUBLIC_ENDPOINTS_GET = {
             "/swagger-ui/**",
             "/v3/api-docs/**",
-            "/swagger-ui.html"
+            "/swagger-ui.html",
+            "/products",
+            "/mystery-boxes"
     };
 
     private final String[] PUBLIC_ENDPOINTS_PATCH = {
