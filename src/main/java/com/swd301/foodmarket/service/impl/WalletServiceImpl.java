@@ -176,6 +176,7 @@ public class WalletServiceImpl implements WalletService {
         // Nếu FE không truyền → lấy từ hồ sơ shop owner
         if (bankName == null || bankName.isBlank()) {
             bankName = shopOwner.getBankName();
+
         }
 
         if (bankAccountNumber == null || bankAccountNumber.isBlank()) {
@@ -200,9 +201,9 @@ public class WalletServiceImpl implements WalletService {
                 .receiveAmount(receiveAmount)
                 .reason(request.getReason())
                 .status(WithdrawRequestStatus.PENDING)
-                .bankName(request.getBankName())
+                .bankName(bankName)
                 .bankAccountNumber(bankAccountNumber)
-                .bankAccountHolder(request.getBankAccountHolder())
+                .bankAccountHolder(bankAccountHolder)
                 .payoutProvider("PAYOS")
                 .payoutStatus(PayoutStatus.PENDING)
                 .build();

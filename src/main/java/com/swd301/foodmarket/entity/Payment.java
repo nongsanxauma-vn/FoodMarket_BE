@@ -53,4 +53,18 @@ public class Payment {
 
     @Enumerated(EnumType.STRING)
     PaymentStatus status;
+
+    @Column(updatable = false)
+    LocalDateTime createdAt;
+
+    LocalDateTime updatedAt;
+
+    @Column(name = "payos_order_code", unique = true)
+    String payosOrderCode;
+
+    @Column(columnDefinition = "TEXT")
+    String checkoutUrl;
+
+    @Column(columnDefinition = "TEXT")
+    String qrCodeUrl;
 }

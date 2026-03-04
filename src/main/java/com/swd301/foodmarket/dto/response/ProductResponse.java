@@ -20,4 +20,6 @@ public class ProductResponse {
     Integer stockQuantity;
     String description;
     String imageUrl;
+    Integer shopId;
+    String shopName;
 }

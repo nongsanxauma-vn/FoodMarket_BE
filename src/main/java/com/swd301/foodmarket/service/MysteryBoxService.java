@@ -18,4 +18,6 @@ public interface MysteryBoxService {
     MysteryBoxResponse getById(Integer id);
 
     List<MysteryBoxResponse> getMyMysteryBoxes();
+
+    List<MysteryBoxResponse> getAll();
 }

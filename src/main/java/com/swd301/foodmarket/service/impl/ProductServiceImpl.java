@@ -13,6 +13,7 @@ import com.swd301.foodmarket.mapper.ProductMapper;
 import com.swd301.foodmarket.repository.CategoryRepository;
 import com.swd301.foodmarket.repository.ProductRepository;
 import com.swd301.foodmarket.repository.UserRepository;
+import com.swd301.foodmarket.service.CloudinaryService;
 import com.swd301.foodmarket.service.ProductService;
 import com.swd301.foodmarket.service.UserService;
 import lombok.AccessLevel;
@@ -34,11 +35,17 @@ public class ProductServiceImpl implements ProductService {
     private ProductRepository productRepository;
     private UserRepository userRepository;
     private CategoryRepository categoryRepository;
+    private final CloudinaryService cloudinaryService;
 
     @Override
-    public ProductResponse createProduct(ProductCreationRequest request) {
+    public ProductResponse createProduct(ProductCreationRequest request, MultipartFile image){
 
         Product product = productMapper.toProduct(request);
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = cloudinaryService.uploadImage(image);
+            product.setImageUrl(imageUrl);
+        }
 
         product.setStatus(ProductStatus.AVAILABLE);
         product.setShopOwner(getCurrentUser());
@@ -53,7 +60,7 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ProductResponse updateProduct(Integer id, ProductUpdateRequest request) {
+    public ProductResponse updateProduct(Integer id, ProductUpdateRequest request, MultipartFile image) {
 
         Product product = productRepository.findById(Integer.valueOf(id))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -63,6 +70,11 @@ public class ProductServiceImpl implements ProductService {
         }
 
         productMapper.update(product, request);
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = cloudinaryService.uploadImage(image);
+            product.setImageUrl(imageUrl);
+        }
 
         return productMapper.toResponse(productRepository.save(product));
     }
@@ -82,6 +94,22 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<ProductResponse> getAll() {
         return productRepository.findAll()
+                .stream()
+                .map(productMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public ProductResponse getById(Integer id) {
+        Product product = productRepository.findById(Integer.valueOf(id))
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
+
+        return productMapper.toResponse(product);
+    }
+
+    @Override
+    public List<ProductResponse> getByShopId(Integer shopId) {
+        return productRepository.findByShopOwnerId(Integer.valueOf(shopId))
                 .stream()
                 .map(productMapper::toResponse)
                 .toList();

@@ -76,6 +76,10 @@ public class UserServiceImpl implements UserService {
         // ===== SHOP OWNER =====
         if (request.getRoleName().equals(RoleName.SHOP_OWNER)) {
 
+            user.setBankName(request.getBankName());
+            user.setBankAccountHolder(request.getBankAccountHolder());
+            user.setBankAccount(request.getBankAccount());
+
             if (logoUrl != null && !logoUrl.isEmpty()) {
                 String logoCloudUrl = cloudinaryService.uploadImage(logoUrl);
                 user.setLogoUrl(logoCloudUrl);
@@ -89,6 +93,8 @@ public class UserServiceImpl implements UserService {
         } else {
             user.setShopName(null);
             user.setBankAccount(null);
+            user.setBankAccountHolder(request.getBankAccountHolder());
+            user.setBankName(request.getBankName());
             user.setRatingAverage(null);
             user.setDescription(null);
             if (logoUrl != null && !logoUrl.isEmpty()) {
@@ -128,7 +134,8 @@ public class UserServiceImpl implements UserService {
                 log.info("Wallet created for shop owner ID: {}", savedUser.getId());
             }
         }
-
+        log.info("bankName in entity = {}", savedUser.getBankName());
+        log.info("bankHolder in entity = {}", savedUser.getBankAccountHolder());
         return userMapper.toUserResponse(savedUser);
     }
 

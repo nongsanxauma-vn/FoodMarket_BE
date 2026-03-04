@@ -17,5 +17,7 @@ public interface MysteryBoxMapper {
     @Mapping(target = "shopOwnerId", source = "shopOwner.id")
     MysteryBoxResponse toResponse(MysteryBox box);
 
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "shopOwner", ignore = true)
     void update(@MappingTarget MysteryBox box, MysteryBoxUpdateRequest request);
 }

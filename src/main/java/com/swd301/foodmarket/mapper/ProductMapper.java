@@ -11,7 +11,7 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface ProductMapper {
     Product toProduct(ProductCreationRequest request);
-
+    @Mapping(source = "shopOwner.shopName", target = "shopName")
     ProductResponse toResponse(Product product);
 
     @Mapping(target = "id", ignore = true)

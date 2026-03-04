@@ -20,7 +20,9 @@ public class UserResponse {
 
     // Shop Owner specific
     String shopName;
+    String bankName;
     String bankAccount;
+    String bankAccountHolder;
     Double ratingAverage;
     String description;
     String logoUrl;
