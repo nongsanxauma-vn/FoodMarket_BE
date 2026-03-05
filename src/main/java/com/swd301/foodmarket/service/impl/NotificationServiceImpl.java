@@ -4,10 +4,14 @@ import com.swd301.foodmarket.dto.request.NotificationRequest;
 import com.swd301.foodmarket.dto.response.NotificationResponse;
 import com.swd301.foodmarket.entity.Notification;
 import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.entity.Role;
+import com.swd301.foodmarket.entity.UserNotification;
+import com.swd301.foodmarket.enums.RoleName;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.NotificationMapper;
 import com.swd301.foodmarket.repository.NotificationRepository;
+import com.swd301.foodmarket.repository.UserNotificationRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.NotificationService;
 import jakarta.transaction.Transactional;
@@ -30,6 +34,7 @@ import static lombok.AccessLevel.PRIVATE;
 public class NotificationServiceImpl implements NotificationService {
 
     NotificationRepository notificationRepository;
+    UserNotificationRepository userNotificationRepository;
     UserRepository userRepository;
     NotificationMapper notificationMapper;
 
@@ -59,10 +64,12 @@ public class NotificationServiceImpl implements NotificationService {
 
         // Validate role hợp lệ
         Set<String> validRoles = Set.of("BUYER", "SHOP_OWNER", "SHIPPER");
+        List<RoleName> targetRoles = new java.util.ArrayList<>();
         for (String role : request.getReceiverTypes()) {
             if (!validRoles.contains(role)) {
                 throw new AppException(ErrorCode.ROLE_NOT_FOUND);
             }
+            targetRoles.add(RoleName.valueOf(role));
         }
 
         // Tạo receiverType string: "BUYER,SHOP_OWNER" hoặc "BUYER,SHIPPER,SHOP_OWNER"
@@ -74,10 +81,22 @@ public class NotificationServiceImpl implements NotificationService {
                 .message(request.getMessage())
                 .evidence(request.getEvidence())
                 .receiverType(receiverType)
-                .isRead(false)
                 .build();
 
-        notificationRepository.save(notification);
+        Notification savedNotification = notificationRepository.save(notification);
+
+        // Tạo UserNotification cho tất cả user thuộc các role được chọn
+        List<User> targetUsers = userRepository.findByRole_NameIn(targetRoles);
+        List<UserNotification> userNotifications = targetUsers.stream()
+                .map(user -> UserNotification.builder()
+                        .user(user)
+                        .notification(savedNotification)
+                        .isRead(false)
+                        .isDeleted(false)
+                        .build())
+                .collect(Collectors.toList());
+        
+        userNotificationRepository.saveAll(userNotifications);
     }
 
     // =====================================================================
@@ -97,13 +116,17 @@ public class NotificationServiceImpl implements NotificationService {
         User currentUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-        // Lấy notification theo role của user
-        // Ví dụ: User có role BUYER -> lấy tất cả notification có receiverType chứa "BUYER"
-        List<Notification> notifications = notificationRepository
-                .findByReceiverTypeContaining(currentRole);
+        // Lấy thông báo từ bảng UserNotification để có isRead và isDeleted của TỪNG user
+        List<UserNotification> userNotifications = userNotificationRepository
+                .findByUserAndIsDeletedFalseOrderByNotificationCreateAtDesc(currentUser);
 
-        return notifications.stream()
-                .map(notificationMapper::toResponse)
+        return userNotifications.stream()
+                .map(un -> {
+                    NotificationResponse response = notificationMapper.toResponse(un.getNotification());
+                    response.setId(un.getId()); // FE cần ID của UserNotification để markRead/delete
+                    response.setIsRead(un.getIsRead());
+                    return response;
+                })
                 .collect(Collectors.toList());
     }
 
@@ -118,6 +141,32 @@ public class NotificationServiceImpl implements NotificationService {
                 .map(notificationMapper::toResponse)
                 .collect(Collectors.toList());
     }
+    @Override
+    public void markAsRead(Integer id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = userRepository.findByEmail(auth.getName())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        UserNotification un = userNotificationRepository.findByIdAndUser(id, currentUser)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED)); // Or NOT_FOUND
+
+        un.setIsRead(true);
+        userNotificationRepository.save(un);
+    }
+
+    @Override
+    public void deleteNotification(Integer id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        User currentUser = userRepository.findByEmail(auth.getName())
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        UserNotification un = userNotificationRepository.findByIdAndUser(id, currentUser)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED)); // Or NOT_FOUND
+
+        un.setIsDeleted(true);
+        userNotificationRepository.save(un);
+    }
+
     /**
      * Lấy role hiện tại của user đang login
      * @return BUYER, SHOP_OWNER, hoặc SHIPPER

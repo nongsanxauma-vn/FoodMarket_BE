@@ -6,6 +6,9 @@ import org.springframework.stereotype.Repository;
 import com.swd301.foodmarket.entity.User;
 
 import java.time.LocalDateTime;
+
+import com.swd301.foodmarket.enums.RoleName;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -15,4 +18,5 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findUsersLockedBefore(LocalDateTime time);
 
     Optional<User> findByEmail(String email);
+    List<User> findByRole_NameIn(List<RoleName> roleNames);
 }
