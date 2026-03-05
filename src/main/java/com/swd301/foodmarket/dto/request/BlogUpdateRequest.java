@@ -17,5 +17,7 @@ public class BlogUpdateRequest {
 
     String content;
 
+    String category;
+
     BlogStatus status;
 }

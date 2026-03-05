@@ -17,6 +17,7 @@ public class BlogResponse {
     String title;
     String content;
     String pictureUrl;
+    String category;
     BlogStatus status;
     LocalDateTime createAt;
 
