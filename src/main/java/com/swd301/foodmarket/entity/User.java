@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
@@ -112,10 +113,6 @@ public class User {
     @JsonIgnore
     List<BuildCombo> combos;
 
-    @OneToMany(mappedBy = "shopOwner")
-    @JsonIgnore
-    List<Notification> shopNotifications;
-
     // BUYER
     @OneToMany(mappedBy = "buyer")
     @JsonIgnore
@@ -133,12 +130,15 @@ public class User {
     @JsonIgnore
     List<BuildPlan> buildPlans;
 
-    @OneToMany(mappedBy = "buyer")
+    // Per-user notification states (via mapping table)
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    List<Notification> buyerNotifications;
+    List<UserNotification> userNotifications;
 
     // SHIPPER
     @OneToMany(mappedBy = "shipper")
     @JsonIgnore
     List<Order> shipperOrders;
+
+    LocalDateTime lockedAt;
 }

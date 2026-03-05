@@ -131,4 +131,16 @@ public class BlogServiceImpl implements BlogService {
         blogRepository.deleteById(blogId);
         log.info("Blog deleted successfully: {}", blogId);
     }
+
+    @Override
+    public List<BlogResponse> getBlogByDate(Integer year, Integer month, Integer day) {
+
+        log.info("Getting blogs by date: {}/{}/{}", year, month, day);
+
+        List<Blog> blogs = blogRepository.findBlogsByCreateAt(year, month, day);
+
+        return blogs.stream()
+                .map(blogMapper::toBlogResponse)
+                .toList();
+    }
 }

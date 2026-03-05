@@ -9,10 +9,10 @@ import org.mapstruct.Mapping;
 public interface NotificationMapper {
 
     @Mapping(source = "admin.id", target = "adminId")
-    @Mapping(source = "admin.fullName", target = "adminName") // Hoặc fullName tùy entity User của bạn
-    @Mapping(source = "shopOwner.id", target = "shopOwnerId")
-    @Mapping(source = "shopOwner.fullName", target = "shopOwnerName")
-    @Mapping(source = "buyer.id", target = "buyerId")
-    @Mapping(source = "buyer.fullName", target = "buyerName")
+    @Mapping(source = "admin.fullName", target = "adminName")
+    @Mapping(target = "shopOwnerId", ignore = true)
+    @Mapping(target = "shopOwnerName", ignore = true)
+    @Mapping(target = "buyerId", ignore = true)
+    @Mapping(target = "buyerName", ignore = true)
     NotificationResponse toResponse(Notification notification);
 }

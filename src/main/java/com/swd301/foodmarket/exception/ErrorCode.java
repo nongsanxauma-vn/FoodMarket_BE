@@ -15,6 +15,7 @@ public enum ErrorCode {
     ORDER_NOT_FOUND(1005, "Order not found", HttpStatus.NOT_FOUND),
     INVALID_ORDER_STATUS(1006, "Invalid order status", HttpStatus.BAD_REQUEST),
     BUILD_COMBO_NOT_FOUND(1007, "Build combo not found", HttpStatus.NOT_FOUND),
+    USER_DEACTIVATED(1008, "User account is deactivated", HttpStatus.FORBIDDEN),
     REVIEW_NOT_FOUND(1008, "Review not found", HttpStatus.NOT_FOUND),
     REVIEW_ALREADY_EXISTS(1008, "Review already exists for this order", HttpStatus.BAD_REQUEST),
     INVALID_QUANTITY(1008, "Invalid quantity", HttpStatus.BAD_REQUEST),
@@ -65,6 +66,11 @@ public enum ErrorCode {
     INVALID_REQUEST(5005, "Invalid request data", HttpStatus.BAD_REQUEST),
     ORDER_ALREADY_TAKEN(4009, "Order already accepted by another shipper", HttpStatus.BAD_REQUEST),
     LOCATION_NOT_FOUND(4004, "Shipper location not found for this order", HttpStatus.NOT_FOUND),
+
+    //Build plan
+    BUILD_PLAN_NOT_FOUND(6001, "Build plan not found", HttpStatus.NOT_FOUND),
+    BUILD_PLAN_ITEM_NOT_FOUND(6002, "Build plan item not found", HttpStatus.NOT_FOUND),
+    INVALID_BUILD_PLAN_ITEM(6003, "Invalid build plan item", HttpStatus.BAD_REQUEST),
 
     ;
 

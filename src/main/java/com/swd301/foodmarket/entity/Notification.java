@@ -24,20 +24,16 @@ public class Notification {
 
     // ================= RELATIONSHIPS =================
 
+    // Người gửi (Admin)
     @ManyToOne
     @JoinColumn(name = "admin_id")
     @JsonIgnore
     User admin;
 
-    @ManyToOne
-    @JoinColumn(name = "shop_owner_id")
+    // Danh sách người nhận được quản lý qua bảng user_notifications
+    @OneToMany(mappedBy = "notification", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
-    User shopOwner;
-
-    @ManyToOne
-    @JoinColumn(name = "buyer_id")
-    @JsonIgnore
-    User buyer;
+    java.util.List<UserNotification> userNotifications;
 
     // ================= DATA =================
 
@@ -58,16 +54,8 @@ public class Notification {
     @Column(name = "receiver_type", length = 100)
     String receiverType;
 
-    // Trạng thái đã đọc (cho FE toggle true/false)
-    @Column(name = "is_read")
-    @Builder.Default
-    Boolean isRead = false;
-
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();
-        if (isRead == null) {
-            isRead = false;
-        }
     }
 }

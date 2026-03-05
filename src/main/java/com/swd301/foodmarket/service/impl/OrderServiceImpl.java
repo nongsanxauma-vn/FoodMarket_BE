@@ -9,6 +9,7 @@ import com.swd301.foodmarket.entity.OrderDetail;
 import com.swd301.foodmarket.entity.Product;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.enums.OrderStatus;
+import com.swd301.foodmarket.enums.UserStatus;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.OrderMapper;
@@ -17,6 +18,7 @@ import com.swd301.foodmarket.repository.OrderRepository;
 import com.swd301.foodmarket.repository.ProductRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.OrderService;
+import com.swd301.foodmarket.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -25,6 +27,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,10 +42,20 @@ public class OrderServiceImpl implements OrderService {
     private ProductRepository productRepository;
     private OrderDetailRepository orderDetailRepository;
     private OrderMapper orderMapper;
+    private UserService userService;
 
     @Override
     public List<OrderResponse> getAllOrders() {
         return orderRepository.findAll()
+                .stream()
+                .map(orderMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<OrderResponse> getOrdersByUserId(Integer userId) {
+
+        return orderRepository.findByBuyerId(userId)
                 .stream()
                 .map(orderMapper::toResponse)
                 .toList();
@@ -115,8 +128,10 @@ public class OrderServiceImpl implements OrderService {
             );
         }
 
+        BigDecimal shippingFee = BigDecimal.valueOf(15000);
+        order.setShippingFee(shippingFee);
         order.setShopOwner(shopOwner);
-        order.setTotalAmount(totalAmount);
+        order.setTotalAmount(totalAmount.add(shippingFee));
         order.setOrderDetails(orderDetails);
 
         Order savedOrder = orderRepository.save(order);
@@ -150,7 +165,23 @@ public class OrderServiceImpl implements OrderService {
             order.setStatus(request.getStatus());
         }
 
-        return orderMapper.toResponse(orderRepository.save(order));
+        Order savedOrder = orderRepository.save(order);
+
+        if (savedOrder.getStatus() == OrderStatus.FAILED) {
+
+            Integer buyerId = savedOrder.getBuyer().getId();
+
+            long failedCount = orderRepository
+                    .countByBuyerIdAndStatus(buyerId, OrderStatus.FAILED);
+
+            if (failedCount >= 3) {
+
+                userService.deactivateUser(buyerId);
+
+                log.info("User {} has been auto locked due to 3 FAILED orders", buyerId);
+            }
+        }
+        return orderMapper.toResponse(savedOrder);
     }
 
     @Override

@@ -23,6 +23,16 @@ import java.util.List;
 public class OrderController {
     private OrderService orderService;
 
+    @GetMapping("/user/{userId}")
+    public ApiResponse<List<OrderResponse>> getOrdersByUserId(
+            @PathVariable Integer userId
+    ) {
+
+        return ApiResponse.<List<OrderResponse>>builder()
+                .result(orderService.getOrdersByUserId(userId))
+                .build();
+    }
+
     @GetMapping
     public ApiResponse< List<OrderResponse>> getAllOrders() {
         return ApiResponse.<List<OrderResponse>>builder()
@@ -43,7 +53,9 @@ public class OrderController {
     public ApiResponse<OrderResponse> updateOrder(
             @PathVariable Integer id,
             @RequestBody @Valid OrderUpdateRequest request
+
     ) {
+        log.info("Request status: {}", request.getStatus());
         return ApiResponse.<OrderResponse>builder()
                 .result(orderService.updateOrder(id, request))
                 .build();

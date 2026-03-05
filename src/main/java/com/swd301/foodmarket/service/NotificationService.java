@@ -9,4 +9,6 @@ public interface NotificationService {
     public void createNotificationForGroups(NotificationRequest request);
     public List<NotificationResponse> getMyNotifications();
     public List<NotificationResponse> getAllNotifications();
+    public void markAsRead(Integer id);
+    public void deleteNotification(Integer id);
 }

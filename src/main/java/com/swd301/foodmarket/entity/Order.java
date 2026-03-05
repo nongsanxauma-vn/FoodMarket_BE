@@ -84,6 +84,7 @@ public class Order {
     @Column(length = 500)
     String note;
 
+    @Column(name = "status", nullable = false)
     @Enumerated(EnumType.STRING)
     OrderStatus status;
 

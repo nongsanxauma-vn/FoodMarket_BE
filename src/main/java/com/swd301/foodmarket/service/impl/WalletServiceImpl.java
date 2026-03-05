@@ -44,7 +44,7 @@ public class WalletServiceImpl implements WalletService {
     private final WithdrawRequestMapper withdrawRequestMapper;
     private final UserRepository userRepository;
     private final PayosService payosService;
-    private static final BigDecimal WITHDRAW_FEE_PERCENT = new BigDecimal("0.02"); // 2%
+    private static final BigDecimal WITHDRAW_FEE_PERCENT = new BigDecimal("0.10"); // 10%
 
     @Override
     public WalletResponse getMyWallet() {

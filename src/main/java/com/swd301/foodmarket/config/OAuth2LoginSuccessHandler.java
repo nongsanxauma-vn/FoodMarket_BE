@@ -44,37 +44,24 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         User user = userRepository.findByEmail(email).orElse(null);
 
         if (user == null) {
+            // User doesn't exist. Instead of auto-creating, we redirect to the frontend registration form
+            // URL encode the parameters to ensure safe transmission
+            String encodedEmail = java.net.URLEncoder.encode(email, java.nio.charset.StandardCharsets.UTF_8);
+            String encodedName = fullName != null ? java.net.URLEncoder.encode(fullName, java.nio.charset.StandardCharsets.UTF_8) : "";
+            String encodedAvatar = avatar != null ? java.net.URLEncoder.encode(avatar, java.nio.charset.StandardCharsets.UTF_8) : "";
 
-            // ===== XỬ LÝ ROLE =====
-            RoleName roleName;
+            // Determine if a role was pre-selected on the frontend
+            String roleQuery = (roleParam != null && !roleParam.isBlank()) 
+                                ? "&role=" + java.net.URLEncoder.encode(roleParam, java.nio.charset.StandardCharsets.UTF_8)
+                                : "";
 
-            try {
-                if (roleParam == null || roleParam.isBlank()) {
-                    roleName = RoleName.BUYER; //  Mặc định BUYER
-                } else {
-                    roleName = RoleName.valueOf(roleParam.toUpperCase());
-                }
-            } catch (IllegalArgumentException e) {
-                roleName = RoleName.BUYER; // Nếu truyền sai → fallback BUYER
-            }
-
-            //  Không cho đăng ký ADMIN
-            if (roleName == RoleName.ADMIN) {
-                roleName = RoleName.BUYER;
-            }
-
-            Role role = roleRepository.findByName(roleName)
-                    .orElseThrow(() -> new RuntimeException("Role not found in DB"));
-
-            // ===== TẠO USER =====
-            user = new User();
-            user.setEmail(email);
-            user.setFullName(fullName);
-            user.setLogoUrl(avatar);
-            user.setStatus(UserStatus.ACTIVE);
-            user.setRole(role);
-
-            user = userRepository.save(user);
+            response.sendRedirect(
+                    "http://localhost:3000/nong_san_xau_ma/oauth-register?email=" + encodedEmail 
+                    + "&name=" + encodedName 
+                    + "&avatar=" + encodedAvatar 
+                    + roleQuery
+            );
+            return;
         }
 
         // ===== GENERATE JWT =====
@@ -82,7 +69,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         // ===== REDIRECT VỀ FRONTEND =====
         response.sendRedirect(
-                "http://localhost:3000/oauth-success?token=" + token
+                "http://localhost:3000/nong_san_xau_ma/oauth-success?token=" + token
         );
     }
 }
