@@ -156,11 +156,6 @@ public class OrderServiceImpl implements OrderService {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
-        if (order.getStatus() == OrderStatus.CONFIRMED ||
-                order.getStatus() == OrderStatus.CANCELLED) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
-        }
-
         if (request.getStatus() != null) {
             order.setStatus(request.getStatus());
         }

@@ -6,6 +6,7 @@ import com.swd301.foodmarket.dto.request.BlogUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.BlogResponse;
 import com.swd301.foodmarket.service.BlogService;
+import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -15,17 +16,21 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
+@CrossOrigin(origins = "http://localhost:3000")
 @RestController
 @RequestMapping("/blogs")
 @RequiredArgsConstructor
 @FieldDefaults(level = AccessLevel.PRIVATE, makeFinal = true)
 @Slf4j
 public class BlogController {
-
+    CloudinaryService cloudService;
     BlogService blogService;
-
     /**
      * Create blog (Admin only) - multipart vì có upload ảnh
      */
@@ -121,5 +126,17 @@ public class BlogController {
         return ApiResponse.<List<BlogResponse>>builder()
                 .result(blogService.getBlogByDate(year, month, day))
                 .build();
+    }
+
+    @PostMapping(value = "/upload-image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, String> uploadImage(@RequestParam("file") MultipartFile file) {
+
+        if (file.isEmpty()) {
+            throw new RuntimeException("File is empty");
+        }
+
+        String imageUrl = cloudService.uploadImage(file);
+
+        return Map.of("url", imageUrl);
     }
 }

@@ -19,6 +19,8 @@ public class BlogCreationRequest {
 
     String content;
 
+    String category;
+
     // pictureUrl sẽ được set từ MultipartFile upload, không nhận từ JSON
     BlogStatus status; // DRAFT, PUBLISHED, HIDDEN
 }

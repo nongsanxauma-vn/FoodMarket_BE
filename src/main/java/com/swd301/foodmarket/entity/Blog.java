@@ -45,6 +45,9 @@ public class Blog {
     @Enumerated(EnumType.STRING)
     BlogStatus status;
 
+    @Column(length = 100)
+    String category;
+
     @Column(name = "create_at")
     LocalDateTime createAt;
 
