@@ -72,6 +72,12 @@ public enum ErrorCode {
     BUILD_PLAN_ITEM_NOT_FOUND(6002, "Build plan item not found", HttpStatus.NOT_FOUND),
     INVALID_BUILD_PLAN_ITEM(6003, "Invalid build plan item", HttpStatus.BAD_REQUEST),
 
+    // Chatbot errors
+    GEMINI_API_ERROR(7001, "Gemini API call failed", HttpStatus.INTERNAL_SERVER_ERROR),
+    GEMINI_API_KEY_MISSING(7002, "Gemini API key is missing", HttpStatus.INTERNAL_SERVER_ERROR),
+    GEMINI_RATE_LIMIT(7003, "Gemini API rate limit exceeded", HttpStatus.TOO_MANY_REQUESTS),
+    BOT_KNOWLEDGE_NOT_FOUND(8001, "Bot knowledge not found", HttpStatus.NOT_FOUND),
+
     ;
 
     private final int code;

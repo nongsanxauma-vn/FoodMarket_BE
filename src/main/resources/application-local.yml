@@ -121,3 +121,10 @@ goong:
   distance:
     matrix:
       url: "https://rsapi.goong.io/DistanceMatrix"
+
+# ===============================
+# CHATGPT CONFIG (MAP FROM .env)
+# ===============================
+gemini:
+  api:
+    key: "AIzaSyC_o4JcKb93DbfDqfqVtYGs8w3Ss2SN__c"
