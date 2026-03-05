@@ -109,3 +109,15 @@ payos:
   api-key: ${PAYOS_API_KEY}
   checksum-key: ${PAYOS_CHECKSUM_KEY}
   api-url: https://api-merchant.payos.vn/v2/payment-requests
+
+# ===============================
+# GOONG CONFIG (MAP FROM .env)
+# ===============================
+goong:
+  api:
+    key: "IcOmgvOXmWEJ9EE9vdqshZHA0XwTA2JddQF93Txi"
+  geocode:
+    url: "https://rsapi.goong.io/geocode"
+  distance:
+    matrix:
+      url: "https://rsapi.goong.io/DistanceMatrix"

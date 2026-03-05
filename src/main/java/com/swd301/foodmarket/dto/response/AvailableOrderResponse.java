@@ -15,8 +15,8 @@ import java.time.LocalDateTime;
 public class AvailableOrderResponse {
     Integer orderId;
     String shopName;
-    String shopAddress;       // địa chỉ lấy hàng
-    String shippingAddress;   // địa chỉ giao tới
+    String shopAddress;
+    String shippingAddress;
     String recipientName;
     String recipientPhone;
     BigDecimal shippingFee;
@@ -24,4 +24,7 @@ public class AvailableOrderResponse {
     OrderStatus status;
     LocalDateTime createdAt;
     LocalDateTime estimatedDeliveryDate;
+
+    // ✅ MỚI: khoảng cách từ shipper tới điểm giao hàng (km)
+    Double distanceKm;
 }

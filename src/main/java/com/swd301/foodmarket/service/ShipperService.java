@@ -9,21 +9,21 @@ import com.swd301.foodmarket.dto.response.ShipperOrderResponse;
 import java.util.List;
 
 public interface ShipperService {
-    // REST: Xem danh sách đơn có thể nhận
-    List<AvailableOrderResponse> getAvailableOrders();
+    // Xem top 6 đơn gần nhất (có GPS shipper + Goong distance)
+    List<AvailableOrderResponse> getAvailableOrdersNearby(Double shipperLat, Double shipperLng);
 
-    // REST: Nhận đơn hàng
+    // Nhận đơn
     ShipperOrderResponse acceptOrder(Integer orderId);
 
-    // REST: Cập nhật trạng thái đơn (SHIPPING, DELIVERED, FAILED)
+    // Cập nhật trạng thái đơn
     ShipperOrderResponse updateOrderStatus(Integer orderId, UpdateOrderStatusRequest request);
 
-    // REST: Xem đơn của mình
+    // Đơn của tôi
     List<ShipperOrderResponse> getMyOrders();
 
-    // WebSocket: Cập nhật vị trí GPS (gọi từ WebSocket controller)
+    // WebSocket: cập nhật vị trí GPS
     ShipperLocationResponse updateLocation(ShipperLocationRequest request);
 
-    // REST fallback: Lấy vị trí hiện tại của shipper đang giao đơn
+    // REST fallback: lấy vị trí shipper theo orderId
     ShipperLocationResponse getShipperLocationByOrder(Integer orderId);
 }

@@ -27,40 +27,33 @@ public class Order {
 
     // ================= RELATIONSHIPS =================
 
-    // Buyer
     @ManyToOne
     @JoinColumn(name = "buyer_id", nullable = false)
     @JsonIgnore
     User buyer;
 
-    // Shop Owner
     @ManyToOne
     @JoinColumn(name = "shop_owner_id", nullable = false)
     @JsonIgnore
     User shopOwner;
 
-    // Shipper
     @ManyToOne
     @JoinColumn(name = "shipper_id")
     @JsonIgnore
     User shipper;
 
-    // Order → Details
     @OneToMany(mappedBy = "order")
     @JsonIgnore
     List<OrderDetail> orderDetails;
 
-    // Order → Mystery boxes
     @OneToMany(mappedBy = "order")
     @JsonIgnore
     List<MysteryBox> mysteryBoxes;
 
-    // Order → Build combos
     @OneToMany(mappedBy = "order")
     @JsonIgnore
     List<BuildCombo> buildCombos;
 
-    // Order → Payments
     @OneToMany(mappedBy = "order")
     @JsonIgnore
     List<Payment> payments;
@@ -78,6 +71,13 @@ public class Order {
 
     @Column(name = "shipping_address", length = 255)
     String shippingAddress;
+
+    // ✅ MỚI THÊM: Cache lat/lng để không gọi Goong API lại mỗi lần
+    @Column(name = "shipping_latitude")
+    Double shippingLatitude;
+
+    @Column(name = "shipping_longitude")
+    Double shippingLongitude;
 
     LocalDateTime estimatedDeliveryDate;
 

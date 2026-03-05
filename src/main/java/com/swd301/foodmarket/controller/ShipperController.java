@@ -7,6 +7,7 @@ import com.swd301.foodmarket.dto.response.ShipperLocationResponse;
 import com.swd301.foodmarket.dto.response.ShipperOrderResponse;
 import com.swd301.foodmarket.service.ShipperService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -26,15 +27,21 @@ public class ShipperController {
     ShipperService shipperService;
 
     /**
-     * Shipper xem danh sách đơn hàng đang chờ (chưa có shipper nhận)
-     * GET /shipper/orders/available
+     * Shipper xem top 6 đơn gần nhất dựa vào GPS hiện tại
+     *
+     * Frontend gọi: navigator.geolocation.getCurrentPosition() rồi gửi lat/lng lên
+     *
+     * GET /shipper/orders/nearby?lat=10.762&lng=106.660
      */
-    @GetMapping("/orders/available")
+    @GetMapping("/orders/nearby")
     @PreAuthorize("hasRole('SHIPPER')")
-    public ApiResponse<List<AvailableOrderResponse>> getAvailableOrders() {
-        log.info("[SHIPPER] Get available orders");
+    public ApiResponse<List<AvailableOrderResponse>> getNearbyOrders(
+            @RequestParam @NotNull Double lat,
+            @RequestParam @NotNull Double lng
+    ) {
+        log.info("[SHIPPER] Get nearby orders at ({}, {})", lat, lng);
         return ApiResponse.<List<AvailableOrderResponse>>builder()
-                .result(shipperService.getAvailableOrders())
+                .result(shipperService.getAvailableOrdersNearby(lat, lng))
                 .build();
     }
 
@@ -53,7 +60,7 @@ public class ShipperController {
     }
 
     /**
-     * Shipper cập nhật trạng thái đơn hàng (DELIVERED / FAILED)
+     * Shipper cập nhật trạng thái đơn (DELIVERED / FAILED)
      * POST /shipper/orders/{orderId}/status
      */
     @PostMapping("/orders/{orderId}/status")
@@ -62,14 +69,14 @@ public class ShipperController {
             @PathVariable Integer orderId,
             @RequestBody @Valid UpdateOrderStatusRequest request
     ) {
-        log.info("[SHIPPER] Update order {} status to {}", orderId, request.getStatus());
+        log.info("[SHIPPER] Update order {} → {}", orderId, request.getStatus());
         return ApiResponse.<ShipperOrderResponse>builder()
                 .result(shipperService.updateOrderStatus(orderId, request))
                 .build();
     }
 
     /**
-     * Shipper xem danh sách đơn của mình
+     * Shipper xem đơn của mình
      * GET /shipper/orders/my
      */
     @GetMapping("/orders/my")
@@ -82,10 +89,8 @@ public class ShipperController {
     }
 
     /**
-     * Buyer/Admin lấy vị trí hiện tại của shipper đang giao đơn (REST fallback)
+     * Buyer/Admin lấy vị trí shipper đang giao đơn (REST fallback)
      * GET /shipper/location/order/{orderId}
-     *
-     * Dùng khi không có WebSocket (vd: mobile polling mỗi 10 giây)
      */
     @GetMapping("/location/order/{orderId}")
     @PreAuthorize("hasAnyRole('BUYER', 'ADMIN', 'SHIPPER')")
