@@ -8,10 +8,13 @@ import com.swd301.foodmarket.enums.WalletStatus;
 import com.swd301.foodmarket.enums.WalletType;
 import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.CloudinaryService;
+import jakarta.mail.internet.MimeMessage;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,6 +48,7 @@ public class UserServiceImpl implements UserService {
     PasswordEncoder passwordEncoder;
     CloudinaryService cloudinaryService;
     WalletRepository walletRepository;
+    JavaMailSender javaMailSender;
 
     @Override
     public UserResponse createUser(
@@ -254,6 +258,8 @@ public class UserServiceImpl implements UserService {
         user.setLockedAt(null);
         userRepository.save(user);
 
+        sendAccountLockedEmail(user);
+
         log.info("User activated successfully: {}", userId);
     }
 
@@ -319,5 +325,33 @@ public class UserServiceImpl implements UserService {
         log.info("Shipper approved successfully: {}", userId);
 
         return userMapper.toUserResponse(approvedUser);
+    }
+
+
+    private void sendAccountLockedEmail(User user) {
+
+        try {
+            MimeMessage message = javaMailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+
+            helper.setTo(user.getEmail());
+            helper.setFrom("your_email@gmail.com");
+            helper.setSubject("Tài khoản của bạn đã bị khóa");
+
+            String html = """
+                <h2>Tài khoản của bạn đã bị khóa</h2>
+                <p>Xin chào %s,</p>
+                <p>Tài khoản của bạn đã bị khóa do có <b>3 đơn hàng thất bại</b>.</p>
+                <p>Tài khoản sẽ được mở khóa sau <b>7 ngày</b>.</p>
+                <p>Nếu có thắc mắc vui lòng liên hệ hệ thống.</p>
+                """.formatted(user.getFullName());
+
+            helper.setText(html, true);
+
+            javaMailSender.send(message);
+
+        } catch (Exception e) {
+            log.error("Failed to send lock email to user {}", user.getId());
+        }
     }
 }
