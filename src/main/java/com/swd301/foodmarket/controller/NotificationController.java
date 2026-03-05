@@ -56,4 +56,25 @@ public class NotificationController {
                 .build();
     }
 
+    // =====================================================================
+    // THAO TÁC TRÊN THÔNG BÁO (TỪNG USER)
+    // =====================================================================
+
+    @PutMapping("/{id}/read")
+    @PreAuthorize("hasAnyRole('BUYER', 'SHOP_OWNER', 'SHIPPER')")
+    public ApiResponse<Void> markAsRead(@PathVariable Integer id) {
+        notificationService.markAsRead(id);
+        return ApiResponse.<Void>builder()
+                .message("Đã đánh dấu đọc thông báo.")
+                .build();
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyRole('BUYER', 'SHOP_OWNER', 'SHIPPER')")
+    public ApiResponse<Void> deleteNotification(@PathVariable Integer id) {
+        notificationService.deleteNotification(id);
+        return ApiResponse.<Void>builder()
+                .message("Đã xóa thông báo.")
+                .build();
+    }
 }
