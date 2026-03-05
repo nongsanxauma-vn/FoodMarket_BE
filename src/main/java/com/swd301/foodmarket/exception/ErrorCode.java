@@ -43,7 +43,6 @@ public enum ErrorCode {
     MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST),
 
     USER_PENDING(1019, "User account is pending approval", HttpStatus.FORBIDDEN),
-    USER_DEACTIVATED(1020, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.", HttpStatus.FORBIDDEN),
     // Wallet errors
     WALLET_EXISTED(3001, "Wallet already exists for this shop owner", HttpStatus.BAD_REQUEST),
     WALLET_NOT_FOUND(3002, "Wallet not found for this shop owner", HttpStatus.NOT_FOUND),
@@ -67,6 +66,11 @@ public enum ErrorCode {
     INVALID_REQUEST(5005, "Invalid request data", HttpStatus.BAD_REQUEST),
     ORDER_ALREADY_TAKEN(4009, "Order already accepted by another shipper", HttpStatus.BAD_REQUEST),
     LOCATION_NOT_FOUND(4004, "Shipper location not found for this order", HttpStatus.NOT_FOUND),
+
+    //Build plan
+    BUILD_PLAN_NOT_FOUND(6001, "Build plan not found", HttpStatus.NOT_FOUND),
+    BUILD_PLAN_ITEM_NOT_FOUND(6002, "Build plan item not found", HttpStatus.NOT_FOUND),
+    INVALID_BUILD_PLAN_ITEM(6003, "Invalid build plan item", HttpStatus.BAD_REQUEST),
 
     ;
 
