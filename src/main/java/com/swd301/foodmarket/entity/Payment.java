@@ -52,6 +52,7 @@ public class Payment {
     String paymentGateway;
 
     @Enumerated(EnumType.STRING)
+    @Column(length = 20)
     PaymentStatus status;
 
     @Column(updatable = false)

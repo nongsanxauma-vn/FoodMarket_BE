@@ -39,10 +39,15 @@ public class PaymentServiceImpl implements PaymentService {
         Order order = orderRepository.findById(request.getOrderId())
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
+        String gateway = request.getPaymentGateway();
+        if (gateway == null) gateway = request.getMethod();
+        if (gateway == null) gateway = order.getPaymentMethod();
+        if (gateway == null) gateway = "PAYOS"; // Default
+
         Payment payment = Payment.builder()
                 .order(order)
                 .amount(order.getTotalAmount())
-                .paymentGateway(request.getPaymentGateway() != null ? request.getPaymentGateway() : "PAYOS")
+                .paymentGateway(gateway)
                 .status(PaymentStatus.PENDING)
                 .paymentDate(LocalDateTime.now())
                 .createdAt(LocalDateTime.now())
@@ -85,10 +90,14 @@ public class PaymentServiceImpl implements PaymentService {
 
         BigDecimal amount = order.getTotalAmount();  // 🔥 LẤY TỪ ORDER
 
+        String gateway = request.getPaymentGateway();
+        if (gateway == null) gateway = request.getMethod();
+        if (gateway == null) gateway = "PAYOS";
+
         Payment payment = paymentMapper.toEntity(request);
         payment.setOrder(order);
         payment.setAmount(amount);
-        payment.setPaymentGateway("PAYOS");
+        payment.setPaymentGateway(gateway);
         payment.setStatus(PaymentStatus.PENDING);
         payment.setCreatedAt(LocalDateTime.now());
 

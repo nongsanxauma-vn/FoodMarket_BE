@@ -17,5 +17,9 @@ public class CreatePaymentRequest {
     @NotNull
     Integer orderId;
 
+    BigDecimal amount;
+
     String paymentGateway; // PAYOS
+
+    String method; // WALLET, PAYOS
 }

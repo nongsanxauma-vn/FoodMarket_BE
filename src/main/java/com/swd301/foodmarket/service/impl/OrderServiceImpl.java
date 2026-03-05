@@ -128,8 +128,10 @@ public class OrderServiceImpl implements OrderService {
             );
         }
 
+        BigDecimal shippingFee = BigDecimal.valueOf(15000);
+        order.setShippingFee(shippingFee);
         order.setShopOwner(shopOwner);
-        order.setTotalAmount(totalAmount);
+        order.setTotalAmount(totalAmount.add(shippingFee));
         order.setOrderDetails(orderDetails);
 
         Order savedOrder = orderRepository.save(order);

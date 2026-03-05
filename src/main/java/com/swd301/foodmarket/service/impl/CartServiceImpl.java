@@ -33,17 +33,21 @@ public class CartServiceImpl implements CartService {
     private final CartMapper cartMapper;
     private final UserRepository userRepository;
 
-    @Override
-    public CartResponse addToCart(AddCartItemRequest request) {
-
-        User user = getCurrentUser();
-
-        Cart cart = cartRepository.findByUser(user)
+    private Cart getOrCreateCart(User user) {
+        return cartRepository.findByUser(user)
                 .orElseGet(() -> {
                     Cart newCart = new Cart();
                     newCart.setUser(user);
                     return cartRepository.save(newCart);
                 });
+    }
+
+    @Override
+    public CartResponse addToCart(AddCartItemRequest request) {
+
+        User user = getCurrentUser();
+
+        Cart cart = getOrCreateCart(user);
 
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -71,8 +75,7 @@ public class CartServiceImpl implements CartService {
 
         User user = getCurrentUser();
 
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Cart not found"));
+        Cart cart = getOrCreateCart(user);
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -95,8 +98,7 @@ public class CartServiceImpl implements CartService {
 
         User user = getCurrentUser();
 
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Cart not found"));
+        Cart cart = getOrCreateCart(user);
 
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -112,8 +114,7 @@ public class CartServiceImpl implements CartService {
 
         User user = getCurrentUser();
 
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Cart not found"));
+        Cart cart = getOrCreateCart(user);
 
         List<CartItem> items = cartItemRepository.findByCart(cart);
 
@@ -125,8 +126,7 @@ public class CartServiceImpl implements CartService {
 
         User user = getCurrentUser();
 
-        Cart cart = cartRepository.findByUser(user)
-                .orElseThrow(() -> new RuntimeException("Cart not found"));
+        Cart cart = getOrCreateCart(user);
 
         List<CartItem> items = cartItemRepository.findByCart(cart);
 
@@ -135,8 +135,13 @@ public class CartServiceImpl implements CartService {
         CartResponse response = cartMapper.toResponse(cart);
 
         BigDecimal totalAmount = items.stream()
-                .map(item -> item.getProduct().getSellingPrice()
-                        .multiply(BigDecimal.valueOf(item.getQuantity())))
+                .map(item -> {
+                    if (item.getProduct() == null || item.getProduct().getSellingPrice() == null) {
+                        return BigDecimal.ZERO;
+                    }
+                    return item.getProduct().getSellingPrice()
+                        .multiply(BigDecimal.valueOf(item.getQuantity()));
+                })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         response.setTotalAmount(totalAmount);
