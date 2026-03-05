@@ -20,4 +20,6 @@ public interface BlogService {
     List<BlogResponse> getPublishedBlogs();
 
     void deleteBlog(Integer blogId);
+
+    List<BlogResponse> getBlogByDate(Integer year, Integer month, Integer day);
 }

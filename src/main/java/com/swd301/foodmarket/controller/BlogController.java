@@ -109,4 +109,17 @@ public class BlogController {
                 .message("Blog deleted successfully")
                 .build();
     }
+    /**
+     * Get blog by date
+     */
+    @GetMapping("/blogs/date")
+    public ApiResponse<List<BlogResponse>> getBlogsByDate(
+            @RequestParam Integer year,
+            @RequestParam Integer month,
+            @RequestParam Integer day) {
+
+        return ApiResponse.<List<BlogResponse>>builder()
+                .result(blogService.getBlogByDate(year, month, day))
+                .build();
+    }
 }
