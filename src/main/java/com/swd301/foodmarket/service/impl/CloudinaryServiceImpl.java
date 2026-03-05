@@ -40,4 +40,5 @@ public class CloudinaryServiceImpl implements CloudinaryService {
             throw new RuntimeException("Delete image failed");
         }
     }
+
 }
