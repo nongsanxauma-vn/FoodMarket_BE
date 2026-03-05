@@ -15,6 +15,8 @@ public enum ErrorCode {
     ORDER_NOT_FOUND(1005, "Order not found", HttpStatus.NOT_FOUND),
     INVALID_ORDER_STATUS(1006, "Invalid order status", HttpStatus.BAD_REQUEST),
     BUILD_COMBO_NOT_FOUND(1007, "Build combo not found", HttpStatus.NOT_FOUND),
+    REVIEW_NOT_FOUND(1008, "Review not found", HttpStatus.NOT_FOUND),
+    REVIEW_ALREADY_EXISTS(1008, "Review already exists for this order", HttpStatus.BAD_REQUEST),
     INVALID_QUANTITY(1008, "Invalid quantity", HttpStatus.BAD_REQUEST),
     INVALID_COMBO_PRICE(1009, "Invalid combo price", HttpStatus.BAD_REQUEST),
     INVALID_PRICE(1010, "Invalid price", HttpStatus.BAD_REQUEST),

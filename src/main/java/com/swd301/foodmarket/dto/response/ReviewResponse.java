@@ -1,0 +1,30 @@
+package com.swd301.foodmarket.dto.response;
+
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+@FieldDefaults(level = AccessLevel.PRIVATE)
+public class ReviewResponse {
+    Integer id;
+
+    Integer buyerId;
+
+    Integer shopOwnerId;
+
+    Integer orderDetailId;
+
+    BigDecimal ratingStar;
+
+    String comment;
+
+    String evidence;
+
+    String replyFromShop;
+}
