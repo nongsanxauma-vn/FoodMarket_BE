@@ -11,6 +11,6 @@ public interface OrderService {
     OrderResponse createOrder(OrderCreationRequest request);
     List<OrderResponse> getAllOrders();
     OrderResponse updateOrder(Integer id, OrderUpdateRequest request);
-
+    List<OrderResponse> getOrdersByUserId(Integer userId);
     void deleteOrder(Integer id);
 }

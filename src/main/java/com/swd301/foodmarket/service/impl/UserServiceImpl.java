@@ -29,6 +29,7 @@ import com.swd301.foodmarket.service.UserService;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -250,6 +251,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         user.setStatus(UserStatus.ACTIVE);
+        user.setLockedAt(null);
         userRepository.save(user);
 
         log.info("User activated successfully: {}", userId);
@@ -263,6 +265,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
         user.setStatus(UserStatus.INACTIVE);
+        user.setLockedAt(LocalDateTime.now());
         userRepository.save(user);
 
         log.info("User deactivated successfully: {}", userId);

@@ -14,6 +14,9 @@ public interface OrderRepository extends JpaRepository<Order,Integer>
 
     // Đơn của shipper này
     List<Order> findByShipper(User shipper);
+    List<Order> findByBuyerId(Integer buyerId);
+
+    long countByBuyerIdAndStatus(Integer buyerId, OrderStatus status);
 
     // Đơn của shipper theo trạng thái
     List<Order> findByShipperAndStatus(User shipper, OrderStatus status);
