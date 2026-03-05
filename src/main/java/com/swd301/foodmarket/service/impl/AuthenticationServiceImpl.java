@@ -72,9 +72,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if(user.getStatus() == UserStatus.PENDING) {
             throw new AppException(ErrorCode.USER_PENDING);
         }
-        if(user.getStatus() == UserStatus.INACTIVE) {
-            throw new AppException(ErrorCode.USER_DEACTIVATED);
-        }
+
 
         String token = generateToken(user);
 

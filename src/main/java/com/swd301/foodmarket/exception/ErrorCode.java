@@ -67,6 +67,11 @@ public enum ErrorCode {
     ORDER_ALREADY_TAKEN(4009, "Order already accepted by another shipper", HttpStatus.BAD_REQUEST),
     LOCATION_NOT_FOUND(4004, "Shipper location not found for this order", HttpStatus.NOT_FOUND),
 
+    //Build plan
+    BUILD_PLAN_NOT_FOUND(6001, "Build plan not found", HttpStatus.NOT_FOUND),
+    BUILD_PLAN_ITEM_NOT_FOUND(6002, "Build plan item not found", HttpStatus.NOT_FOUND),
+    INVALID_BUILD_PLAN_ITEM(6003, "Invalid build plan item", HttpStatus.BAD_REQUEST),
+
     ;
 
     private final int code;
