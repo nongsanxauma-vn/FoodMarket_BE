@@ -2,14 +2,14 @@ package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.dto.request.ChatMessageRequest;
 import com.swd301.foodmarket.dto.response.ChatMessageResponse;
+import com.swd301.foodmarket.dto.response.ChatOrderResponse;
 import com.swd301.foodmarket.dto.response.ConversationResponse;
-import com.swd301.foodmarket.entity.ChatMessage;
-import com.swd301.foodmarket.entity.Conversation;
-import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.entity.*;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.repository.ChatMessageRepository;
 import com.swd301.foodmarket.repository.ConversationRepository;
+import com.swd301.foodmarket.repository.OrderRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.ChatService;
 import jakarta.transaction.Transactional;
@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,6 +30,7 @@ public class ChatServiceImpl implements ChatService {
     private final ChatMessageRepository chatMessageRepository;
     private final ConversationRepository conversationRepository;
     private final UserRepository userRepository;
+    private final OrderRepository orderRepository;
 
     @Override
     @Transactional
@@ -132,6 +134,98 @@ public class ChatServiceImpl implements ChatService {
         conversationRepository.findByRoomKey(roomKey).ifPresent(conv ->
                 chatMessageRepository.markAllAsRead(conv, currentUser)
         );
+    }
+
+    @Override
+    @Transactional
+    public List<ChatOrderResponse> getOrdersInChat(User currentUser, Integer otherUserId) {
+
+        // Tìm user kia
+        User otherUser = userRepository.findById(otherUserId)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        // Query tất cả đơn hàng giữa 2 người (cả 2 chiều buyer↔shopOwner)
+        List<Order> orders = orderRepository.findOrdersBetweenUsers(currentUser, otherUser);
+
+        return orders.stream().map(order -> {
+
+            // ── Loại 1: OrderDetail → Product (sản phẩm thường)
+            List<ChatOrderResponse.OrderItemPreview> detailPreviews = new ArrayList<>();
+            if (order.getOrderDetails() != null) {
+                for (OrderDetail od : order.getOrderDetails()) {
+                    Product p = od.getProduct();
+                    detailPreviews.add(ChatOrderResponse.OrderItemPreview.builder()
+                            .name(p.getProductName())
+                            .imageUrl(p.getImageUrl())
+                            .quantity(od.getQuantity())
+                            .unitPrice(od.getUnitPrice())
+                            .type("PRODUCT")
+                            .build());
+                }
+            }
+
+            // ── Loại 2: BuildCombo (lấy ảnh từ product đầu tiên trong combo)
+            List<ChatOrderResponse.OrderItemPreview> comboPreviews = new ArrayList<>();
+            if (order.getBuildCombos() != null) {
+                for (BuildCombo combo : order.getBuildCombos()) {
+                    String comboImage = null;
+                    if (combo.getItems() != null && !combo.getItems().isEmpty()) {
+                        comboImage = combo.getItems().get(0).getProduct().getImageUrl();
+                    }
+                    comboPreviews.add(ChatOrderResponse.OrderItemPreview.builder()
+                            .name(combo.getComboName())
+                            .imageUrl(comboImage)
+                            .quantity(1)
+                            .unitPrice(combo.getDiscountPrice())
+                            .type("COMBO")
+                            .build());
+                }
+            }
+
+            // ── Loại 3: MysteryBox (túi mù)
+            List<ChatOrderResponse.OrderItemPreview> mysteryPreviews = new ArrayList<>();
+            if (order.getMysteryBoxes() != null) {
+                for (MysteryBox box : order.getMysteryBoxes()) {
+                    mysteryPreviews.add(ChatOrderResponse.OrderItemPreview.builder()
+                            .name("Túi mù" + (box.getBoxType() != null ? " - " + box.getBoxType() : ""))
+                            .imageUrl(box.getImageUrl())
+                            .quantity(1)
+                            .unitPrice(box.getPrice())
+                            .type("MYSTERY_BOX")
+                            .build());
+                }
+            }
+
+            // ── Preview đại diện: ưu tiên product → combo → mystery
+            String previewName  = null;
+            String previewImage = null;
+            if (!detailPreviews.isEmpty()) {
+                previewName  = detailPreviews.get(0).getName();
+                previewImage = detailPreviews.get(0).getImageUrl();
+            } else if (!comboPreviews.isEmpty()) {
+                previewName  = comboPreviews.get(0).getName();
+                previewImage = comboPreviews.get(0).getImageUrl();
+            } else if (!mysteryPreviews.isEmpty()) {
+                previewName  = mysteryPreviews.get(0).getName();
+                previewImage = mysteryPreviews.get(0).getImageUrl();
+            }
+
+            int totalItems = detailPreviews.size() + comboPreviews.size() + mysteryPreviews.size();
+
+            return ChatOrderResponse.builder()
+                    .orderId(order.getId())
+                    .status(order.getStatus())
+                    .totalAmount(order.getTotalAmount())
+                    .createdAt(order.getCreatedAt())
+                    .previewItemName(previewName)
+                    .previewImageUrl(previewImage)
+                    .totalItems(totalItems)
+                    .orderDetails(detailPreviews)
+                    .combos(comboPreviews)
+                    .mysteryBoxes(mysteryPreviews)
+                    .build();
+
+        }).collect(Collectors.toList());
     }
 
     // ==================== HELPER ====================

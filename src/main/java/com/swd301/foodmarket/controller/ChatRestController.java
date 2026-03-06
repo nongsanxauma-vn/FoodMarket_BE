@@ -2,6 +2,7 @@ package com.swd301.foodmarket.controller;
 
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.ChatMessageResponse;
+import com.swd301.foodmarket.dto.response.ChatOrderResponse;
 import com.swd301.foodmarket.dto.response.ConversationResponse;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.exception.AppException;
@@ -69,6 +70,15 @@ public class ChatRestController {
         chatService.markAsRead(currentUser, otherUserId);
         return ApiResponse.<Void>builder()
                 .message("Marked as read successfully")
+                .build();
+    }
+
+    @GetMapping("/orders/{otherUserId}")
+    public ApiResponse<List<ChatOrderResponse>> getOrdersInChat(@PathVariable Integer otherUserId) {
+        User currentUser = getCurrentUser();
+        log.info("GET /chat/orders/{} - user: {}", otherUserId, currentUser.getId());
+        return ApiResponse.<List<ChatOrderResponse>>builder()
+                .result(chatService.getOrdersInChat(currentUser, otherUserId))
                 .build();
     }
 
