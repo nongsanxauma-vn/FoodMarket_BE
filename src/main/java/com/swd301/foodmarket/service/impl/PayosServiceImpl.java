@@ -133,8 +133,8 @@ public class PayosServiceImpl implements PayosService {
                 .orderCode(orderCode)
                 .amount(amount.longValue())
                 .description("Rut tien:  " + bankAccountHolder)
-                .returnUrl("https://fe-admin.com/withdraw/success")
-                .cancelUrl("https://fe-admin.com/withdraw/cancel")
+                .returnUrl("http://localhost:3000/nong_san_xau_ma/payment/success")
+                .cancelUrl("http://localhost:3000/nong_san_xau_ma/payment/cancel")
                 .build();
 
         PayOSCreateResponse response = createPaymentLink(request);
