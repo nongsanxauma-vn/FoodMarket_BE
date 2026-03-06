@@ -105,3 +105,22 @@ servlet:
   multipart:
     max-file-size: 30MB
     max-request-size: 35MB
+
+# ===============================
+# GOONG CONFIG (MAP FROM .env)
+# ===============================
+goong:
+  api:
+    key: "IcOmgvOXmWEJ9EE9vdqshZHA0XwTA2JddQF93Txi"
+  geocode:
+    url: "https://rsapi.goong.io/geocode"
+  distance:
+    matrix:
+      url: "https://rsapi.goong.io/DistanceMatrix"
+
+# ===============================
+# CHATGPT CONFIG (MAP FROM .env)
+# ===============================
+gemini:
+  api:
+    key: "AIzaSyC_o4JcKb93DbfDqfqVtYGs8w3Ss2SN__c"
