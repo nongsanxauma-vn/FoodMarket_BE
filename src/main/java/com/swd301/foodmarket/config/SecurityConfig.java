@@ -42,7 +42,8 @@ public class SecurityConfig {
             "/swagger-ui.html",
             "/auth/google",
             "/products",
-            "/mystery-boxes"
+            "/mystery-boxes",
+            "/blogs/**"  // Cho phép truy cập tất cả blog endpoints (bao gồm /blogs/{id})
     };
 
     private final String[] PUBLIC_ENDPOINTS_PATCH = {
