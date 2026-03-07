@@ -7,7 +7,7 @@ import com.swd301.foodmarket.entity.PayosPayoutResult;
 import java.math.BigDecimal;
 
 public interface PayosService {
-    PayosPayoutResult payout(
+        PayosPayoutResult payout(
             String bankAccountNumber,
             String bankName,
             String bankAccountHolder,
