@@ -14,6 +14,7 @@ public interface OrderMapper {
 
     default OrderItemResponse toItemResponse(OrderDetail detail) {
         return OrderItemResponse.builder()
+                .orderDetailId(detail.getId())
                 .productId(detail.getProduct().getId())
                 .productName(detail.getProduct().getProductName())
                 .quantity(detail.getQuantity())

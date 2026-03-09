@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderItemResponse {
+    Integer orderDetailId;
     Integer productId;
     String productName;
     Integer quantity;
