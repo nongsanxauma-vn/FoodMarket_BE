@@ -66,13 +66,7 @@ public class ChatWebSocketController {
 
     private User extractUser(Principal principal) {
         if (principal == null) return null;
-        try {
-            Integer userId = Integer.parseInt(principal.getName());
-            return userRepository.findById(userId)
-                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
-        } catch (NumberFormatException e) {
-            log.warn("Invalid userId in Principal: {}", principal.getName());
-            return null;
-        }
+        String email = principal.getName();
+        return userRepository.findByEmail(email).orElse(null);
     }
 }
