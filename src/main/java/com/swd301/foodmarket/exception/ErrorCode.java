@@ -43,6 +43,7 @@ public enum ErrorCode {
     MISS_ROLE(1018, "Misunderstand role", HttpStatus.BAD_REQUEST),
 
     USER_PENDING(1019, "User account is pending approval", HttpStatus.FORBIDDEN),
+    PRODUCT_IN_USE(1020, "Product is in use and cannot be deleted", HttpStatus.BAD_REQUEST),
     // Wallet errors
     WALLET_EXISTED(3001, "Wallet already exists for this shop owner", HttpStatus.BAD_REQUEST),
     WALLET_NOT_FOUND(3002, "Wallet not found for this shop owner", HttpStatus.NOT_FOUND),

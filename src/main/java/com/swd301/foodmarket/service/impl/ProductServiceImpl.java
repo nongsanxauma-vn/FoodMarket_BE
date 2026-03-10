@@ -20,6 +20,7 @@ import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -88,7 +89,11 @@ public class ProductServiceImpl implements ProductService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        productRepository.delete(product);
+        try {
+            productRepository.delete(product);
+        } catch (DataIntegrityViolationException e) {
+            throw new AppException(ErrorCode.PRODUCT_IN_USE);
+        }
     }
 
     @Override
