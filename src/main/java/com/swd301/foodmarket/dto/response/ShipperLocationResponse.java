@@ -17,4 +17,7 @@ public class ShipperLocationResponse {
     Double latitude;
     Double longitude;
     LocalDateTime updatedAt;
+
+    Double destLatitude;
+    Double destLongitude;
 }

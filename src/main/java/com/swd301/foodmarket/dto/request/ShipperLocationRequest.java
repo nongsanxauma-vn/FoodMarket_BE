@@ -1,6 +1,5 @@
 package com.swd301.foodmarket.dto.request;
 
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -11,12 +10,13 @@ import lombok.experimental.FieldDefaults;
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class ShipperLocationRequest {
 
-    @NotNull(message = "ORDER_ID_REQUIRED")
+    // Bỏ @NotNull ở đây vì khi gpsOff=true thì latitude/longitude sẽ là null
     Integer orderId;
 
-    @NotNull(message = "LATITUDE_REQUIRED")
     Double latitude;
 
-    @NotNull(message = "LONGITUDE_REQUIRED")
     Double longitude;
+
+    // ✅ Flag báo hiệu shipper tắt GPS
+    Boolean gpsOff;
 }

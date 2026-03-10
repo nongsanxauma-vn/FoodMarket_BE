@@ -39,12 +39,17 @@ public class ShipperServiceImpl implements ShipperService {
     OrderRepository orderRepository;
     ShipperLocationRepository shipperLocationRepository;
     UserRepository userRepository;
-    GoongMapService goongMapService; // ✅ Inject Goong service
+    GoongMapService goongMapService;
 
-    // ===================== HELPER =====================
+    // ===================== HELPERS =====================
 
     private User getCurrentShipper() {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        return getShipperByEmail(email);
+    }
+
+    // ✅ Helper dùng cho WebSocket (không cần SecurityContext)
+    private User getShipperByEmail(String email) {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
         if (user.getRole().getName() != RoleName.SHIPPER) {
@@ -53,27 +58,17 @@ public class ShipperServiceImpl implements ShipperService {
         return user;
     }
 
-    /**
-     * Lấy lat/lng của order.shippingAddress
-     * Ưu tiên lấy từ cache trong DB, nếu chưa có thì gọi Goong geocode rồi cache lại
-     */
     private LatLong getOrGeocodeOrderLocation(Order order) {
-        // Cache hit: đã có lat/lng từ trước
         if (order.getShippingLatitude() != null && order.getShippingLongitude() != null) {
             return new LatLong(order.getShippingLatitude(), order.getShippingLongitude());
         }
-
-        // Cache miss: gọi Goong geocode
         log.info("[Goong] Cache miss cho order {}, geocoding '{}'", order.getId(), order.getShippingAddress());
         LatLong latLong = goongMapService.geocodeAddress(order.getShippingAddress());
-
         if (latLong != null) {
-            // Lưu lại vào DB để lần sau không gọi API nữa (tiết kiệm quota)
             order.setShippingLatitude(latLong.getLatitude());
             order.setShippingLongitude(latLong.getLongitude());
             orderRepository.save(order);
         }
-
         return latLong;
     }
 
@@ -93,42 +88,24 @@ public class ShipperServiceImpl implements ShipperService {
                 .build();
     }
 
-    // ===================== REST METHODS =====================
+    // ===================== REST =====================
 
-    /**
-     * Lấy top 6 đơn gần shipper nhất (dựa vào GPS shipper + Goong Distance Matrix)
-     *
-     * Flow:
-     * 1. Lấy tất cả đơn CONFIRMED chưa có shipper
-     * 2. Với mỗi đơn: geocode shippingAddress (có cache) → tính distance với shipper
-     * 3. Sort theo distance → lấy top 6
-     */
     @Override
     @Transactional
     public List<AvailableOrderResponse> getAvailableOrdersNearby(Double shipperLat, Double shipperLng) {
-        getCurrentShipper(); // validate role
-
+        getCurrentShipper();
         LatLong shipperLocation = new LatLong(shipperLat, shipperLng);
-
         List<Order> availableOrders = orderRepository.findByShipperIsNullAndStatus(OrderStatus.CONFIRMED);
-        // ===== DEBUG LOG =====
         log.info("[DEBUG] Total CONFIRMED orders without shipper: {}", availableOrders.size());
-        availableOrders.forEach(o ->
-                log.info("[DEBUG] Order id={}, address='{}', lat={}, lng={}",
-                        o.getId(), o.getShippingAddress(), o.getShippingLatitude(), o.getShippingLongitude())
-        );
+
         return availableOrders.stream()
                 .map(order -> {
-                    // Lấy/geocode toạ độ đơn hàng
                     LatLong orderLocation = getOrGeocodeOrderLocation(order);
-
                     Double distanceKm = null;
                     if (orderLocation != null) {
-                        // Gọi Goong Distance Matrix để tính khoảng cách thực tế
                         distanceKm = goongMapService.getDistanceKm(shipperLocation, orderLocation);
                         if (distanceKm == Double.MAX_VALUE) distanceKm = null;
                     }
-
                     return AvailableOrderResponse.builder()
                             .orderId(order.getId())
                             .shopName(order.getShopOwner().getShopName())
@@ -141,13 +118,12 @@ public class ShipperServiceImpl implements ShipperService {
                             .status(order.getStatus())
                             .createdAt(order.getCreatedAt())
                             .estimatedDeliveryDate(order.getEstimatedDeliveryDate())
-                            .distanceKm(distanceKm) // ✅ khoảng cách thực tế từ Goong
+                            .distanceKm(distanceKm)
                             .build();
                 })
-                // Sort theo khoảng cách, đơn không tính được distance xuống cuối
                 .sorted(Comparator.comparingDouble(o ->
                         o.getDistanceKm() != null ? o.getDistanceKm() : Double.MAX_VALUE))
-                .limit(6) // top 6 gần nhất
+                .limit(6)
                 .collect(Collectors.toList());
     }
 
@@ -155,21 +131,13 @@ public class ShipperServiceImpl implements ShipperService {
     @Transactional
     public ShipperOrderResponse acceptOrder(Integer orderId) {
         User shipper = getCurrentShipper();
-
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-
-        if (order.getShipper() != null) {
-            throw new AppException(ErrorCode.ORDER_ALREADY_TAKEN);
-        }
-        if (order.getStatus() != OrderStatus.CONFIRMED) {
-            throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
-        }
-
+        if (order.getShipper() != null) throw new AppException(ErrorCode.ORDER_ALREADY_TAKEN);
+        if (order.getStatus() != OrderStatus.CONFIRMED) throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         order.setShipper(shipper);
         order.setStatus(OrderStatus.SHIPPING);
         orderRepository.save(order);
-
         log.info("Shipper {} accepted order {}", shipper.getId(), orderId);
         return toShipperOrderResponse(order);
     }
@@ -178,29 +146,18 @@ public class ShipperServiceImpl implements ShipperService {
     @Transactional
     public ShipperOrderResponse updateOrderStatus(Integer orderId, UpdateOrderStatusRequest request) {
         User shipper = getCurrentShipper();
-
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-
-        if (!order.getShipper().getId().equals(shipper.getId())) {
-            throw new AppException(ErrorCode.MISS_ROLE);
-        }
-
+        if (!order.getShipper().getId().equals(shipper.getId())) throw new AppException(ErrorCode.MISS_ROLE);
         validateStatusTransition(order.getStatus(), request.getStatus());
         order.setStatus(request.getStatus());
-
-        if (request.getNote() != null && !request.getNote().isBlank()) {
-            order.setNote(request.getNote());
-        }
-
-        // Giao xong/thất bại → giải phóng shipper location khỏi đơn này
+        if (request.getNote() != null && !request.getNote().isBlank()) order.setNote(request.getNote());
         if (request.getStatus() == OrderStatus.DELIVERED || request.getStatus() == OrderStatus.FAILED) {
             shipperLocationRepository.findByShipper(shipper).ifPresent(loc -> {
                 loc.setCurrentOrder(null);
                 shipperLocationRepository.save(loc);
             });
         }
-
         orderRepository.save(order);
         log.info("Order {} → {} by shipper {}", orderId, request.getStatus(), shipper.getId());
         return toShipperOrderResponse(order);
@@ -209,23 +166,25 @@ public class ShipperServiceImpl implements ShipperService {
     @Override
     public List<ShipperOrderResponse> getMyOrders() {
         User shipper = getCurrentShipper();
-        return orderRepository.findByShipper(shipper)
-                .stream()
+        return orderRepository.findByShipper(shipper).stream()
                 .map(this::toShipperOrderResponse)
                 .collect(Collectors.toList());
     }
 
     // ===================== WEBSOCKET =====================
 
+    /**
+     * Dùng cho WebSocket — nhận email từ Principal thay vì SecurityContext
+     */
     @Override
     @Transactional
-    public ShipperLocationResponse updateLocation(ShipperLocationRequest request) {
-        User shipper = getCurrentShipper();
+    public ShipperLocationResponse updateLocationByEmail(String email, ShipperLocationRequest request) {
+        // ✅ Không dùng SecurityContextHolder — tránh null trên WebSocket thread
+        User shipper = getShipperByEmail(email);
 
         Order order = orderRepository.findById(request.getOrderId())
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
-        // Upsert vị trí shipper
         ShipperLocation location = shipperLocationRepository.findByShipper(shipper)
                 .orElse(ShipperLocation.builder().shipper(shipper).build());
 
@@ -234,6 +193,9 @@ public class ShipperServiceImpl implements ShipperService {
         location.setCurrentOrder(order);
         shipperLocationRepository.save(location);
 
+        log.info("[WS] Location saved for shipper {} order {}: ({}, {})",
+                shipper.getId(), order.getId(), request.getLatitude(), request.getLongitude());
+
         return ShipperLocationResponse.builder()
                 .shipperId(shipper.getId())
                 .shipperName(shipper.getFullName())
@@ -241,13 +203,28 @@ public class ShipperServiceImpl implements ShipperService {
                 .latitude(request.getLatitude())
                 .longitude(request.getLongitude())
                 .updatedAt(location.getUpdatedAt())
+                // ✅ Trả về tọa độ điểm đến để FE vẽ đường
+                .destLatitude(order.getShippingLatitude())
+                .destLongitude(order.getShippingLongitude())
                 .build();
+    }
+
+    /**
+     * Giữ lại để tương thích — dùng SecurityContext (cho REST)
+     */
+    @Override
+    @Transactional
+    public ShipperLocationResponse updateLocation(ShipperLocationRequest request) {
+        User shipper = getCurrentShipper();
+        return updateLocationByEmail(shipper.getEmail(), request);
     }
 
     @Override
     public ShipperLocationResponse getShipperLocationByOrder(Integer orderId) {
         ShipperLocation location = shipperLocationRepository.findByCurrentOrder_Id(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.LOCATION_NOT_FOUND));
+
+        Order order = location.getCurrentOrder();
 
         return ShipperLocationResponse.builder()
                 .shipperId(location.getShipper().getId())
@@ -256,6 +233,9 @@ public class ShipperServiceImpl implements ShipperService {
                 .latitude(location.getLatitude())
                 .longitude(location.getLongitude())
                 .updatedAt(location.getUpdatedAt())
+                // ✅ Tọa độ điểm đến
+                .destLatitude(order != null ? order.getShippingLatitude() : null)
+                .destLongitude(order != null ? order.getShippingLongitude() : null)
                 .build();
     }
 

@@ -12,9 +12,14 @@ import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
 import org.springframework.messaging.support.MessageHeaderAccessor;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -29,7 +34,12 @@ public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
         StompHeaderAccessor accessor =
                 MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
 
-        if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
+        if (accessor == null) return message;
+
+        StompCommand command = accessor.getCommand();
+
+        // ✅ Xử lý cả CONNECT và SEND (message từ shipper)
+        if (StompCommand.CONNECT.equals(command) || StompCommand.SEND.equals(command)) {
 
             String authHeader = accessor.getFirstNativeHeader("Authorization");
 
@@ -42,17 +52,30 @@ public class WebSocketAuthChannelInterceptor implements ChannelInterceptor {
                     User user = userRepository.findByEmail(email)
                             .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
 
-                    // Dùng lambda Principal, getName() = userId
-                    // => convertAndSendToUser("3",...) khớp với client subscribe /user/3/queue/messages
-                    String userId = user.getId().toString();
-                    accessor.setUser(() -> userId);
+                    // ✅ Tạo Authentication object đầy đủ
+                    String role = "ROLE_" + user.getRole().getName().name();
+                    UsernamePasswordAuthenticationToken authentication =
+                            new UsernamePasswordAuthenticationToken(
+                                    email,
+                                    null,
+                                    List.of(new SimpleGrantedAuthority(role))
+                            );
 
-                    log.info("WebSocket CONNECT | email={} | userId={}", email, userId);
+                    // ✅ Set vào SecurityContext để service có thể dùng
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+
+                    // ✅ Set Principal vào accessor (cho private messaging)
+                    String userId = user.getId().toString();
+                    accessor.setUser(authentication);
+
+                    if (StompCommand.CONNECT.equals(command)) {
+                        log.info("WebSocket CONNECT | email={} | userId={}", email, userId);
+                    }
 
                 } catch (Exception e) {
-                    log.warn("WebSocket CONNECT - JWT invalid: {}", e.getMessage());
+                    log.warn("WebSocket auth failed: {}", e.getMessage());
                 }
-            } else {
+            } else if (StompCommand.CONNECT.equals(command)) {
                 log.warn("WebSocket CONNECT - Missing Authorization header");
             }
         }

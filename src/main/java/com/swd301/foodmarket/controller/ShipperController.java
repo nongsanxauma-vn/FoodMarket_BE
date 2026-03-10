@@ -84,7 +84,7 @@ public class ShipperController {
     public ApiResponse<List<ShipperOrderResponse>> getMyOrders() {
         log.info("[SHIPPER] Get my orders");
         return ApiResponse.<List<ShipperOrderResponse>>builder()
-                .result(shipperService.getMyOrders())
+                .result(shipperService. getMyOrders())
                 .build();
     }
 

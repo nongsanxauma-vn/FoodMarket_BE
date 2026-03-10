@@ -26,4 +26,7 @@ public interface ShipperService {
 
     // REST fallback: lấy vị trí shipper theo orderId
     ShipperLocationResponse getShipperLocationByOrder(Integer orderId);
+
+    ShipperLocationResponse updateLocationByEmail(String email, ShipperLocationRequest request);
+
 }
