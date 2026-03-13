@@ -16,6 +16,8 @@ public class ReviewResponse {
 
     Integer buyerId;
 
+    String fullName;
+
     Integer shopOwnerId;
 
     Integer orderDetailId;
