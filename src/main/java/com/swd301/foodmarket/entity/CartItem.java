@@ -20,7 +20,11 @@ public class CartItem {
     private Cart cart;
 
     @ManyToOne
-    private Product product;
+    private Product product;         // null nếu là mystery box
+
+    @ManyToOne
+    @JoinColumn(name = "mystery_box_id")
+    private MysteryBox mysteryBox;   // ← THÊM MỚI, null nếu là product thường
 
     private Integer quantity;
 }

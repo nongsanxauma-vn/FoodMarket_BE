@@ -16,7 +16,6 @@ public class CartController {
 
     @PostMapping("/add")
     public ApiResponse<CartResponse> addToCart(@RequestBody AddCartItemRequest request) {
-
         return ApiResponse.<CartResponse>builder()
                 .result(cartService.addToCart(request))
                 .build();
@@ -24,38 +23,54 @@ public class CartController {
 
     @GetMapping
     public ApiResponse<CartResponse> getCart() {
-
         return ApiResponse.<CartResponse>builder()
                 .result(cartService.getCart())
                 .build();
     }
 
+    // Cập nhật số lượng sản phẩm thường
     @PutMapping("/quantity")
     public ApiResponse<CartResponse> updateQuantity(
             @RequestParam Integer productId,
             @RequestParam Integer quantity
     ) {
-
         return ApiResponse.<CartResponse>builder()
                 .result(cartService.updateQuantity(productId, quantity))
                 .build();
     }
 
+    // Cập nhật số lượng túi mù
+    @PutMapping("/mystery-box/quantity")
+    public ApiResponse<CartResponse> updateMysteryBoxQuantity(
+            @RequestParam Integer mysteryBoxId,
+            @RequestParam Integer quantity
+    ) {
+        return ApiResponse.<CartResponse>builder()
+                .result(cartService.updateMysteryBoxQuantity(mysteryBoxId, quantity))
+                .build();
+    }
+
+    // Xóa sản phẩm thường
     @DeleteMapping("/item/{productId}")
     public ApiResponse<String> removeItem(@PathVariable Integer productId) {
-
         cartService.removeItem(productId);
-
         return ApiResponse.<String>builder()
                 .result("Item removed from cart")
                 .build();
     }
 
+    // Xóa túi mù
+    @DeleteMapping("/mystery-box/{mysteryBoxId}")
+    public ApiResponse<String> removeMysteryBox(@PathVariable Integer mysteryBoxId) {
+        cartService.removeMysteryBox(mysteryBoxId);
+        return ApiResponse.<String>builder()
+                .result("Mystery box removed from cart")
+                .build();
+    }
+
     @DeleteMapping("/clear")
     public ApiResponse<String> clearCart() {
-
         cartService.clearCart();
-
         return ApiResponse.<String>builder()
                 .result("Cart cleared")
                 .build();

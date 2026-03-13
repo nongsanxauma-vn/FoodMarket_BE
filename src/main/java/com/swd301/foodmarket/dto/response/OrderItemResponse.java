@@ -12,9 +12,14 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class OrderItemResponse {
-    Integer orderDetailId;
-    Integer productId;
-    String productName;
+    Integer orderDetailId;      // null nếu là mystery box
+    Integer mysteryBoxId;       // null nếu là sản phẩm thường
+
+    Integer productId;          // null nếu là mystery box
+    String  productName;        // tên sản phẩm HOẶC boxType của túi mù
     Integer quantity;
     BigDecimal unitPrice;
+
+    String  itemType;           // "PRODUCT" hoặc "MYSTERY_BOX"
+    String  imageUrl;           // ảnh sản phẩm / túi mù
 }
