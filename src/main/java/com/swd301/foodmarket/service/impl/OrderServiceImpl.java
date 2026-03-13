@@ -10,8 +10,10 @@ import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.OrderMapper;
 import com.swd301.foodmarket.repository.*;
+import com.swd301.foodmarket.service.CartService;
 import com.swd301.foodmarket.service.OrderService;
 import com.swd301.foodmarket.service.UserService;
+import jakarta.transaction.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -36,6 +38,7 @@ public class OrderServiceImpl implements OrderService {
     OrderDetailRepository orderDetailRepository;
     OrderMapper orderMapper;
     UserService userService;
+    CartService cartService;
 
     @Override
     public List<OrderResponse> getAllOrders() {
@@ -110,7 +113,6 @@ public class OrderServiceImpl implements OrderService {
                     shopOwner = product.getShopOwner();
                 }
 
-                product.setStockQuantity(product.getStockQuantity() - item.getQuantity());
 
                 OrderDetail detail = new OrderDetail();
                 detail.setOrder(order);
@@ -144,9 +146,8 @@ public class OrderServiceImpl implements OrderService {
                 detail.setOrder(savedOrder);
             }
             orderDetailRepository.saveAll(orderDetails);
-            productRepository.saveAll(
-                    orderDetails.stream().map(OrderDetail::getProduct).toList()
-            );
+
+
         }
 
         // Lưu MysteryBox (gắn order_id)
@@ -156,16 +157,67 @@ public class OrderServiceImpl implements OrderService {
             }
             mysteryBoxRepository.saveAll(mysteryBoxes);
         }
+        cartService.clearCart();
 
         return orderMapper.toResponse(savedOrder);
     }
 
+    @Transactional
     @Override
     public OrderResponse updateOrder(Integer id, OrderUpdateRequest request) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
         if (request.getStatus() != null) {
+
+            // Khi xác nhận đơn → trừ stock
+            if (request.getStatus() == OrderStatus.CONFIRMED
+                    && order.getStatus() != OrderStatus.CONFIRMED) {
+
+                for (OrderDetail detail : order.getOrderDetails()) {
+
+                    Product product = detail.getProduct();
+
+                    if (product.getStockQuantity() < detail.getQuantity()) {
+                        throw new RuntimeException(
+                                "Product " + product.getProductName() + " is out of stock"
+                        );
+                    }
+
+                    product.setStockQuantity(
+                            product.getStockQuantity() - detail.getQuantity()
+                    );
+                }
+
+                productRepository.saveAll(
+                        order.getOrderDetails()
+                                .stream()
+                                .map(OrderDetail::getProduct)
+                                .toList()
+                );
+            }
+
+            // Khi huỷ đơn → trả lại stock
+            if (request.getStatus() == OrderStatus.CANCELLED
+                    && order.getStatus() == OrderStatus.CONFIRMED) {
+
+                for (OrderDetail detail : order.getOrderDetails()) {
+
+                    Product product = detail.getProduct();
+
+                    product.setStockQuantity(
+                            product.getStockQuantity() + detail.getQuantity()
+                    );
+                }
+
+                productRepository.saveAll(
+                        order.getOrderDetails()
+                                .stream()
+                                .map(OrderDetail::getProduct)
+                                .toList()
+                );
+            }
+
             order.setStatus(request.getStatus());
         }
 
@@ -193,8 +245,7 @@ public class OrderServiceImpl implements OrderService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        if (order.getStatus() == OrderStatus.CONFIRMED ||
-                order.getStatus() == OrderStatus.CANCELLED) {
+        if (order.getStatus() == OrderStatus.PENDING ) {
             throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         }
 
