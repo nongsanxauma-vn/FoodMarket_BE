@@ -9,13 +9,16 @@ import com.swd301.foodmarket.dto.response.ShipperOrderResponse;
 import com.swd301.foodmarket.entity.Order;
 import com.swd301.foodmarket.entity.ShipperLocation;
 import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.entity.Wallet;
 import com.swd301.foodmarket.enums.OrderStatus;
 import com.swd301.foodmarket.enums.RoleName;
+import com.swd301.foodmarket.enums.WalletType;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.repository.OrderRepository;
 import com.swd301.foodmarket.repository.ShipperLocationRepository;
 import com.swd301.foodmarket.repository.UserRepository;
+import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.GoongMapService;
 import com.swd301.foodmarket.service.ShipperService;
 import lombok.AccessLevel;
@@ -26,6 +29,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -40,7 +45,7 @@ public class ShipperServiceImpl implements ShipperService {
     ShipperLocationRepository shipperLocationRepository;
     UserRepository userRepository;
     GoongMapService goongMapService;
-
+    WalletRepository walletRepository;
     // ===================== HELPERS =====================
 
     private User getCurrentShipper() {
@@ -145,23 +150,84 @@ public class ShipperServiceImpl implements ShipperService {
     @Override
     @Transactional
     public ShipperOrderResponse updateOrderStatus(Integer orderId, UpdateOrderStatusRequest request) {
+
         User shipper = getCurrentShipper();
+
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-        if (!order.getShipper().getId().equals(shipper.getId())) throw new AppException(ErrorCode.MISS_ROLE);
+
+        if (!order.getShipper().getId().equals(shipper.getId())) {
+            throw new AppException(ErrorCode.MISS_ROLE);
+        }
+
         validateStatusTransition(order.getStatus(), request.getStatus());
+
+        log.info("[SHIPPER] Update order {} → {}", orderId, request.getStatus());
+
         order.setStatus(request.getStatus());
-        if (request.getNote() != null && !request.getNote().isBlank()) order.setNote(request.getNote());
-        if (request.getStatus() == OrderStatus.DELIVERED || request.getStatus() == OrderStatus.FAILED) {
+
+        if (request.getNote() != null && !request.getNote().isBlank()) {
+            order.setNote(request.getNote());
+        }
+
+        // ====================================================
+        // TRẢ TIỀN SHIPPER KHI GIAO HÀNG THÀNH CÔNG
+        // ====================================================
+
+        if (request.getStatus() == OrderStatus.DELIVERED) {
+
+            BigDecimal shippingFee = order.getShippingFee() != null
+                    ? order.getShippingFee()
+                    : BigDecimal.ZERO;
+
+            log.info("Processing shipping payout for order {}", orderId);
+            log.info("Shipping fee: {}", shippingFee);
+
+            if (shippingFee.compareTo(BigDecimal.ZERO) > 0) {
+
+                Wallet shipperWallet = walletRepository.findByShipperIdForUpdate(shipper.getId())
+                        .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+                log.info("Shipper wallet BEFORE frozen balance: {}", shipperWallet.getFrozenBalance());
+
+                // cộng tiền ship vào ví shipper
+                shipperWallet.setFrozenBalance(
+                        shipperWallet.getFrozenBalance().add(shippingFee)
+                );
+
+                // tăng tổng doanh thu shipper
+                shipperWallet.setTotalRevenueAllTime(
+                        shipperWallet.getTotalRevenueAllTime().add(shippingFee)
+                );
+
+                shipperWallet.setUpdatedAt(LocalDateTime.now());
+
+                walletRepository.save(shipperWallet);
+
+                log.info("Shipper wallet AFTER frozen balance: {}", shipperWallet.getFrozenBalance());
+            }
+        }
+
+        // ====================================================
+        // CLEAR CURRENT ORDER FROM SHIPPER LOCATION
+        // ====================================================
+
+        if (request.getStatus() == OrderStatus.DELIVERED
+                || request.getStatus() == OrderStatus.FAILED) {
+
             shipperLocationRepository.findByShipper(shipper).ifPresent(loc -> {
                 loc.setCurrentOrder(null);
                 shipperLocationRepository.save(loc);
             });
         }
+
         orderRepository.save(order);
+
         log.info("Order {} → {} by shipper {}", orderId, request.getStatus(), shipper.getId());
+
         return toShipperOrderResponse(order);
     }
+
 
     @Override
     public List<ShipperOrderResponse> getMyOrders() {
