@@ -76,6 +76,9 @@ public class Wallet {
     @Column(name = "commission_wallet", precision = 18, scale = 2)
     BigDecimal commissionWallet;
 
+    @Column(name = "updated_at")
+    LocalDateTime updatedAt;
+
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();

@@ -5,10 +5,7 @@ import com.swd301.foodmarket.dto.request.PayOSCreateRequest;
 import com.swd301.foodmarket.dto.request.PayOSWebhookRequest;
 import com.swd301.foodmarket.dto.response.PayOSCreateResponse;
 import com.swd301.foodmarket.dto.response.PaymentResponse;
-import com.swd301.foodmarket.entity.Order;
-import com.swd301.foodmarket.entity.Payment;
-import com.swd301.foodmarket.entity.PayosPayoutResult;
-import com.swd301.foodmarket.entity.Transaction;
+import com.swd301.foodmarket.entity.*;
 import com.swd301.foodmarket.enums.OrderStatus;
 import com.swd301.foodmarket.enums.PaymentStatus;
 import com.swd301.foodmarket.enums.TransactionStatus;
@@ -18,6 +15,7 @@ import com.swd301.foodmarket.mapper.PaymentMapper;
 import com.swd301.foodmarket.repository.OrderRepository;
 import com.swd301.foodmarket.repository.PaymentRepository;
 import com.swd301.foodmarket.repository.TransactionRepository;
+import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.PaymentService;
 import com.swd301.foodmarket.service.PayosService;
 import jakarta.transaction.Transactional;
@@ -36,6 +34,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final PayosService payosService;
     private final TransactionRepository transactionRepository;
+    private final WalletRepository walletRepository;
 
     @Override
     public PaymentResponse createPayment(CreatePaymentRequest request) {
@@ -155,33 +154,38 @@ public class PaymentServiceImpl implements PaymentService {
             order.setStatus(OrderStatus.PAID);
             orderRepository.save(order);
 
-            //  CREATE TRANSACTION
+            // ===== LẤY SHOP TỪ ORDER =====
+            User shop = order.getShopOwner();
+
+            Wallet wallet = walletRepository.findByShopOwner_Id(shop.getId())
+                    .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+            BigDecimal amount = BigDecimal.valueOf(payload.getData().getAmount());
+
+            // ===== CỘNG TIỀN =====
+            // tiền vào frozen
+            wallet.setFrozenBalance(wallet.getFrozenBalance().add(amount));
+
+            // tổng doanh thu tăng
+            wallet.setTotalRevenueAllTime(wallet.getTotalRevenueAllTime().add(amount));
+
+            wallet.setUpdatedAt(LocalDateTime.now());
+
+            walletRepository.save(wallet);
+
+            // ===== CREATE TRANSACTION =====
             Transaction transaction = Transaction.builder()
                     .payment(payment)
                     .paymentGateway(payment.getPaymentGateway())
-                    .amount(BigDecimal.valueOf(payload.getData().getAmount()))
-                    .balanceAfter(null) // nếu có ví tiền thì tính sau
+                    .amount(amount)
+                    .balanceAfter(wallet.getFrozenBalance())
                     .status(TransactionStatus.SUCCESS)
                     .content("Thanh toán đơn hàng #" + order.getId())
                     .build();
 
             transactionRepository.save(transaction);
-
-        } else if ("FAILED".equalsIgnoreCase(status) || "CANCELED".equalsIgnoreCase(status)) {
-
-            payment.setStatus(PaymentStatus.FAILED);
-            payment.setUpdatedAt(LocalDateTime.now());
-
-            Transaction transaction = Transaction.builder()
-                    .payment(payment)
-                    .paymentGateway(payment.getPaymentGateway())
-                    .amount(BigDecimal.valueOf(payload.getData().getAmount()))
-                    .status(TransactionStatus.FAILED)
-                    .content("Thanh toán thất bại cho đơn #" + payment.getOrder().getId())
-                    .build();
-
-            transactionRepository.save(transaction);
         }
+
 
         paymentRepository.save(payment);
     }
