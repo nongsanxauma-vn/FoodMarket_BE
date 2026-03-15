@@ -72,12 +72,19 @@ public class Order {
     @Column(name = "shipping_address", length = 255)
     String shippingAddress;
 
-    // ✅ MỚI THÊM: Cache lat/lng để không gọi Goong API lại mỗi lần
+    // Cache tọa độ nhà buyer (điểm giao hàng)
     @Column(name = "shipping_latitude")
     Double shippingLatitude;
 
     @Column(name = "shipping_longitude")
     Double shippingLongitude;
+
+    // ✅ MỚI: Cache tọa độ shop (điểm lấy hàng) - tránh gọi Goong API lặp lại
+    @Column(name = "shop_latitude")
+    Double shopLatitude;
+
+    @Column(name = "shop_longitude")
+    Double shopLongitude;
 
     LocalDateTime estimatedDeliveryDate;
 
