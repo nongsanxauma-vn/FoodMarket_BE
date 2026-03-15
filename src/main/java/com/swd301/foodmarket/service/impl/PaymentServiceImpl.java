@@ -9,6 +9,7 @@ import com.swd301.foodmarket.entity.*;
 import com.swd301.foodmarket.enums.OrderStatus;
 import com.swd301.foodmarket.enums.PaymentStatus;
 import com.swd301.foodmarket.enums.TransactionStatus;
+import com.swd301.foodmarket.enums.WalletType;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.PaymentMapper;
@@ -201,38 +202,62 @@ public class PaymentServiceImpl implements PaymentService {
             order.setStatus(OrderStatus.PAID);
             orderRepository.save(order);
 
-            // ===== LẤY SHOP =====
+            // ======================
+            // TÍNH TIỀN
+            // ======================
+
+            BigDecimal amount = BigDecimal.valueOf(amountRaw);
+
+            BigDecimal shippingFee = order.getShippingFee() != null
+                    ? order.getShippingFee()
+                    : BigDecimal.ZERO;
+
+            BigDecimal shopAmount = amount.subtract(shippingFee);
+
+            // ======================
+            // ADMIN WALLET
+            // ======================
+
+            Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
+                    .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
+
+            adminWallet.setTotalBalance(
+                    adminWallet.getTotalBalance().add(amount)
+            );
+
+            walletRepository.save(adminWallet);
+
+            // ======================
+            // LẤY SHOP VÀ CỘNG TIỀN
+            // ======================
             User shop = order.getShopOwner();
 
             log.info("Shop owner id: {}", shop.getId());
 
-            Wallet wallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
+            Wallet shopWallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
-            log.info("Wallet found with id: {}", wallet.getId());
-            log.info("Wallet frozen balance BEFORE: {}", wallet.getFrozenBalance());
+            log.info("Wallet found with id: {}", shopWallet.getId());
+            log.info("Wallet frozen balance BEFORE: {}", shopWallet.getFrozenBalance());
 
-            BigDecimal amount = BigDecimal.valueOf(amountRaw);
+            shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().add(shopAmount));
 
-            // ===== CỘNG TIỀN =====
-            wallet.setFrozenBalance(wallet.getFrozenBalance().add(amount));
-
-            wallet.setTotalRevenueAllTime(
-                    wallet.getTotalRevenueAllTime().add(amount)
+            shopWallet.setTotalRevenueAllTime(
+                    shopWallet.getTotalRevenueAllTime().add(shopAmount)
             );
 
-            wallet.setUpdatedAt(LocalDateTime.now());
+            shopWallet.setUpdatedAt(LocalDateTime.now());
 
-            walletRepository.save(wallet);
+            walletRepository.save(shopWallet);
 
-            log.info("Wallet frozen balance AFTER: {}", wallet.getFrozenBalance());
+            log.info("Wallet frozen balance AFTER: {}", shopWallet.getFrozenBalance());
 
             // ===== CREATE TRANSACTION =====
             Transaction transaction = Transaction.builder()
                     .payment(payment)
                     .paymentGateway(payment.getPaymentGateway())
                     .amount(amount)
-                    .balanceAfter(wallet.getFrozenBalance())
+                    .balanceAfter(adminWallet.getTotalBalance())
                     .status(TransactionStatus.SUCCESS)
                     .content("Thanh toán đơn hàng #" + order.getId())
                     .build();
@@ -251,14 +276,24 @@ public class PaymentServiceImpl implements PaymentService {
     }
     @Transactional
     public void confirmPaymentByOrderCode(String orderCode) {
+
+        log.info("===== CONFIRM PAYMENT START =====");
+        log.info("OrderCode received: {}", orderCode);
+
         Payment payment = paymentRepository.findByOrderCodeForUpdate(orderCode)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
+        log.info("Payment found: id={}, status={}", payment.getId(), payment.getStatus());
+
+        // tránh chạy 2 lần
         if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            log.warn("Payment already SUCCESS → skip processing. OrderCode={}", orderCode);
             return;
         }
 
         Order order = payment.getOrder();
+
+        log.info("Order found: id={}, status={}", order.getId(), order.getStatus());
 
         payment.setStatus(PaymentStatus.SUCCESS);
         payment.setPaymentDate(LocalDateTime.now());
@@ -267,36 +302,93 @@ public class PaymentServiceImpl implements PaymentService {
         order.setStatus(OrderStatus.PAID);
         orderRepository.save(order);
 
-        User shop = order.getShopOwner();
+        log.info("Order status updated to PAID");
 
-        Wallet wallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
-                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+        // ======================
+        // TÍNH TIỀN
+        // ======================
 
-        BigDecimal amount = payment.getAmount();
+        BigDecimal totalAmount = payment.getAmount();
 
-        wallet.setFrozenBalance(wallet.getFrozenBalance().add(amount));
+        BigDecimal shippingFee = order.getShippingFee() != null
+                ? order.getShippingFee()
+                : BigDecimal.ZERO;
 
-        wallet.setTotalRevenueAllTime(
-                wallet.getTotalRevenueAllTime().add(amount)
+        BigDecimal shopAmount = totalAmount.subtract(shippingFee);
+
+        log.info("Payment amount: {}", totalAmount);
+        log.info("Shipping fee: {}", shippingFee);
+        log.info("Shop amount (total - shipping): {}", shopAmount);
+
+        // ======================
+        // ADMIN WALLET
+        // ======================
+
+        Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
+                .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
+
+        log.info("Admin wallet BEFORE balance: {}", adminWallet.getTotalBalance());
+
+        adminWallet.setTotalBalance(
+                adminWallet.getTotalBalance().add(totalAmount)
         );
 
-        wallet.setUpdatedAt(LocalDateTime.now());
+        walletRepository.save(adminWallet);
 
-        walletRepository.save(wallet);
+        log.info("Admin wallet AFTER balance: {}", adminWallet.getTotalBalance());
+
+        // ======================
+        // SHOP WALLET
+        // ======================
+
+        User shop = order.getShopOwner();
+
+        log.info("Shop owner id: {}", shop.getId());
+
+        Wallet shopWallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        log.info("Shop wallet BEFORE frozen balance: {}", shopWallet.getFrozenBalance());
+
+        shopWallet.setFrozenBalance(
+                shopWallet.getFrozenBalance().add(shopAmount)
+        );
+
+        shopWallet.setTotalRevenueAllTime(
+                shopWallet.getTotalRevenueAllTime().add(shopAmount)
+        );
+
+        shopWallet.setUpdatedAt(LocalDateTime.now());
+
+        walletRepository.save(shopWallet);
+
+        log.info("Shop wallet AFTER frozen balance: {}", shopWallet.getFrozenBalance());
+
+
+        // ======================
+        // TRANSACTION LOG
+        // ======================
 
         Transaction transaction = Transaction.builder()
                 .payment(payment)
                 .paymentGateway(payment.getPaymentGateway())
-                .amount(amount)
-                .balanceAfter(wallet.getFrozenBalance())
+                .amount(totalAmount)
+                .balanceAfter(adminWallet.getTotalBalance())
                 .status(TransactionStatus.SUCCESS)
                 .content("Thanh toán đơn hàng #" + order.getId())
                 .build();
 
         transactionRepository.save(transaction);
 
+        log.info("Transaction created: id={}, amount={}", transaction.getId(), totalAmount);
+
         paymentRepository.save(payment);
+
+        log.info("Payment saved successfully");
+
+        log.info("===== CONFIRM PAYMENT COMPLETED =====");
     }
+
 
 
 
