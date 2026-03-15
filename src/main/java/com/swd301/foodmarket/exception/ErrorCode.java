@@ -57,6 +57,7 @@ public enum ErrorCode {
     PLATFORM_WALLET_NOT_FOUND(3010, "Platform wallet not found", HttpStatus.INTERNAL_SERVER_ERROR),
     WALLET_FROZEN_BALANCE_NOT_ENOUGH(3011, "Frozen balance in wallet is not enough for this operation", HttpStatus.BAD_REQUEST),
     PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR),
+    WALLET_BALANCE_NOT_ENOUGH(3013, "Wallet balance is not enough for this operation", HttpStatus.BAD_REQUEST),
 
     BLOG_NOT_FOUND(4001, "Blog not found", HttpStatus.NOT_FOUND),
     //PAYMENT

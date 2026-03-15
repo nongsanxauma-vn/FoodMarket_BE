@@ -26,9 +26,9 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<PaymentResponse> getById(@PathVariable Integer id) {
+    public ApiResponse<PaymentResponse> getById(@PathVariable String id) {
         return ApiResponse.<PaymentResponse>builder()
-                .result(paymentService.getById(id))
+                .result(paymentService.getByIdOrOrderCode(id))
                 .build();
     }
 
@@ -57,4 +57,14 @@ public class PaymentController {
         paymentService.handlePayOSWebhook(payload);
         return ApiResponse.<String>builder().result("OK").build();
     }
+    @PostMapping("/{orderCode}/confirm")
+    public ApiResponse<String> confirmPayment(@PathVariable String orderCode) {
+
+        paymentService.confirmPaymentByOrderCode(orderCode);
+
+        return ApiResponse.<String>builder()
+                .result("OK")
+                .build();
+    }
+
 }
