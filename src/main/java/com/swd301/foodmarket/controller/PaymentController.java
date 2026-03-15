@@ -26,9 +26,9 @@ public class PaymentController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<PaymentResponse> getById(@PathVariable Integer id) {
+    public ApiResponse<PaymentResponse> getById(@PathVariable String id) {
         return ApiResponse.<PaymentResponse>builder()
-                .result(paymentService.getById(id))
+                .result(paymentService.getByIdOrOrderCode(id))
                 .build();
     }
 
