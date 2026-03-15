@@ -1,5 +1,6 @@
 package com.swd301.foodmarket.service.impl;
 
+import com.swd301.foodmarket.dto.goong.LatLong;
 import com.swd301.foodmarket.dto.request.OrderCreationRequest;
 import com.swd301.foodmarket.dto.request.OrderItemRequest;
 import com.swd301.foodmarket.dto.request.OrderUpdateRequest;
@@ -11,6 +12,7 @@ import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.OrderMapper;
 import com.swd301.foodmarket.repository.*;
 import com.swd301.foodmarket.service.CartService;
+import com.swd301.foodmarket.service.GoongMapService;
 import com.swd301.foodmarket.service.OrderService;
 import com.swd301.foodmarket.service.UserService;
 import jakarta.transaction.Transactional;
@@ -22,6 +24,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +42,72 @@ public class OrderServiceImpl implements OrderService {
     OrderMapper orderMapper;
     UserService userService;
     CartService cartService;
+    GoongMapService goongMapService;   // ✅ dùng để geocode địa chỉ
+
+    // ===================== SHIPPING FEE =====================
+
+    /**
+     * Công thức tính phí ship:
+     *   0 – 2km  : 15,000đ
+     *   2 – 5km  : 15,000 + 4,500/km vượt quá 2km
+     *   5 – 10km : 28,500 + 4,000/km vượt quá 5km
+     *   > 10km   : 48,500 + 3,500/km vượt quá 10km
+     */
+    private BigDecimal calcFeeByDistance(double distanceKm) {
+        double fee;
+        if (distanceKm <= 2.0) {
+            fee = 15_000;
+        } else if (distanceKm <= 5.0) {
+            fee = 15_000 + (distanceKm - 2.0) * 4_500;
+        } else if (distanceKm <= 10.0) {
+            fee = 28_500 + (distanceKm - 5.0) * 4_000;
+        } else {
+            fee = 48_500 + (distanceKm - 10.0) * 3_500;
+        }
+        // Làm tròn lên 1000đ gần nhất cho dễ hiển thị
+        long rounded = (long) (Math.ceil(fee / 1000.0) * 1000);
+        log.info("[ShippingFee] distance={} km → fee={} đ", String.format("%.2f", distanceKm), rounded);
+        return BigDecimal.valueOf(rounded);
+    }
+
+    @Override
+    public BigDecimal calculateShippingFee(String shippingAddress, Integer shopId) {
+        try {
+            // 1. Lấy địa chỉ shop
+            User shop = userRepository.findById(shopId)
+                    .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+            String shopAddress = shop.getAddress();
+
+            if (shopAddress == null || shopAddress.isBlank()) {
+                log.warn("[ShippingFee] Shop {} không có địa chỉ, dùng phí mặc định", shopId);
+                return BigDecimal.valueOf(15_000);
+            }
+
+            // 2. Geocode 2 địa chỉ
+            LatLong shopLatLng = goongMapService.geocodeAddress(shopAddress);
+            LatLong buyerLatLng = goongMapService.geocodeAddress(shippingAddress);
+
+            if (shopLatLng == null || buyerLatLng == null) {
+                log.warn("[ShippingFee] Geocode thất bại, dùng phí mặc định");
+                return BigDecimal.valueOf(15_000);
+            }
+
+            // 3. Tính khoảng cách Haversine
+            double distKm = goongMapService.getDistanceKm(shopLatLng, buyerLatLng);
+            if (distKm == Double.MAX_VALUE) {
+                return BigDecimal.valueOf(15_000);
+            }
+
+            // 4. Tính phí
+            return calcFeeByDistance(distKm);
+
+        } catch (Exception e) {
+            log.error("[ShippingFee] Lỗi tính phí ship: {}", e.getMessage());
+            return BigDecimal.valueOf(15_000);
+        }
+    }
+
+    // ===================== ORDER =====================
 
     @Override
     public List<OrderResponse> getAllOrders() {
@@ -78,20 +147,15 @@ public class OrderServiceImpl implements OrderService {
         for (OrderItemRequest item : request.getItems()) {
 
             if (item.getMysteryBoxId() != null) {
-                // ── Xử lý túi mù ─────────────────────────────────────
                 MysteryBox box = mysteryBoxRepository.findById(item.getMysteryBoxId())
                         .orElseThrow(() -> new RuntimeException("Mystery box not found: " + item.getMysteryBoxId()));
 
-                // Lấy shopOwner từ túi mù nếu chưa có
                 if (shopOwner == null && box.getShopOwner() != null) {
                     shopOwner = box.getShopOwner();
                 }
-
-                // Gắn order vào mystery box (theo thiết kế entity: MysteryBox có order_id)
                 box.setOrder(order);
                 mysteryBoxes.add(box);
 
-                // Tính tiền: price * quantity
                 if (box.getPrice() != null) {
                     totalAmount = totalAmount.add(
                             box.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
@@ -99,7 +163,6 @@ public class OrderServiceImpl implements OrderService {
                 }
 
             } else if (item.getProductId() != null) {
-                // ── Xử lý sản phẩm thường (giữ nguyên logic cũ) ─────
                 Product product = productRepository.findById(item.getProductId())
                         .orElseThrow(() -> new RuntimeException("Product not found: " + item.getProductId()));
 
@@ -112,7 +175,6 @@ public class OrderServiceImpl implements OrderService {
                 if (shopOwner == null) {
                     shopOwner = product.getShopOwner();
                 }
-
 
                 OrderDetail detail = new OrderDetail();
                 detail.setOrder(order);
@@ -130,35 +192,36 @@ public class OrderServiceImpl implements OrderService {
             }
         }
 
-        BigDecimal shippingFee = BigDecimal.valueOf(15000);
+        // ✅ Tính phí ship tự động dựa vào khoảng cách shop → buyer
+        BigDecimal shippingFee = BigDecimal.valueOf(15_000); // fallback
+        if (shopOwner != null) {
+            String buyerAddress = getOrDefault(request.getShippingAddress(), buyer.getAddress());
+            shippingFee = calculateShippingFee(buyerAddress, shopOwner.getId());
+        }
+
         order.setShippingFee(shippingFee);
         order.setShopOwner(shopOwner);
         order.setTotalAmount(totalAmount.add(shippingFee));
         order.setOrderDetails(orderDetails);
         order.setMysteryBoxes(mysteryBoxes);
 
-        // Lưu order trước để có ID
         Order savedOrder = orderRepository.save(order);
 
-        // Lưu OrderDetail (sản phẩm thường)
         if (!orderDetails.isEmpty()) {
             for (OrderDetail detail : orderDetails) {
                 detail.setOrder(savedOrder);
             }
             orderDetailRepository.saveAll(orderDetails);
-
-
         }
 
-        // Lưu MysteryBox (gắn order_id)
         if (!mysteryBoxes.isEmpty()) {
             for (MysteryBox box : mysteryBoxes) {
                 box.setOrder(savedOrder);
             }
             mysteryBoxRepository.saveAll(mysteryBoxes);
         }
-        cartService.clearCart();
 
+        cartService.clearCart();
         return orderMapper.toResponse(savedOrder);
     }
 
@@ -169,52 +232,33 @@ public class OrderServiceImpl implements OrderService {
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
         if (request.getStatus() != null) {
-
-            // Khi xác nhận đơn → trừ stock
             if (request.getStatus() == OrderStatus.CONFIRMED
                     && order.getStatus() != OrderStatus.CONFIRMED) {
 
                 for (OrderDetail detail : order.getOrderDetails()) {
-
                     Product product = detail.getProduct();
-
                     if (product.getStockQuantity() < detail.getQuantity()) {
                         throw new RuntimeException(
                                 "Product " + product.getProductName() + " is out of stock"
                         );
                     }
-
                     product.setStockQuantity(
                             product.getStockQuantity() - detail.getQuantity()
                     );
                 }
-
                 productRepository.saveAll(
-                        order.getOrderDetails()
-                                .stream()
-                                .map(OrderDetail::getProduct)
-                                .toList()
+                        order.getOrderDetails().stream().map(OrderDetail::getProduct).toList()
                 );
             }
 
-            // Khi huỷ đơn → trả lại stock
             if (request.getStatus() == OrderStatus.CANCELLED
                     && order.getStatus() == OrderStatus.CONFIRMED) {
-
                 for (OrderDetail detail : order.getOrderDetails()) {
-
                     Product product = detail.getProduct();
-
-                    product.setStockQuantity(
-                            product.getStockQuantity() + detail.getQuantity()
-                    );
+                    product.setStockQuantity(product.getStockQuantity() + detail.getQuantity());
                 }
-
                 productRepository.saveAll(
-                        order.getOrderDetails()
-                                .stream()
-                                .map(OrderDetail::getProduct)
-                                .toList()
+                        order.getOrderDetails().stream().map(OrderDetail::getProduct).toList()
                 );
             }
 
@@ -245,7 +289,7 @@ public class OrderServiceImpl implements OrderService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        if (order.getStatus() == OrderStatus.PENDING ) {
+        if (order.getStatus() == OrderStatus.PENDING) {
             throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         }
 

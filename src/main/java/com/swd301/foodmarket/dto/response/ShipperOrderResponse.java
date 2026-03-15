@@ -24,4 +24,12 @@ public class ShipperOrderResponse {
     LocalDateTime createdAt;
     LocalDateTime estimatedDeliveryDate;
     String note;
+
+    // ✅ Tọa độ shop (điểm lấy hàng) — dùng cho FakeGPS
+    Double shopLatitude;
+    Double shopLongitude;
+
+    // ✅ Tọa độ nhà buyer (điểm giao hàng) — dùng cho FakeGPS
+    Double shippingLatitude;
+    Double shippingLongitude;
 }
