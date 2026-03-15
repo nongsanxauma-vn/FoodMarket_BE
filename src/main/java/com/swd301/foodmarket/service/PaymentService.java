@@ -10,6 +10,8 @@ public interface PaymentService {
 
     PaymentResponse getById(Integer id);
 
+    PaymentResponse getByIdOrOrderCode(String idOrOrderCode);
+
     PaymentResponse updateStatus(Integer id, String status);
 
     PaymentResponse createPaymentWithPayOS(CreatePaymentRequest request);
