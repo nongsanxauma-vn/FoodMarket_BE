@@ -175,7 +175,7 @@ public class PaymentServiceImpl implements PaymentService {
         log.info("Status: {}", status);
         log.info("Amount: {}", amountRaw);
 
-        Payment payment = paymentRepository.findByPayosOrderCode(orderCode)
+        Payment payment = paymentRepository.findByOrderCodeForUpdate(orderCode)
                 .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
 
         log.info("Payment found with id: {}", payment.getId());
@@ -206,7 +206,7 @@ public class PaymentServiceImpl implements PaymentService {
 
             log.info("Shop owner id: {}", shop.getId());
 
-            Wallet wallet = walletRepository.findByShopOwner_Id(shop.getId())
+            Wallet wallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
                     .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
             log.info("Wallet found with id: {}", wallet.getId());
@@ -249,4 +249,55 @@ public class PaymentServiceImpl implements PaymentService {
 
         log.info("===== PAYOS WEBHOOK PROCESS COMPLETED =====");
     }
+    @Transactional
+    public void confirmPaymentByOrderCode(String orderCode) {
+        Payment payment = paymentRepository.findByOrderCodeForUpdate(orderCode)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            return;
+        }
+
+        Order order = payment.getOrder();
+
+        payment.setStatus(PaymentStatus.SUCCESS);
+        payment.setPaymentDate(LocalDateTime.now());
+        payment.setUpdatedAt(LocalDateTime.now());
+
+        order.setStatus(OrderStatus.PAID);
+        orderRepository.save(order);
+
+        User shop = order.getShopOwner();
+
+        Wallet wallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        BigDecimal amount = payment.getAmount();
+
+        wallet.setFrozenBalance(wallet.getFrozenBalance().add(amount));
+
+        wallet.setTotalRevenueAllTime(
+                wallet.getTotalRevenueAllTime().add(amount)
+        );
+
+        wallet.setUpdatedAt(LocalDateTime.now());
+
+        walletRepository.save(wallet);
+
+        Transaction transaction = Transaction.builder()
+                .payment(payment)
+                .paymentGateway(payment.getPaymentGateway())
+                .amount(amount)
+                .balanceAfter(wallet.getFrozenBalance())
+                .status(TransactionStatus.SUCCESS)
+                .content("Thanh toán đơn hàng #" + order.getId())
+                .build();
+
+        transactionRepository.save(transaction);
+
+        paymentRepository.save(payment);
+    }
+
+
+
 }

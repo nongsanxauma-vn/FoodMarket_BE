@@ -4,7 +4,10 @@ import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.entity.Wallet;
 import com.swd301.foodmarket.entity.WithdrawRequest;
 import com.swd301.foodmarket.enums.WalletType;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.List;
 import java.util.Optional;
@@ -24,4 +27,9 @@ public interface WalletRepository extends JpaRepository<Wallet, Integer> {
     boolean existsByShopOwner(User shopOwner);
 
     Optional<Wallet> findByType(WalletType type);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT w FROM Wallet w WHERE w.shopOwner.id = :shopId")
+    Optional<Wallet> findByShopOwnerIdForUpdate(Integer shopId);
+
 }
