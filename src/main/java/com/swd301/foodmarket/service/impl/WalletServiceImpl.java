@@ -120,9 +120,10 @@ public class WalletServiceImpl implements WalletService {
         BigDecimal amount = wr.getAmount();
 
         // Validate an toàn
-        if (shopWallet.getFrozenBalance().compareTo(amount) < 0) {
-            throw new AppException(ErrorCode.WALLET_FROZEN_BALANCE_NOT_ENOUGH);
+        if (shopWallet.getTotalBalance().compareTo(amount) < 0) {
+            throw new AppException(ErrorCode.WALLET_BALANCE_NOT_ENOUGH);
         }
+
 
         if (platformWallet.getTotalBalance().compareTo(wr.getReceiveAmount()) < 0) {
             throw new AppException(ErrorCode.PLATFORM_BALANCE_NOT_ENOUGH);
@@ -259,8 +260,10 @@ public class WalletServiceImpl implements WalletService {
         );
 
         if (!payoutResult.isSuccess()) {
-            // ❌ Fail → rollback tiền frozen
-            shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().subtract(amount));
+            //  Fail → rollback tiền frozen
+            shopWallet.setTotalBalance(
+                    shopWallet.getTotalBalance().subtract(amount)
+            );
             shopWallet.setTotalBalance(shopWallet.getTotalBalance().add(amount));
 
             wr.setStatus(WithdrawRequestStatus.FAILED);
