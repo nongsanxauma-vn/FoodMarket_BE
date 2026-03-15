@@ -12,12 +12,15 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 public class CartItemResponse {
-    private Integer productId;        // null nếu là mystery box
-    private Integer mysteryBoxId;     // ← THÊM MỚI, null nếu là product thường
-    private String  productName;      // tên sản phẩm HOẶC tên túi mù (boxType)
+    private Integer productId;
+    private Integer mysteryBoxId;
+    private String  productName;
     private Integer quantity;
     private BigDecimal price;
     private String  imageUrl;
     private String  shopName;
     private String  itemType;
+
+    // ✅ Thêm để FE tính phí ship (GET /orders/shipping-fee?shopId=...)
+    private Integer shopOwnerId;
 }

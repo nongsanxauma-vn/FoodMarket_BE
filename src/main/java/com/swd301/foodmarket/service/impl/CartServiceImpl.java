@@ -1,6 +1,7 @@
 package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.dto.request.AddCartItemRequest;
+import com.swd301.foodmarket.dto.response.CartItemResponse;
 import com.swd301.foodmarket.dto.response.CartResponse;
 import com.swd301.foodmarket.entity.Cart;
 import com.swd301.foodmarket.entity.CartItem;
@@ -9,7 +10,6 @@ import com.swd301.foodmarket.entity.Product;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
-import com.swd301.foodmarket.mapper.CartMapper;
 import com.swd301.foodmarket.repository.CartItemRepository;
 import com.swd301.foodmarket.repository.CartRepository;
 import com.swd301.foodmarket.repository.MysteryBoxRepository;
@@ -23,6 +23,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -32,7 +33,6 @@ public class CartServiceImpl implements CartService {
     private final CartItemRepository cartItemRepository;
     private final ProductRepository productRepository;
     private final MysteryBoxRepository mysteryBoxRepository;
-    private final CartMapper cartMapper;
     private final UserRepository userRepository;
 
     private Cart getOrCreateCart(User user) {
@@ -50,14 +50,10 @@ public class CartServiceImpl implements CartService {
         Cart cart = getOrCreateCart(user);
 
         if (request.getMysteryBoxId() != null) {
-            // ── Thêm túi mù ──────────────────────────────────────────
             MysteryBox box = mysteryBoxRepository.findById(request.getMysteryBoxId())
                     .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
 
-            CartItem item = cartItemRepository
-                    .findByCartAndMysteryBox(cart, box)
-                    .orElse(null);
-
+            CartItem item = cartItemRepository.findByCartAndMysteryBox(cart, box).orElse(null);
             if (item != null) {
                 item.setQuantity(item.getQuantity() + request.getQuantity());
             } else {
@@ -70,14 +66,10 @@ public class CartServiceImpl implements CartService {
             cartItemRepository.save(item);
 
         } else if (request.getProductId() != null) {
-            // ── Thêm sản phẩm thường (giữ nguyên logic cũ) ──────────
             Product product = productRepository.findById(request.getProductId())
                     .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
-            CartItem item = cartItemRepository
-                    .findByCartAndProduct(cart, product)
-                    .orElse(null);
-
+            CartItem item = cartItemRepository.findByCartAndProduct(cart, product).orElse(null);
             if (item != null) {
                 item.setQuantity(item.getQuantity() + request.getQuantity());
             } else {
@@ -100,20 +92,12 @@ public class CartServiceImpl implements CartService {
     public CartResponse updateQuantity(Integer productId, Integer quantity) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-
         CartItem item = cartItemRepository.findByCartAndProduct(cart, product)
                 .orElseThrow(() -> new RuntimeException("Item not in cart"));
-
-        if (quantity <= 0) {
-            cartItemRepository.delete(item);
-        } else {
-            item.setQuantity(quantity);
-            cartItemRepository.save(item);
-        }
-
+        if (quantity <= 0) cartItemRepository.delete(item);
+        else { item.setQuantity(quantity); cartItemRepository.save(item); }
         return getCart();
     }
 
@@ -121,20 +105,12 @@ public class CartServiceImpl implements CartService {
     public CartResponse updateMysteryBoxQuantity(Integer mysteryBoxId, Integer quantity) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-
         MysteryBox box = mysteryBoxRepository.findById(mysteryBoxId)
                 .orElseThrow(() -> new RuntimeException("Mystery box not found"));
-
         CartItem item = cartItemRepository.findByCartAndMysteryBox(cart, box)
                 .orElseThrow(() -> new RuntimeException("Mystery box not in cart"));
-
-        if (quantity <= 0) {
-            cartItemRepository.delete(item);
-        } else {
-            item.setQuantity(quantity);
-            cartItemRepository.save(item);
-        }
-
+        if (quantity <= 0) cartItemRepository.delete(item);
+        else { item.setQuantity(quantity); cartItemRepository.save(item); }
         return getCart();
     }
 
@@ -142,13 +118,10 @@ public class CartServiceImpl implements CartService {
     public void removeItem(Integer productId) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-
         Product product = productRepository.findById(productId)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
-
         CartItem item = cartItemRepository.findByCartAndProduct(cart, product)
                 .orElseThrow(() -> new RuntimeException("Item not found in cart"));
-
         cartItemRepository.delete(item);
     }
 
@@ -156,13 +129,10 @@ public class CartServiceImpl implements CartService {
     public void removeMysteryBox(Integer mysteryBoxId) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-
         MysteryBox box = mysteryBoxRepository.findById(mysteryBoxId)
                 .orElseThrow(() -> new RuntimeException("Mystery box not found"));
-
         CartItem item = cartItemRepository.findByCartAndMysteryBox(cart, box)
                 .orElseThrow(() -> new RuntimeException("Mystery box not found in cart"));
-
         cartItemRepository.delete(item);
     }
 
@@ -170,8 +140,7 @@ public class CartServiceImpl implements CartService {
     public void clearCart() {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-        List<CartItem> items = cartItemRepository.findByCart(cart);
-        cartItemRepository.deleteAll(items);
+        cartItemRepository.deleteAll(cartItemRepository.findByCart(cart));
     }
 
     @Override
@@ -181,17 +150,48 @@ public class CartServiceImpl implements CartService {
         List<CartItem> items = cartItemRepository.findByCart(cart);
         cart.setItems(items);
 
-        CartResponse response = cartMapper.toResponse(cart);
+        // ✅ Build CartItemResponse thủ công để thêm shopOwnerId
+        List<CartItemResponse> itemResponses = items.stream().map(item -> {
+            CartItemResponse.CartItemResponseBuilder builder = CartItemResponse.builder()
+                    .quantity(item.getQuantity());
 
-        // Tính tổng tiền: cộng cả sản phẩm thường lẫn túi mù
+            if (item.getMysteryBox() != null) {
+                MysteryBox box = item.getMysteryBox();
+                builder
+                        .mysteryBoxId(box.getId())
+                        .productId(null)
+                        .productName(box.getBoxType() != null ? box.getBoxType() : "Túi mù")
+                        .price(box.getPrice())
+                        .imageUrl(box.getImageUrl())
+                        .shopName(box.getShopOwner() != null ? box.getShopOwner().getShopName() : null)
+                        .itemType("MYSTERY_BOX")
+                        // ✅ shopOwnerId cho FakeGPS và tính phí ship
+                        .shopOwnerId(box.getShopOwner() != null ? box.getShopOwner().getId() : null);
+
+            } else if (item.getProduct() != null) {
+                Product product = item.getProduct();
+                builder
+                        .productId(product.getId())
+                        .mysteryBoxId(null)
+                        .productName(product.getProductName())
+                        .price(product.getSellingPrice())
+                        .imageUrl(product.getImageUrl())
+                        .shopName(product.getShopOwner() != null ? product.getShopOwner().getShopName() : null)
+                        .itemType("PRODUCT")
+                        // ✅ shopOwnerId
+                        .shopOwnerId(product.getShopOwner() != null ? product.getShopOwner().getId() : null);
+            }
+
+            return builder.build();
+        }).collect(Collectors.toList());
+
+        // Tính tổng tiền
         BigDecimal totalAmount = items.stream()
                 .map(item -> {
                     if (item.getMysteryBox() != null && item.getMysteryBox().getPrice() != null) {
-                        // Túi mù
                         return item.getMysteryBox().getPrice()
                                 .multiply(BigDecimal.valueOf(item.getQuantity()));
                     } else if (item.getProduct() != null && item.getProduct().getSellingPrice() != null) {
-                        // Sản phẩm thường
                         return item.getProduct().getSellingPrice()
                                 .multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
@@ -199,18 +199,17 @@ public class CartServiceImpl implements CartService {
                 })
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        response.setTotalAmount(totalAmount);
-
-        return response;
+        return CartResponse.builder()
+                .cartId(cart.getId())
+                .items(itemResponses)
+                .totalAmount(totalAmount)
+                .build();
     }
 
     private User getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated()) {
-            throw new AppException(ErrorCode.UNAUTHORIZED);
-        }
-        String email = auth.getName();
-        return userRepository.findByEmail(email)
+        if (auth == null || !auth.isAuthenticated()) throw new AppException(ErrorCode.UNAUTHORIZED);
+        return userRepository.findByEmail(auth.getName())
                 .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
     }
 }
