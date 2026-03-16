@@ -5,6 +5,7 @@ import com.swd301.foodmarket.dto.response.OrderResponse;
 import com.swd301.foodmarket.entity.MysteryBox;
 import com.swd301.foodmarket.entity.Order;
 import com.swd301.foodmarket.entity.OrderDetail;
+import com.swd301.foodmarket.entity.OrderMysteryBox;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -19,7 +20,6 @@ public interface OrderMapper {
     @Mapping(target = "items", expression = "java(mapAllItems(order))")
     OrderResponse toResponse(Order order);
 
-    // Map sản phẩm thường → OrderItemResponse
     default OrderItemResponse toItemResponse(OrderDetail detail) {
         if (detail == null || detail.getProduct() == null) return null;
         return OrderItemResponse.builder()
@@ -33,24 +33,25 @@ public interface OrderMapper {
                 .build();
     }
 
-    // Map túi mù → OrderItemResponse
-    default OrderItemResponse toMysteryBoxItemResponse(MysteryBox box) {
-        if (box == null) return null;
+    default OrderItemResponse toMysteryBoxItemResponse(OrderMysteryBox orderBox) {
+        if (orderBox == null || orderBox.getMysteryBox() == null) return null;
+
+        MysteryBox box = orderBox.getMysteryBox();
+
         return OrderItemResponse.builder()
                 .mysteryBoxId(box.getId())
                 .productName(box.getBoxType())
-                .quantity(1) // mỗi mystery box = 1 đơn vị trong order
+                .quantity(orderBox.getQuantity())
                 .unitPrice(box.getPrice())
                 .imageUrl(box.getImageUrl())
                 .itemType("MYSTERY_BOX")
                 .build();
     }
 
-    // Gộp cả 2 loại vào 1 list items
     default List<OrderItemResponse> mapAllItems(Order order) {
+
         List<OrderItemResponse> result = new ArrayList<>();
 
-        // Thêm sản phẩm thường
         if (order.getOrderDetails() != null) {
             order.getOrderDetails().stream()
                     .map(this::toItemResponse)
@@ -58,7 +59,6 @@ public interface OrderMapper {
                     .forEach(result::add);
         }
 
-        // Thêm túi mù
         if (order.getMysteryBoxes() != null) {
             order.getMysteryBoxes().stream()
                     .map(this::toMysteryBoxItemResponse)

@@ -46,9 +46,8 @@ public class Order {
     @JsonIgnore
     List<OrderDetail> orderDetails;
 
-    @OneToMany(mappedBy = "order")
-    @JsonIgnore
-    List<MysteryBox> mysteryBoxes;
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    List<OrderMysteryBox> mysteryBoxes;
 
     @OneToMany(mappedBy = "order")
     @JsonIgnore

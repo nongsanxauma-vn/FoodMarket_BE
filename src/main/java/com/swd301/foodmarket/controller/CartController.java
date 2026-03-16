@@ -31,7 +31,8 @@ public class CartController {
     // Cập nhật số lượng sản phẩm thường
     @PutMapping("/quantity")
     public ApiResponse<CartResponse> updateQuantity(
-            @RequestParam Integer productId,
+            @RequestParam(required = false) Integer productId,
+            @RequestParam(required = false) Integer mysteryBoxId,
             @RequestParam Integer quantity
     ) {
         return ApiResponse.<CartResponse>builder()

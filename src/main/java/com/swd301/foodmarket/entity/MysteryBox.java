@@ -31,11 +31,7 @@ public class MysteryBox {
     @JsonIgnore
     User shopOwner;
 
-    // N Box → 1 Order
-    @ManyToOne
-    @JoinColumn(name = "order_id")
-    @JsonIgnore
-    Order order;
+
 
     // 1 Box → N ProductMystery
     @OneToMany(mappedBy = "mysteryBox")
@@ -58,4 +54,7 @@ public class MysteryBox {
 
     @Column(length = 255)
     String note;
+
+    @Column(name = "is_active")
+    Boolean isActive = true;
 }

@@ -23,7 +23,9 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -39,6 +41,7 @@ public class OrderServiceImpl implements OrderService {
     OrderMapper orderMapper;
     UserService userService;
     CartService cartService;
+    ProductMysteryRepository productMysteryRepository;
 
     @Override
     public List<OrderResponse> getAllOrders() {
@@ -56,6 +59,7 @@ public class OrderServiceImpl implements OrderService {
                 .toList();
     }
 
+    @Transactional
     @Override
     public OrderResponse createOrder(OrderCreationRequest request) {
 
@@ -71,35 +75,15 @@ public class OrderServiceImpl implements OrderService {
         order.setStatus(OrderStatus.PENDING);
 
         List<OrderDetail> orderDetails = new ArrayList<>();
-        List<MysteryBox> mysteryBoxes = new ArrayList<>();
+        List<OrderMysteryBox> mysteryBoxes = new ArrayList<>();
         BigDecimal totalAmount = BigDecimal.ZERO;
         User shopOwner = null;
 
         for (OrderItemRequest item : request.getItems()) {
 
-            if (item.getMysteryBoxId() != null) {
-                // ── Xử lý túi mù ─────────────────────────────────────
-                MysteryBox box = mysteryBoxRepository.findById(item.getMysteryBoxId())
-                        .orElseThrow(() -> new RuntimeException("Mystery box not found: " + item.getMysteryBoxId()));
+            // ================= PRODUCT =================
+            if (item.getProductId() != null) {
 
-                // Lấy shopOwner từ túi mù nếu chưa có
-                if (shopOwner == null && box.getShopOwner() != null) {
-                    shopOwner = box.getShopOwner();
-                }
-
-                // Gắn order vào mystery box (theo thiết kế entity: MysteryBox có order_id)
-                box.setOrder(order);
-                mysteryBoxes.add(box);
-
-                // Tính tiền: price * quantity
-                if (box.getPrice() != null) {
-                    totalAmount = totalAmount.add(
-                            box.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
-                    );
-                }
-
-            } else if (item.getProductId() != null) {
-                // ── Xử lý sản phẩm thường (giữ nguyên logic cũ) ─────
                 Product product = productRepository.findById(item.getProductId())
                         .orElseThrow(() -> new RuntimeException("Product not found: " + item.getProductId()));
 
@@ -113,50 +97,73 @@ public class OrderServiceImpl implements OrderService {
                     shopOwner = product.getShopOwner();
                 }
 
-
                 OrderDetail detail = new OrderDetail();
                 detail.setOrder(order);
                 detail.setProduct(product);
                 detail.setQuantity(item.getQuantity());
                 detail.setUnitPrice(product.getSellingPrice());
+
                 orderDetails.add(detail);
 
                 totalAmount = totalAmount.add(
                         product.getSellingPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
                 );
+            }
 
-            } else {
+            // ================= MYSTERY BOX =================
+            else if (item.getMysteryBoxId() != null) {
+
+                MysteryBox box = mysteryBoxRepository.findById(item.getMysteryBoxId())
+                        .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
+
+                if (!Boolean.TRUE.equals(box.getIsActive())) {
+                    throw new AppException(ErrorCode.MYSTERY_BOX_NOT_AVAILABLE);
+                }
+
+                validateMysteryBoxStock(box, item.getQuantity());
+
+                if (shopOwner == null && box.getShopOwner() != null) {
+                    shopOwner = box.getShopOwner();
+                }
+
+                OrderMysteryBox orderBox = OrderMysteryBox.builder()
+                        .order(order)
+                        .mysteryBox(box)
+                        .quantity(item.getQuantity())
+                        .build();
+
+                mysteryBoxes.add(orderBox);
+
+                if (box.getPrice() != null) {
+                    totalAmount = totalAmount.add(
+                            box.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
+                    );
+                }
+            }
+
+            else {
                 throw new RuntimeException("OrderItemRequest must have either productId or mysteryBoxId");
             }
         }
 
         BigDecimal shippingFee = BigDecimal.valueOf(15000);
+
         order.setShippingFee(shippingFee);
         order.setShopOwner(shopOwner);
         order.setTotalAmount(totalAmount.add(shippingFee));
         order.setOrderDetails(orderDetails);
         order.setMysteryBoxes(mysteryBoxes);
 
-        // Lưu order trước để có ID
         Order savedOrder = orderRepository.save(order);
 
-        // Lưu OrderDetail (sản phẩm thường)
         if (!orderDetails.isEmpty()) {
             for (OrderDetail detail : orderDetails) {
                 detail.setOrder(savedOrder);
             }
             orderDetailRepository.saveAll(orderDetails);
-
-
         }
 
-        // Lưu MysteryBox (gắn order_id)
-        if (!mysteryBoxes.isEmpty()) {
-            for (MysteryBox box : mysteryBoxes) {
-                box.setOrder(savedOrder);
-            }
-            mysteryBoxRepository.saveAll(mysteryBoxes);
-        }
+
         cartService.clearCart();
 
         return orderMapper.toResponse(savedOrder);
@@ -165,15 +172,19 @@ public class OrderServiceImpl implements OrderService {
     @Transactional
     @Override
     public OrderResponse updateOrder(Integer id, OrderUpdateRequest request) {
+
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
 
         if (request.getStatus() != null) {
 
-            // Khi xác nhận đơn → trừ stock
+            // ================= CONFIRMED =================
             if (request.getStatus() == OrderStatus.CONFIRMED
                     && order.getStatus() != OrderStatus.CONFIRMED) {
 
+                List<Product> productsToUpdate = new ArrayList<>();
+
+                // -------- PRODUCT THƯỜNG --------
                 for (OrderDetail detail : order.getOrderDetails()) {
 
                     Product product = detail.getProduct();
@@ -187,19 +198,74 @@ public class OrderServiceImpl implements OrderService {
                     product.setStockQuantity(
                             product.getStockQuantity() - detail.getQuantity()
                     );
+
+                    productsToUpdate.add(product);
                 }
 
-                productRepository.saveAll(
-                        order.getOrderDetails()
-                                .stream()
-                                .map(OrderDetail::getProduct)
-                                .toList()
-                );
+                // -------- MYSTERY BOX --------
+                for (OrderMysteryBox orderBox : order.getMysteryBoxes()) {
+
+                    MysteryBox box = orderBox.getMysteryBox();
+                    int boxQuantity = orderBox.getQuantity();
+
+                    List<ProductMystery> productMysteries =
+                            productMysteryRepository.findByMysteryBox_Id(box.getId());
+
+                    log.info("Processing mystery box: {}, ProductMysteries count: {}",
+                            box.getId(), productMysteries.size());
+
+                    boolean outOfStock = false;
+
+                    for (ProductMystery pm : productMysteries) {
+
+                        Product product = pm.getProduct();
+
+                        int required = pm.getQuantity() * boxQuantity;
+
+                        if (product.getStockQuantity() < required) {
+                            outOfStock = true;
+                            break;
+                        }
+                    }
+
+                    // nếu thiếu stock → xoá box
+                    if (outOfStock) {
+
+                        log.warn("MysteryBox {} is out of stock -> disabling", box.getId());
+
+                        box.setIsActive(false);
+
+                        mysteryBoxRepository.save(box);
+
+                        continue;
+                    }
+
+                    for (ProductMystery pm : productMysteries) {
+                        Product product = pm.getProduct();
+                        int required = pm.getQuantity() * boxQuantity;
+
+                        log.info("Reducing stock for product: {}, from {} to {}",
+                                product.getProductName(), product.getStockQuantity(),
+                                product.getStockQuantity() - required);
+
+                        product.setStockQuantity(
+                                product.getStockQuantity() - required
+
+                        );
+
+                        productsToUpdate.add(product);
+                        checkMysteryBoxAvailability(product);
+                    }
+                }
+
+                productRepository.saveAll(productsToUpdate);
             }
 
-            // Khi huỷ đơn → trả lại stock
+            // ================= CANCELLED =================
             if (request.getStatus() == OrderStatus.CANCELLED
                     && order.getStatus() == OrderStatus.CONFIRMED) {
+
+                Map<Integer, Product> productsToUpdate = new HashMap<>();
 
                 for (OrderDetail detail : order.getOrderDetails()) {
 
@@ -208,14 +274,33 @@ public class OrderServiceImpl implements OrderService {
                     product.setStockQuantity(
                             product.getStockQuantity() + detail.getQuantity()
                     );
+
+                    productsToUpdate.put(product.getId(), product);
                 }
 
-                productRepository.saveAll(
-                        order.getOrderDetails()
-                                .stream()
-                                .map(OrderDetail::getProduct)
-                                .toList()
-                );
+                for (OrderMysteryBox orderBox : order.getMysteryBoxes()) {
+
+                    MysteryBox box = orderBox.getMysteryBox();
+                    int boxQuantity = orderBox.getQuantity();
+
+                    List<ProductMystery> productMysteries =
+                            productMysteryRepository.findByMysteryBox_Id(box.getId());
+
+                    for (ProductMystery pm : productMysteries) {
+
+                        Product product = pm.getProduct();
+
+                        int restore = pm.getQuantity() * boxQuantity;
+
+                        product.setStockQuantity(
+                                product.getStockQuantity() + restore
+                        );
+
+                        productsToUpdate.put(product.getId(), product);
+                    }
+                }
+
+                productRepository.saveAll(productsToUpdate.values());
             }
 
             order.setStatus(request.getStatus());
@@ -224,10 +309,16 @@ public class OrderServiceImpl implements OrderService {
         Order savedOrder = orderRepository.save(order);
 
         if (savedOrder.getStatus() == OrderStatus.FAILED) {
+
             Integer buyerId = savedOrder.getBuyer().getId();
-            long failedCount = orderRepository.countByBuyerIdAndStatus(buyerId, OrderStatus.FAILED);
+
+            long failedCount = orderRepository
+                    .countByBuyerIdAndStatus(buyerId, OrderStatus.FAILED);
+
             if (failedCount >= 3) {
+
                 userService.deactivateUser(buyerId);
+
                 log.info("User {} has been auto locked due to 3 FAILED orders", buyerId);
             }
         }
@@ -245,7 +336,7 @@ public class OrderServiceImpl implements OrderService {
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
 
-        if (order.getStatus() == OrderStatus.PENDING ) {
+        if (order.getStatus() != OrderStatus.PENDING) {
             throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
         }
 
@@ -261,5 +352,62 @@ public class OrderServiceImpl implements OrderService {
 
     private String getOrDefault(String input, String defaultValue) {
         return (input == null || input.isBlank()) ? defaultValue : input;
+    }
+
+
+    private void validateMysteryBoxStock(MysteryBox box, Integer quantity) {
+
+        List<ProductMystery> items =
+                productMysteryRepository.findByMysteryBox_Id(box.getId());
+
+        for (ProductMystery item : items) {
+
+            Product product = item.getProduct();
+
+            int requiredQuantity = item.getQuantity() * quantity;
+
+            if (product.getStockQuantity() < requiredQuantity) {
+
+                throw new AppException(ErrorCode.MYSTERY_BOX_OUT_OF_STOCK);
+            }
+        }
+    }
+
+    private void checkMysteryBoxAvailability(Product product) {
+
+        List<ProductMystery> relations =
+                productMysteryRepository.findByProduct_Id(product.getId());
+
+        for (ProductMystery pm : relations) {
+
+            MysteryBox box = pm.getMysteryBox();
+            if (!Boolean.TRUE.equals(box.getIsActive())) {
+                continue;
+            }
+
+            List<ProductMystery> items =
+                    productMysteryRepository.findByMysteryBox_Id(box.getId());
+
+            boolean outOfStock = false;
+
+            for (ProductMystery item : items) {
+
+                Product p = item.getProduct();
+
+                if (p.getStockQuantity() < item.getQuantity()) {
+                    outOfStock = true;
+                    break;
+                }
+            }
+
+            if (outOfStock) {
+
+                log.warn("Auto disabling MysteryBox {} due to product stock", box.getId());
+
+                box.setIsActive(false);
+
+                mysteryBoxRepository.save(box);
+            }
+        }
     }
 }

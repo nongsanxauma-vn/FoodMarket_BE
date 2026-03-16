@@ -6,6 +6,8 @@ import com.swd301.foodmarket.dto.request.ReviewReplyRequest;
 import com.swd301.foodmarket.dto.request.ReviewUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.ReviewResponse;
+import com.swd301.foodmarket.exception.AppException;
+import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.service.ReviewService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
@@ -50,6 +52,14 @@ public class ReviewController {
         ObjectMapper objectMapper = new ObjectMapper();
         ReviewCreateRequest request =
                 objectMapper.readValue(data, ReviewCreateRequest.class);
+
+        if (request.getOrderDetailId() == null && request.getMysteryBoxId() == null) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+
+        if (request.getOrderDetailId() != null && request.getMysteryBoxId() != null) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
 
         return ApiResponse.<ReviewResponse>builder()
                 .result(reviewService.createReview(request, evidence))
