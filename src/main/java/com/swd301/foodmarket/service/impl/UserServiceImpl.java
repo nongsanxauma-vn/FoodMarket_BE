@@ -56,6 +56,7 @@ public class UserServiceImpl implements UserService {
             MultipartFile logoUrl,
             MultipartFile achievement
     ) {
+
         log.info("Creating user with role: {}", request.getRoleName());
 
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
@@ -69,16 +70,19 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
 
         user.setRole(role);
-        // ===== SET STATUS BASED ON ROLE =====
+
+        // ===== STATUS BASED ON ROLE =====
+
         if (request.getRoleName() == RoleName.BUYER) {
             user.setStatus(UserStatus.ACTIVE);
-            log.info("User status set to ACTIVE for role: {}", request.getRoleName());
-        } else if (request.getRoleName() == RoleName.SHOP_OWNER || request.getRoleName() == RoleName.SHIPPER) {
+        }
+        else if (request.getRoleName() == RoleName.SHOP_OWNER
+                || request.getRoleName() == RoleName.SHIPPER) {
             user.setStatus(UserStatus.PENDING);
-            log.info("User status set to PENDING for role: {}", request.getRoleName());
         }
 
-        // ===== SHOP OWNER =====
+        // ===== SHOP OWNER DATA =====
+
         if (request.getRoleName().equals(RoleName.SHOP_OWNER)) {
 
             user.setBankName(request.getBankName());
@@ -96,30 +100,39 @@ public class UserServiceImpl implements UserService {
             }
 
         } else {
+
             user.setShopName(null);
             user.setBankAccount(null);
             user.setBankAccountHolder(request.getBankAccountHolder());
             user.setBankName(request.getBankName());
             user.setRatingAverage(null);
             user.setDescription(null);
+
             if (logoUrl != null && !logoUrl.isEmpty()) {
                 String logoCloudUrl = cloudinaryService.uploadImage(logoUrl);
                 user.setLogoUrl(logoCloudUrl);
             }
+
             user.setAchievement(null);
         }
 
-        // ===== SHIPPER =====
+        // ===== SHIPPER DATA =====
+
         if (!request.getRoleName().equals(RoleName.SHIPPER)) {
             user.setLicense(null);
             user.setVehicleNumber(null);
         }
 
         // ===== SAVE USER =====
+
         User savedUser = userRepository.save(user);
+
         log.info("User created successfully with ID: {}", savedUser.getId());
 
-        // ===== AUTO CREATE WALLET FOR SHOP OWNER =====
+        // ===============================
+        // AUTO CREATE SHOP WALLET
+        // ===============================
+
         if (savedUser.getRole().getName().equals(RoleName.SHOP_OWNER)) {
 
             if (!walletRepository.existsByShopOwner(savedUser)) {
@@ -136,13 +149,42 @@ public class UserServiceImpl implements UserService {
                         .build();
 
                 walletRepository.save(wallet);
+
                 log.info("Wallet created for shop owner ID: {}", savedUser.getId());
             }
         }
+
+        // ===============================
+        // AUTO CREATE SHIPPER WALLET
+        // ===============================
+
+        if (savedUser.getRole().getName().equals(RoleName.SHIPPER)) {
+
+            if (!walletRepository.existsByShipper(savedUser)) {
+
+                Wallet wallet = Wallet.builder()
+                        .shipper(savedUser)
+                        .status(WalletStatus.ACTIVE)
+                        .totalBalance(BigDecimal.ZERO)
+                        .frozenBalance(BigDecimal.ZERO)
+                        .totalRevenueAllTime(BigDecimal.ZERO)
+                        .totalWithdrawn(BigDecimal.ZERO)
+                        .commissionWallet(BigDecimal.ZERO)
+                        .type(WalletType.SHIPPER)
+                        .build();
+
+                walletRepository.save(wallet);
+
+                log.info("Wallet created for shipper ID: {}", savedUser.getId());
+            }
+        }
+
         log.info("bankName in entity = {}", savedUser.getBankName());
         log.info("bankHolder in entity = {}", savedUser.getBankAccountHolder());
+
         return userMapper.toUserResponse(savedUser);
     }
+
 
     @Override
     public UserResponse updateUser(

@@ -133,8 +133,40 @@ public class PayosServiceImpl implements PayosService {
                 .orderCode(orderCode)
                 .amount(amount.longValue())
                 .description("Rut tien:  " + bankAccountHolder)
-                .returnUrl("http://localhost:3000/nong_san_xau_ma/payment/success")
-                .cancelUrl("http://localhost:3000/nong_san_xau_ma/payment/cancel")
+                .returnUrl("http://localhost:3000/payment/success")
+                .cancelUrl("http://localhost:3000/payment/cancel")
+                .build();
+
+        PayOSCreateResponse response = createPaymentLink(request);
+
+        if (response == null || response.getData() == null) {
+            return PayosPayoutResult.builder()
+                    .success(false)
+                    .message("Không tạo được QR PayOS")
+                    .build();
+        }
+
+        return PayosPayoutResult.builder()
+                .success(true)
+                .orderCode(String.valueOf(orderCode))
+                .transactionId(response.getData().getPaymentLinkId())
+                .checkoutUrl(response.getData().getCheckoutUrl())
+                .qrCodeUrl(response.getData().getQrCode())
+                .build();
+    }
+    public PayosPayoutResult createOrderPaymentQr(
+            BigDecimal amount,
+            Long orderCode,
+            Integer orderId,
+            String customerName
+    ) {
+
+        PayOSCreateRequest request = PayOSCreateRequest.builder()
+                .orderCode(orderCode)
+                .amount(amount.longValue())
+                .description("Thanh toan - " + customerName)
+                .returnUrl("http://localhost:3000/payment/success")
+                .cancelUrl("http://localhost:3000/payment/cancel")
                 .build();
 
         PayOSCreateResponse response = createPaymentLink(request);

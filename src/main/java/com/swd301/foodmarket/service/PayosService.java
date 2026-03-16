@@ -22,4 +22,10 @@ public interface PayosService {
             String bankAccountNumber,
             String bankAccountHolder
     );
+    PayosPayoutResult createOrderPaymentQr(
+            BigDecimal amount,
+            Long orderCode,
+            Integer orderId,
+            String customerName
+    );
 }
