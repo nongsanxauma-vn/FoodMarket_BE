@@ -44,7 +44,8 @@ public class SecurityConfig {
             "/products/**",
             "/mystery-boxes/**",
             "/reviews/**",
-            "/blogs/**"
+            "/blogs/**",
+            "/build-combos/**"
     };
 
     private final String[] PUBLIC_ENDPOINTS_PATCH = {
