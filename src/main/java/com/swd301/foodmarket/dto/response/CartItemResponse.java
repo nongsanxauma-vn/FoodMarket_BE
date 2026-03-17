@@ -21,6 +21,6 @@ public class CartItemResponse {
     private String  shopName;
     private String  itemType;
 
-
+    private Integer buildComboId;
     private Integer shopOwnerId;
 }

@@ -1,11 +1,10 @@
 package com.swd301.foodmarket.repository;
 
-import com.swd301.foodmarket.entity.Cart;
-import com.swd301.foodmarket.entity.CartItem;
-import com.swd301.foodmarket.entity.MysteryBox;
-import com.swd301.foodmarket.entity.Product;
+import com.swd301.foodmarket.entity.*;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -22,5 +21,9 @@ public interface CartItemRepository extends JpaRepository<CartItem, Integer> {
     // Lấy tất cả item trong giỏ (giữ nguyên)
     List<CartItem> findByCart(Cart cart);
 
+    Optional<CartItem> findByCartAndBuildCombo(Cart cart, BuildCombo buildCombo);
 
+    @Modifying
+    @Transactional
+    void deleteAllByCart(Cart cart);
 }

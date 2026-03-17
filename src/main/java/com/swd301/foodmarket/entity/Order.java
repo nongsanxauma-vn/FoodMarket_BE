@@ -42,11 +42,11 @@ public class Order {
     @JsonIgnore
     User shipper;
 
-    @OneToMany(mappedBy = "order")
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     List<OrderDetail> orderDetails;
 
-    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     List<OrderMysteryBox> mysteryBoxes;
 
     @OneToMany(mappedBy = "order")
@@ -85,7 +85,11 @@ public class Order {
     @Column(name = "shop_longitude")
     Double shopLongitude;
 
+    @Column(name = "estimated_delivery_date")
     LocalDateTime estimatedDeliveryDate;
+
+    @Column(name = "created_at", updatable = false)
+    LocalDateTime createdAt;
 
     @Column(length = 500)
     String note;
@@ -94,7 +98,6 @@ public class Order {
     @Enumerated(EnumType.STRING)
     OrderStatus status;
 
-    LocalDateTime createdAt;
 
     @Column(precision = 18, scale = 2)
     BigDecimal totalAmount;
