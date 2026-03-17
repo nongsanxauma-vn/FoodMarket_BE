@@ -56,25 +56,31 @@ public class WalletServiceImpl implements WalletService {
         return walletMapper.toResponse(wallet);
     }
 
-    @Override
     @Transactional
     public WithdrawRequestResponse createWithdrawQr(Integer id) {
 
         WithdrawRequest wr = withdrawRequestRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.WITHDRAW_REQUEST_NOT_FOUND));
 
-        // Chỉ cho tạo QR khi PENDING
-        if (wr.getStatus() != WithdrawRequestStatus.PENDING) {
+        // chỉ cho phép khi chưa tạo QR
+        if (wr.getStatus() != WithdrawRequestStatus.PENDING
+                || wr.getPayoutStatus() != PayoutStatus.PENDING) {
             throw new AppException(ErrorCode.INVALID_WITHDRAW_STATUS);
         }
 
-        if (wr.getReceiveAmount() == null || wr.getReceiveAmount().compareTo(BigDecimal.ZERO) <= 0) {
+        if (wr.getReceiveAmount() == null
+                || wr.getReceiveAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new AppException(ErrorCode.INVALID_AMOUNT);
         }
 
+        // tạo orderCode unique
+        Long orderCode = Long.parseLong(
+                wr.getId() + "" + System.currentTimeMillis()
+        );
+
         PayosPayoutResult qrResult = payosService.createQr(
                 wr.getReceiveAmount(),
-                wr.getId(),
+                orderCode,
                 wr.getBankName(),
                 wr.getBankAccountNumber(),
                 wr.getBankAccountHolder()
@@ -85,12 +91,11 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.PAYOS_CREATE_QR_FAILED);
         }
 
-        // ❗ CHỈ LƯU THÔNG TIN QR – KHÔNG ĐỔI STATUS, KHÔNG PAYOUT_AT
         wr.setPayoutProvider("PAYOS");
         wr.setPayoutStatus(PayoutStatus.CREATED);
-        wr.setPayoutOrderCode(qrResult.getOrderCode());     // nên tách orderCode riêng
-        wr.setPayoutQrUrl(qrResult.getQrCodeUrl());           // nếu bạn lưu trong DB
-        wr.setPayoutCheckoutUrl(qrResult.getCheckoutUrl());       // nếu bạn lưu trong DB
+        wr.setPayoutOrderCode(String.valueOf(orderCode));
+        wr.setPayoutQrUrl(qrResult.getQrCodeUrl());
+        wr.setPayoutCheckoutUrl(qrResult.getCheckoutUrl());
 
         withdrawRequestRepository.save(wr);
 
@@ -120,10 +125,11 @@ public class WalletServiceImpl implements WalletService {
         BigDecimal amount = wr.getAmount();
 
         // Validate an toàn
-        if (shopWallet.getTotalBalance().compareTo(amount) < 0) {
+        if (shopWallet.getFrozenBalance().compareTo(amount) < 0) {
             throw new AppException(ErrorCode.WALLET_BALANCE_NOT_ENOUGH);
         }
-
+        log.error("Platform balance: {}", platformWallet.getTotalBalance());
+        log.error("Receive amount: {}", wr.getReceiveAmount());
 
         if (platformWallet.getTotalBalance().compareTo(wr.getReceiveAmount()) < 0) {
             throw new AppException(ErrorCode.PLATFORM_BALANCE_NOT_ENOUGH);
@@ -133,6 +139,8 @@ public class WalletServiceImpl implements WalletService {
         shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().subtract(amount));
         shopWallet.setTotalWithdrawn(shopWallet.getTotalWithdrawn().add(amount));
 
+        // ví admin
+        platformWallet.setTotalWithdrawn(platformWallet.getTotalWithdrawn().add(amount));
         platformWallet.setTotalBalance(
                 platformWallet.getTotalBalance().subtract(wr.getReceiveAmount())
         );
@@ -166,7 +174,7 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.INVALID_AMOUNT);
         }
 
-        if (wallet.getTotalBalance().compareTo(request.getAmount()) < 0) {
+        if (wallet.getFrozenBalance().compareTo(request.getAmount()) < 0) {
             throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
@@ -192,7 +200,7 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.BANK_ACCOUNT_NOT_FOUND);
         }
 
-        BigDecimal fee = request.getAmount().multiply(new BigDecimal("0.02")); // ví dụ phí 2%
+        BigDecimal fee = request.getAmount().multiply(new BigDecimal("0"));
         BigDecimal receiveAmount = request.getAmount().subtract(fee);
 
         WithdrawRequest wr = WithdrawRequest.builder()
@@ -211,86 +219,12 @@ public class WalletServiceImpl implements WalletService {
 
         withdrawRequestRepository.save(wr);
 
-        wallet.setTotalBalance(wallet.getTotalBalance().subtract(request.getAmount()));
-        wallet.setFrozenBalance(wallet.getFrozenBalance().add(request.getAmount()));
+        wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(request.getAmount()));
         walletRepository.save(wallet);
 
         return withdrawRequestMapper.toResponse(wr);
     }
 
-    @Override
-    @Transactional
-    public WithdrawRequestResponse approveWithdraw(Integer requestId, String adminNote) {
-
-        User admin = getCurrentUser();
-
-        WithdrawRequest wr = withdrawRequestRepository.findById(requestId)
-                .orElseThrow(() -> new AppException(ErrorCode.WITHDRAW_REQUEST_NOT_FOUND));
-
-        if (wr.getStatus() != WithdrawRequestStatus.PENDING) {
-            throw new AppException(ErrorCode.WITHDRAW_REQUEST_ALREADY_PROCESSED);
-        }
-
-        // 1️⃣ đánh dấu đang xử lý để tránh bấm 2 lần
-        wr.setStatus(WithdrawRequestStatus.PROCESSING);
-        wr.setAdmin(admin);
-        wr.setAdminNote(adminNote);
-
-        Wallet shopWallet = wr.getWallet();
-        Wallet platformWallet = walletRepository.findByType(WalletType.PLATFORM)
-                .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
-
-        BigDecimal amount = wr.getAmount();
-
-        BigDecimal fee = amount.multiply(WITHDRAW_FEE_PERCENT)
-                .setScale(2, RoundingMode.HALF_UP);
-
-        BigDecimal receiveAmount = amount.subtract(fee)
-                .setScale(2, RoundingMode.HALF_UP);
-
-        if (platformWallet.getTotalBalance().compareTo(receiveAmount) < 0) {
-            throw new AppException(ErrorCode.PLATFORM_BALANCE_NOT_ENOUGH);
-        }
-
-        PayosPayoutResult payoutResult = payosService.payout(
-                wr.getBankAccountNumber(),
-                wr.getBankName(),
-                wr.getBankAccountHolder(),
-                receiveAmount
-        );
-
-        if (!payoutResult.isSuccess()) {
-            //  Fail → rollback tiền frozen
-            shopWallet.setTotalBalance(
-                    shopWallet.getTotalBalance().subtract(amount)
-            );
-            shopWallet.setTotalBalance(shopWallet.getTotalBalance().add(amount));
-
-            wr.setStatus(WithdrawRequestStatus.FAILED);
-            wr.setPayoutStatus(PayoutStatus.FAILED);
-            wr.setPayoutMessage(payoutResult.getMessage());
-            wr.setProcessedAt(LocalDateTime.now());
-
-            return withdrawRequestMapper.toResponse(wr);
-        }
-
-        // ✅ Thành công
-        shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().subtract(amount));
-        shopWallet.setTotalWithdrawn(shopWallet.getTotalWithdrawn().add(amount));
-
-        platformWallet.setTotalBalance(platformWallet.getTotalBalance().subtract(receiveAmount));
-        platformWallet.setCommissionWallet(platformWallet.getCommissionWallet().add(fee));
-
-        wr.setStatus(WithdrawRequestStatus.SUCCESS);
-        wr.setFee(fee);
-        wr.setReceiveAmount(receiveAmount);
-        wr.setProcessedAt(LocalDateTime.now());
-        wr.setPayoutStatus(PayoutStatus.SUCCESS);
-        wr.setPayoutTransactionId(payoutResult.getTransactionId());
-        wr.setPayoutAt(LocalDateTime.now());
-
-        return withdrawRequestMapper.toResponse(wr);
-    }
 
     @Override
     public WithdrawRequestResponse rejectWithdraw(Integer requestId, String adminNote) {

@@ -317,11 +317,20 @@ public class PaymentServiceImpl implements PaymentService {
                 ? order.getShippingFee()
                 : BigDecimal.ZERO;
 
-        BigDecimal shopAmount = totalAmount.subtract(shippingFee);
+        // tiền hàng (chưa trừ phí)
+        BigDecimal shopGross = totalAmount.subtract(shippingFee);
 
-        log.info("Payment amount: {}", totalAmount);
+        // phí nền tảng 10%
+        BigDecimal platformFee = shopGross.multiply(BigDecimal.valueOf(0.1));
+
+        // tiền shop nhận
+        BigDecimal shopNet = shopGross.subtract(platformFee);
+
+        log.info("Total amount: {}", totalAmount);
         log.info("Shipping fee: {}", shippingFee);
-        log.info("Shop amount (total - shipping): {}", shopAmount);
+        log.info("Shop gross: {}", shopGross);
+        log.info("Platform fee (10%): {}", platformFee);
+        log.info("Shop net: {}", shopNet);
 
         // ======================
         // ADMIN WALLET
@@ -332,8 +341,19 @@ public class PaymentServiceImpl implements PaymentService {
 
         log.info("Admin wallet BEFORE balance: {}", adminWallet.getTotalBalance());
 
+        // Admin giữ:
+        // + 10% phí nền tảng
+        // + toàn bộ shipping (tạm giữ)
+        // cộng tiền vô total_revenue_all_time để thống kê doanh thu, nhưng không cộng vào total_balance vì còn phải trừ đi phí hoàn trả nếu có
+        adminWallet.setTotalRevenueAllTime(
+                adminWallet.getTotalRevenueAllTime()
+                        .add(platformFee)
+                        .add(shippingFee)
+        );
         adminWallet.setTotalBalance(
-                adminWallet.getTotalBalance().add(totalAmount)
+                adminWallet.getTotalBalance()
+                        .add(platformFee)
+                        .add(shippingFee)
         );
 
         walletRepository.save(adminWallet);
@@ -346,19 +366,17 @@ public class PaymentServiceImpl implements PaymentService {
 
         User shop = order.getShopOwner();
 
-        log.info("Shop owner id: {}", shop.getId());
-
         Wallet shopWallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
                 .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
         log.info("Shop wallet BEFORE frozen balance: {}", shopWallet.getFrozenBalance());
 
         shopWallet.setFrozenBalance(
-                shopWallet.getFrozenBalance().add(shopAmount)
+                shopWallet.getFrozenBalance().add(shopNet)
         );
 
         shopWallet.setTotalRevenueAllTime(
-                shopWallet.getTotalRevenueAllTime().add(shopAmount)
+                shopWallet.getTotalRevenueAllTime().add(shopNet)
         );
 
         shopWallet.setUpdatedAt(LocalDateTime.now());
@@ -366,7 +384,6 @@ public class PaymentServiceImpl implements PaymentService {
         walletRepository.save(shopWallet);
 
         log.info("Shop wallet AFTER frozen balance: {}", shopWallet.getFrozenBalance());
-
 
         // ======================
         // TRANSACTION LOG
@@ -387,9 +404,8 @@ public class PaymentServiceImpl implements PaymentService {
 
         paymentRepository.save(payment);
 
+        // clear cart
         cartService.clearCart();
-
-        log.info("Payment saved successfully");
 
         log.info("===== CONFIRM PAYMENT COMPLETED =====");
     }

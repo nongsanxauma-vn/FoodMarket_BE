@@ -13,8 +13,6 @@ public interface WalletService {
 
     WithdrawRequestResponse createWithdrawRequest(WithdrawRequestCreationRequest request);
 
-    WithdrawRequestResponse approveWithdraw(Integer requestId, String adminNote);
-
     WithdrawRequestResponse rejectWithdraw(Integer requestId, String adminNote);
 
     List<WithdrawRequestResponse> getPendingWithdrawRequests();
