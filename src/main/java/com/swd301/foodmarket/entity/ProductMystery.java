@@ -31,4 +31,6 @@ public class ProductMystery {
     @JoinColumn(name = "mystery_id")
     @JsonIgnore
     MysteryBox mysteryBox;
+
+    Integer quantity;
 }

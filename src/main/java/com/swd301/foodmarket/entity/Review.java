@@ -39,6 +39,10 @@ public class Review {
     @JsonIgnore
     OrderDetail orderDetail;
 
+    @ManyToOne
+    @JoinColumn(name = "mystery_box_id")
+    MysteryBox mysteryBox;
+
     // ================= DATA =================
 
     @Column(precision = 5, scale = 2)

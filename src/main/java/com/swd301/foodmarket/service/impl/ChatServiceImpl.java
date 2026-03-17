@@ -185,14 +185,18 @@ public class ChatServiceImpl implements ChatService {
             // ── Loại 3: MysteryBox (túi mù)
             List<ChatOrderResponse.OrderItemPreview> mysteryPreviews = new ArrayList<>();
             if (order.getMysteryBoxes() != null) {
-                for (MysteryBox box : order.getMysteryBoxes()) {
-                    mysteryPreviews.add(ChatOrderResponse.OrderItemPreview.builder()
-                            .name("Túi mù" + (box.getBoxType() != null ? " - " + box.getBoxType() : ""))
-                            .imageUrl(box.getImageUrl())
-                            .quantity(1)
-                            .unitPrice(box.getPrice())
-                            .type("MYSTERY_BOX")
-                            .build());
+                for (OrderMysteryBox orderBox : order.getMysteryBoxes()) {
+
+                    MysteryBox box = orderBox.getMysteryBox();
+
+                    mysteryPreviews.add(
+                            ChatOrderResponse.OrderItemPreview.builder()
+                                    .name(box.getBoxType())
+                                    .quantity(orderBox.getQuantity())
+                                    .unitPrice(box.getPrice())
+                                    .type("MYSTERY_BOX")
+                                    .build()
+                    );
                 }
             }
 

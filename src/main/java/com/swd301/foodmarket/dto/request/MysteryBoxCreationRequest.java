@@ -5,6 +5,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 // dto/request/MysteryBoxCreationRequest.java
 @Data
@@ -17,4 +18,6 @@ public class MysteryBoxCreationRequest {
 
     private String description;
     private String note;
+
+    private List<ProductMysteryRequest> products;
 }

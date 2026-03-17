@@ -27,7 +27,7 @@ public class Wallet {
     Integer id;
 
     // ===============================
-    // 1-1 → Shop Owner Wallet
+    // SHOP OWNER WALLET
     // ===============================
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "shop_id", unique = true)
@@ -35,7 +35,15 @@ public class Wallet {
     User shopOwner;
 
     // ===============================
-    // 1-1 → Admin Wallet
+    // SHIPPER WALLET
+    // ===============================
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "shipper_id", unique = true)
+    @JsonIgnore
+    User shipper;
+
+    // ===============================
+    // ADMIN WALLET
     // ===============================
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", unique = true)
@@ -43,7 +51,7 @@ public class Wallet {
     User admin;
 
     // ===============================
-    // 1-N → Roll Requests
+    // WITHDRAW REQUESTS
     // ===============================
     @OneToMany(mappedBy = "wallet",
             cascade = CascadeType.ALL,
@@ -64,9 +72,6 @@ public class Wallet {
     @Column(name = "frozen_balance", precision = 18, scale = 2)
     BigDecimal frozenBalance;
 
-//    @Column(name = "withdraw_amount", precision = 18, scale = 2)
-//    BigDecimal withdrawAmount;
-
     @Column(name = "total_revenue_all_time", precision = 18, scale = 2)
     BigDecimal totalRevenueAllTime;
 
@@ -79,17 +84,18 @@ public class Wallet {
     @Column(name = "updated_at")
     LocalDateTime updatedAt;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    WalletType type;
+
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();
+
         if (totalBalance == null) totalBalance = BigDecimal.ZERO;
         if (frozenBalance == null) frozenBalance = BigDecimal.ZERO;
         if (totalRevenueAllTime == null) totalRevenueAllTime = BigDecimal.ZERO;
         if (totalWithdrawn == null) totalWithdrawn = BigDecimal.ZERO;
         if (commissionWallet == null) commissionWallet = BigDecimal.ZERO;
     }
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    WalletType type;
 }

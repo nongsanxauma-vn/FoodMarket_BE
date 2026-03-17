@@ -14,6 +14,8 @@ import java.math.BigDecimal;
 public class ReviewCreateRequest {
     Integer orderDetailId;
 
+    Integer mysteryBoxId;
+
     BigDecimal ratingStar;
 
     String comment;

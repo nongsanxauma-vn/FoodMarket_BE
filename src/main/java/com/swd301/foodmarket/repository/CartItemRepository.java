@@ -21,4 +21,6 @@ public interface CartItemRepository extends JpaRepository<CartItem, Integer> {
 
     // Lấy tất cả item trong giỏ (giữ nguyên)
     List<CartItem> findByCart(Cart cart);
+
+
 }

@@ -4,12 +4,14 @@ import com.swd301.foodmarket.dto.request.ReviewCreateRequest;
 import com.swd301.foodmarket.dto.request.ReviewReplyRequest;
 import com.swd301.foodmarket.dto.request.ReviewUpdateRequest;
 import com.swd301.foodmarket.dto.response.ReviewResponse;
+import com.swd301.foodmarket.entity.MysteryBox;
 import com.swd301.foodmarket.entity.OrderDetail;
 import com.swd301.foodmarket.entity.Review;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
 import com.swd301.foodmarket.mapper.ReviewMapper;
+import com.swd301.foodmarket.repository.MysteryBoxRepository;
 import com.swd301.foodmarket.repository.OrderDetailRepository;
 import com.swd301.foodmarket.repository.ReviewRepository;
 import com.swd301.foodmarket.repository.UserRepository;
@@ -34,26 +36,51 @@ public class ReviewServiceImpl implements ReviewService {
     UserRepository userRepository;
     ReviewMapper reviewMapper;
     CloudinaryService cloudinaryService;
+    MysteryBoxRepository mysteryBoxRepository;
 
     @Override
     public ReviewResponse createReview(ReviewCreateRequest request, MultipartFile evidenceFile) {
 
-        OrderDetail orderDetail = orderDetailRepository.findById(request.getOrderDetailId())
-                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
-
-        if (reviewRepository.existsByOrderDetailId(request.getOrderDetailId())) {
-            throw new AppException(ErrorCode.REVIEW_ALREADY_EXISTS);
-        }
-
         User buyer = getCurrentUser();
-        User shopOwner = orderDetail.getProduct().getShopOwner();
-
         Review review = reviewMapper.toReview(request);
 
-        review.setBuyer(buyer);
-        review.setShopOwner(shopOwner);
-        review.setOrderDetail(orderDetail);
+        // ================= REVIEW PRODUCT =================
+        if (request.getOrderDetailId() != null) {
 
+            OrderDetail orderDetail = orderDetailRepository.findById(request.getOrderDetailId())
+                    .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+
+            if (reviewRepository.existsByOrderDetailId(request.getOrderDetailId())) {
+                throw new AppException(ErrorCode.REVIEW_ALREADY_EXISTS);
+            }
+
+            User shopOwner = orderDetail.getProduct().getShopOwner();
+
+            review.setBuyer(buyer);
+            review.setShopOwner(shopOwner);
+            review.setOrderDetail(orderDetail);
+        }
+
+        // ================= REVIEW MYSTERY BOX =================
+        else if (request.getMysteryBoxId() != null) {
+
+            MysteryBox box = mysteryBoxRepository.findById(request.getMysteryBoxId())
+                    .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
+
+            if (reviewRepository.existsByMysteryBoxId(request.getMysteryBoxId())) {
+                throw new AppException(ErrorCode.REVIEW_ALREADY_EXISTS);
+            }
+
+            review.setBuyer(buyer);
+            review.setShopOwner(box.getShopOwner());
+            review.setMysteryBox(box);
+        }
+
+        else {
+            throw new AppException(ErrorCode.INVALID_REVIEW_TARGET);
+        }
+
+        // ================= UPLOAD EVIDENCE =================
         if (evidenceFile != null && !evidenceFile.isEmpty()) {
             String url = cloudinaryService.uploadImage(evidenceFile);
             review.setEvidence(url);

@@ -21,6 +21,6 @@ public class CartItemResponse {
     private String  shopName;
     private String  itemType;
 
-    // ✅ Thêm để FE tính phí ship (GET /orders/shipping-fee?shopId=...)
+
     private Integer shopOwnerId;
 }

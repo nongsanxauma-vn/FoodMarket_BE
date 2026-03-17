@@ -20,7 +20,7 @@ public class CartItem {
     private Cart cart;
 
     @ManyToOne
-    private Product product;         // null nếu là mystery box
+    private Product product;
 
     @ManyToOne
     @JoinColumn(name = "mystery_box_id")
