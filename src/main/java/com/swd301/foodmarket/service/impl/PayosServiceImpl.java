@@ -119,18 +119,19 @@ public class PayosServiceImpl implements PayosService {
         }
     }
 
+    // Tạo QR cho rút tiền, dùng withdrawRequestId làm orderCode để dễ tracking
     @Override
     public PayosPayoutResult createQr(
             BigDecimal amount,
-            Integer withdrawRequestId,
+            Long withdrawRequestId,
             String bankName,
             String bankAccountNumber,
             String bankAccountHolder
     ) {
-        long orderCode = withdrawRequestId; // hoặc System.currentTimeMillis()
+        Long orderCode = withdrawRequestId; // hoặc System.currentTimeMillis()
 
         PayOSCreateRequest request = PayOSCreateRequest.builder()
-                .orderCode(orderCode)
+                .orderCode(Long.valueOf(orderCode))
                 .amount(amount.longValue())
                 .description("Rut tien:  " + bankAccountHolder)
                 .returnUrl("http://localhost:3000/payment/success")

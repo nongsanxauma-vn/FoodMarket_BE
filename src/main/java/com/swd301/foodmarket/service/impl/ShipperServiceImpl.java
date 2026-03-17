@@ -209,6 +209,7 @@ public class ShipperServiceImpl implements ShipperService {
     @Transactional
     public ShipperOrderResponse updateOrderStatus(Integer orderId, UpdateOrderStatusRequest request) {
 
+
         User shipper = getCurrentShipper();
 
         Order order = orderRepository.findById(orderId)
@@ -229,7 +230,7 @@ public class ShipperServiceImpl implements ShipperService {
         }
 
         // ====================================================
-        // TRẢ TIỀN SHIPPER KHI GIAO HÀNG THÀNH CÔNG
+        // TRẢ TIỀN SHIPPER (3% SHIPPING FEE)
         // ====================================================
 
         if (request.getStatus() == OrderStatus.DELIVERED) {
@@ -243,26 +244,47 @@ public class ShipperServiceImpl implements ShipperService {
 
             if (shippingFee.compareTo(BigDecimal.ZERO) > 0) {
 
+                // shipper nhận 3%
+                BigDecimal shipperFee = shippingFee.multiply(BigDecimal.valueOf(0.03));
+
+                // ======================
+                // SHIPPER WALLET
+                // ======================
+
                 Wallet shipperWallet = walletRepository.findByShipperIdForUpdate(shipper.getId())
                         .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
 
-                log.info("Shipper wallet BEFORE frozen balance: {}", shipperWallet.getFrozenBalance());
+                log.info("Shipper wallet BEFORE: {}", shipperWallet.getFrozenBalance());
 
-                // cộng tiền ship vào ví shipper
                 shipperWallet.setFrozenBalance(
-                        shipperWallet.getFrozenBalance().add(shippingFee)
+                        shipperWallet.getFrozenBalance().add(shipperFee)
                 );
 
-                // tăng tổng doanh thu shipper
                 shipperWallet.setTotalRevenueAllTime(
-                        shipperWallet.getTotalRevenueAllTime().add(shippingFee)
+                        shipperWallet.getTotalRevenueAllTime().add(shipperFee)
                 );
-
                 shipperWallet.setUpdatedAt(LocalDateTime.now());
 
                 walletRepository.save(shipperWallet);
 
-                log.info("Shipper wallet AFTER frozen balance: {}", shipperWallet.getFrozenBalance());
+                log.info("Shipper wallet AFTER: {}", shipperWallet.getFrozenBalance());
+
+                // ======================
+                // TRỪ TIỀN ADMIN (vì đã giữ shipping trước đó)
+                // ======================
+
+                Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
+                        .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
+
+                log.info("Admin wallet BEFORE: {}", adminWallet.getTotalBalance());
+
+                adminWallet.setTotalBalance(
+                        adminWallet.getTotalBalance().subtract(shipperFee)
+                );
+
+                walletRepository.save(adminWallet);
+
+                log.info("Admin wallet AFTER: {}", adminWallet.getTotalBalance());
             }
         }
 
