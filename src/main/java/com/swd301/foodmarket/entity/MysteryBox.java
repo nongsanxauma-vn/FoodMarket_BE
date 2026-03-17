@@ -34,9 +34,10 @@ public class MysteryBox {
 
 
     // 1 Box → N ProductMystery
-    @OneToMany(mappedBy = "mysteryBox")
-    @JsonIgnore
-    List<ProductMystery> productMysteries;
+    @OneToMany(mappedBy = "mysteryBox",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    private List<ProductMystery> productMysteries;
 
     // ================= DATA =================
 

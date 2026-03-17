@@ -30,7 +30,9 @@ public interface MysteryBoxMapper {
 
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.productName")
+    @Mapping(target = "sellingPrice", source = "product.sellingPrice")
     ProductMysteryResponse toProductMysteryResponse(ProductMystery pm);
+
 
     List<ProductMysteryResponse> toProductMysteryResponseList(List<ProductMystery> pmList);
 }

@@ -29,8 +29,7 @@ public class ProductMystery {
 
     @ManyToOne
     @JoinColumn(name = "mystery_id")
-    @JsonIgnore
-    MysteryBox mysteryBox;
+    private MysteryBox mysteryBox;
 
     Integer quantity;
 }

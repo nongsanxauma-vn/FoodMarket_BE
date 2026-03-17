@@ -13,7 +13,7 @@ public interface ProductMapper {
     Product toProduct(ProductCreationRequest request);
     @Mapping(source = "shopOwner.shopName", target = "shopName")
     @Mapping(source = "shopOwner.id", target = "shopId")
-
+    @Mapping(target = "sellingPrice", source = "sellingPrice")
     ProductResponse toResponse(Product product);
 
     @Mapping(target = "id", ignore = true)
