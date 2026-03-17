@@ -24,6 +24,8 @@ public enum ErrorCode {
     UNAUTHENTICATED(1003, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1004, "Unauthorized", HttpStatus.FORBIDDEN),
     INVALID_KEY(1005, "Invalid key", HttpStatus.BAD_REQUEST),
+    CART_ITEM_NOT_FOUND(1006, "Cart item not found", HttpStatus.NOT_FOUND),
+    PRODUCT_OUT_OF_STOCK(1007, "Product is out of stock", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(10010, "User not existed",HttpStatus.NOT_FOUND),
 //   Create user errors
     EMAIL_INVALID(1006, "Email invalid", HttpStatus.BAD_REQUEST),

@@ -24,7 +24,12 @@ public class CartItem {
 
     @ManyToOne
     @JoinColumn(name = "mystery_box_id")
-    private MysteryBox mysteryBox;   // ← THÊM MỚI, null nếu là product thường
+    private MysteryBox mysteryBox;
+
+    @ManyToOne
+    @JoinColumn(name = "build_combo_id")
+    private BuildCombo buildCombo;  // null nếu là product/mysteryBox
+
 
     private Integer quantity;
 }

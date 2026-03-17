@@ -15,7 +15,7 @@ import com.swd301.foodmarket.service.CartService;
 import com.swd301.foodmarket.service.GoongMapService;
 import com.swd301.foodmarket.service.OrderService;
 import com.swd301.foodmarket.service.UserService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -44,6 +44,8 @@ public class OrderServiceImpl implements OrderService {
     OrderMapper orderMapper;
     UserService userService;
     CartService cartService;
+    BuildComboRepository buildComboRepository;
+
 
     ProductMysteryRepository productMysteryRepository;
 
@@ -157,7 +159,7 @@ public class OrderServiceImpl implements OrderService {
             // ================= PRODUCT =================
             if (item.getProductId() != null) {
                     Product product = productRepository.findById(item.getProductId())
-                            .orElseThrow(() -> new RuntimeException("Product not found: " + item.getProductId()));
+                            .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
 
                     if (product.getStockQuantity() < item.getQuantity()) {
                         throw new RuntimeException(
@@ -211,13 +213,46 @@ public class OrderServiceImpl implements OrderService {
                                 box.getPrice().multiply(BigDecimal.valueOf(item.getQuantity()))
                         );
                     }
-                } else {
-                    throw new RuntimeException("OrderItemRequest must have either productId or mysteryBoxId");
+                } else if (item.getBuildComboId() != null) {
+                BuildCombo combo = buildComboRepository.findById(item.getBuildComboId())
+                        .orElseThrow(() -> new AppException(ErrorCode.BUILD_COMBO_NOT_FOUND));
+
+                if (shopOwner == null && combo.getShopOwner() != null) {
+                    shopOwner = combo.getShopOwner();
                 }
-            }
+
+                // Tạo OrderDetail cho từng product trong combo
+                for (ProductCombo comboItem : combo.getItems()) {
+                    Product product = comboItem.getProduct();
+                    int requiredQty = comboItem.getQuantity() * item.getQuantity();
+
+                    if (product.getStockQuantity() < requiredQty) {
+                        throw new AppException(ErrorCode.PRODUCT_OUT_OF_STOCK);
+                    }
+
+                    OrderDetail detail = new OrderDetail();
+                    detail.setOrder(order);
+                    detail.setProduct(product);
+                    detail.setQuantity(requiredQty);
+                    detail.setUnitPrice(product.getSellingPrice());
+                    orderDetails.add(detail);
+                }
+
+                // Tính giá theo discountPrice của combo
+                BigDecimal comboPrice = combo.getDiscountPrice() != null
+                        ? combo.getDiscountPrice()
+                        : combo.getItems().stream()
+                        .map(i -> i.getProduct().getSellingPrice()
+                                .multiply(BigDecimal.valueOf(i.getQuantity())))
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                totalAmount = totalAmount.add(comboPrice.multiply(BigDecimal.valueOf(item.getQuantity())));
+            }else {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+        }
 
 
-            // ✅ Tính phí ship tự động dựa vào khoảng cách shop → buyer
+
             BigDecimal shippingFee = BigDecimal.valueOf(15_000); // fallback
             if (shopOwner != null) {
                 String buyerAddress = getOrDefault(request.getShippingAddress(), buyer.getAddress());
@@ -226,6 +261,9 @@ public class OrderServiceImpl implements OrderService {
 
 
             order.setShippingFee(shippingFee);
+            if (shopOwner == null) {
+                throw new AppException(ErrorCode.INVALID_REQUEST);
+            }
             order.setShopOwner(shopOwner);
             order.setTotalAmount(totalAmount.add(shippingFee));
             order.setOrderDetails(orderDetails);
@@ -260,9 +298,7 @@ public class OrderServiceImpl implements OrderService {
                     for (OrderDetail detail : order.getOrderDetails()) {
                         Product product = detail.getProduct();
                         if (product.getStockQuantity() < detail.getQuantity()) {
-                            throw new RuntimeException(
-                                    "Product " + product.getProductName() + " is out of stock"
-                            );
+                            throw new AppException(ErrorCode.PRODUCT_OUT_OF_STOCK);
                         }
                         product.setStockQuantity(
                                 product.getStockQuantity() - detail.getQuantity()
@@ -398,6 +434,7 @@ public class OrderServiceImpl implements OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
+    @Transactional
     @Override
     public void deleteOrder(Integer id) {
         Order order = orderRepository.findById(id)
@@ -413,9 +450,7 @@ public class OrderServiceImpl implements OrderService {
 
                 throw new AppException(ErrorCode.INVALID_ORDER_STATUS);
             }
-
-            orderDetailRepository.deleteAll(order.getOrderDetails());
-            orderRepository.delete(order);
+        orderRepository.delete(order);
         }
 
         private User getCurrentUser () {

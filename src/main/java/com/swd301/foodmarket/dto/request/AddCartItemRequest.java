@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class AddCartItemRequest {
     private Integer productId;       // null nếu thêm túi mù
-    private Integer mysteryBoxId;    // ← THÊM MỚI, null nếu thêm sản phẩm thường
+    private Integer mysteryBoxId;
+    private Integer buildComboId;
     private Integer quantity;
 }

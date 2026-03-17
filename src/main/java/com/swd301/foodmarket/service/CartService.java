@@ -19,4 +19,7 @@ public interface CartService {
     void removeMysteryBox(Integer mysteryBoxId);
 
     void clearCart();
+
+    CartResponse updateBuildComboQuantity(Integer comboId, Integer quantity);
+    void removeBuildCombo(Integer comboId);
 }

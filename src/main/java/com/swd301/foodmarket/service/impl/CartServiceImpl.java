@@ -3,19 +3,12 @@ package com.swd301.foodmarket.service.impl;
 import com.swd301.foodmarket.dto.request.AddCartItemRequest;
 import com.swd301.foodmarket.dto.response.CartItemResponse;
 import com.swd301.foodmarket.dto.response.CartResponse;
-import com.swd301.foodmarket.entity.Cart;
-import com.swd301.foodmarket.entity.CartItem;
-import com.swd301.foodmarket.entity.MysteryBox;
-import com.swd301.foodmarket.entity.Product;
-import com.swd301.foodmarket.entity.User;
+import com.swd301.foodmarket.entity.*;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
-import com.swd301.foodmarket.repository.CartItemRepository;
-import com.swd301.foodmarket.repository.CartRepository;
-import com.swd301.foodmarket.repository.MysteryBoxRepository;
-import com.swd301.foodmarket.repository.ProductRepository;
-import com.swd301.foodmarket.repository.UserRepository;
+import com.swd301.foodmarket.repository.*;
 import com.swd301.foodmarket.service.CartService;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,6 +27,7 @@ public class CartServiceImpl implements CartService {
     private final ProductRepository productRepository;
     private final MysteryBoxRepository mysteryBoxRepository;
     private final UserRepository userRepository;
+    private final BuildComboRepository buildComboRepository;
 
     private Cart getOrCreateCart(User user) {
         return cartRepository.findByUser(user)
@@ -44,10 +38,20 @@ public class CartServiceImpl implements CartService {
                 });
     }
 
+    @Transactional
     @Override
     public CartResponse addToCart(AddCartItemRequest request) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
+
+        Integer count = 0;
+        if (request.getProductId() != null) count++;
+        if (request.getMysteryBoxId() != null) count++;
+        if (request.getBuildComboId() != null) count++;
+
+        if (count != 1) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
 
         if (request.getMysteryBoxId() != null) {
             MysteryBox box = mysteryBoxRepository.findById(request.getMysteryBoxId())
@@ -81,74 +85,96 @@ public class CartServiceImpl implements CartService {
             }
             cartItemRepository.save(item);
 
-        } else {
-            throw new AppException(ErrorCode.INVALID_REQUEST);
+        } else if (request.getBuildComboId() != null) {
+            BuildCombo combo = buildComboRepository.findById(request.getBuildComboId())
+                    .orElseThrow(() -> new AppException(ErrorCode.BUILD_COMBO_NOT_FOUND));
+
+            CartItem item = cartItemRepository.findByCartAndBuildCombo(cart, combo).orElse(null);
+
+            if (item != null) {
+                item.setQuantity(item.getQuantity() + request.getQuantity());
+            } else {
+                item = new CartItem();
+                item.setCart(cart);
+                item.setBuildCombo(combo);
+                item.setProduct(null);
+                item.setMysteryBox(null);
+                item.setQuantity(request.getQuantity());
+            }
+
+            cartItemRepository.save(item);
         }
+
 
         return getCart();
     }
 
+    @Transactional
     @Override
     public CartResponse updateQuantity(Integer productId, Integer quantity) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
         CartItem item = cartItemRepository.findByCartAndProduct(cart, product)
-                .orElseThrow(() -> new RuntimeException("Item not in cart"));
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         if (quantity <= 0) cartItemRepository.delete(item);
         else { item.setQuantity(quantity); cartItemRepository.save(item); }
         return getCart();
     }
 
+    @Transactional
     @Override
     public CartResponse updateMysteryBoxQuantity(Integer mysteryBoxId, Integer quantity) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
         MysteryBox box = mysteryBoxRepository.findById(mysteryBoxId)
-                .orElseThrow(() -> new RuntimeException("Mystery box not found"));
+                .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
         CartItem item = cartItemRepository.findByCartAndMysteryBox(cart, box)
-                .orElseThrow(() -> new RuntimeException("Mystery box not in cart"));
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         if (quantity <= 0) cartItemRepository.delete(item);
         else { item.setQuantity(quantity); cartItemRepository.save(item); }
         return getCart();
     }
 
+    @Transactional
     @Override
     public void removeItem(Integer productId) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
         Product product = productRepository.findById(productId)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
         CartItem item = cartItemRepository.findByCartAndProduct(cart, product)
-                .orElseThrow(() -> new RuntimeException("Item not found in cart"));
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         cartItemRepository.delete(item);
     }
 
+    @Transactional
     @Override
     public void removeMysteryBox(Integer mysteryBoxId) {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
         MysteryBox box = mysteryBoxRepository.findById(mysteryBoxId)
-                .orElseThrow(() -> new RuntimeException("Mystery box not found"));
+                .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
         CartItem item = cartItemRepository.findByCartAndMysteryBox(cart, box)
-                .orElseThrow(() -> new RuntimeException("Mystery box not found in cart"));
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
         cartItemRepository.delete(item);
     }
 
+    @Transactional
     @Override
     public void clearCart() {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
-        cartItemRepository.deleteAll(cartItemRepository.findByCart(cart));
+        cartItemRepository.deleteAllByCart(cart);
     }
 
+    @Transactional
     @Override
     public CartResponse getCart() {
         User user = getCurrentUser();
         Cart cart = getOrCreateCart(user);
         List<CartItem> items = cartItemRepository.findByCart(cart);
-        cart.setItems(items);
 
         // ✅ Build CartItemResponse thủ công để thêm shopOwnerId
         List<CartItemResponse> itemResponses = items.stream().map(item -> {
@@ -165,7 +191,6 @@ public class CartServiceImpl implements CartService {
                         .imageUrl(box.getImageUrl())
                         .shopName(box.getShopOwner() != null ? box.getShopOwner().getShopName() : null)
                         .itemType("MYSTERY_BOX")
-                        // ✅ shopOwnerId cho FakeGPS và tính phí ship
                         .shopOwnerId(box.getShopOwner() != null ? box.getShopOwner().getId() : null);
 
             } else if (item.getProduct() != null) {
@@ -180,6 +205,22 @@ public class CartServiceImpl implements CartService {
                         .itemType("PRODUCT")
                         // ✅ shopOwnerId
                         .shopOwnerId(product.getShopOwner() != null ? product.getShopOwner().getId() : null);
+            }else if (item.getBuildCombo() != null) {
+                BuildCombo combo = item.getBuildCombo();
+                builder.buildComboId(combo.getId())
+                        .productId(null)
+                        .mysteryBoxId(null)
+                        .productName(combo.getComboName())
+                        .price(combo.getDiscountPrice())
+                        .imageUrl(
+                                combo.getItems() != null && !combo.getItems().isEmpty()
+                                        && combo.getItems().get(0).getProduct() != null
+                                        ? combo.getItems().get(0).getProduct().getImageUrl()
+                                        : null
+                        )
+                        .shopName(combo.getShopOwner() != null ? combo.getShopOwner().getShopName() : null)
+                        .itemType("BUILD_COMBO")
+                        .shopOwnerId(combo.getShopOwner() != null ? combo.getShopOwner().getId() : null);
             }
 
             return builder.build();
@@ -194,6 +235,9 @@ public class CartServiceImpl implements CartService {
                     } else if (item.getProduct() != null && item.getProduct().getSellingPrice() != null) {
                         return item.getProduct().getSellingPrice()
                                 .multiply(BigDecimal.valueOf(item.getQuantity()));
+                    } else if (item.getBuildCombo() != null && item.getBuildCombo().getDiscountPrice() != null) {
+                        return item.getBuildCombo().getDiscountPrice()
+                                .multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
                     return BigDecimal.ZERO;
                 })
@@ -204,6 +248,42 @@ public class CartServiceImpl implements CartService {
                 .items(itemResponses)
                 .totalAmount(totalAmount)
                 .build();
+    }
+
+    @Transactional
+    @Override
+    public CartResponse updateBuildComboQuantity(Integer comboId, Integer quantity) {
+        User user = getCurrentUser();
+        Cart cart = getOrCreateCart(user);
+
+        BuildCombo combo = buildComboRepository.findById(comboId)
+                .orElseThrow(() -> new AppException(ErrorCode.BUILD_COMBO_NOT_FOUND));
+
+        CartItem item = cartItemRepository.findByCartAndBuildCombo(cart, combo)
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+
+        if (quantity <= 0) cartItemRepository.delete(item);
+        else {
+            item.setQuantity(quantity);
+            cartItemRepository.save(item);
+        }
+
+        return getCart();
+    }
+
+    @Transactional
+    @Override
+    public void removeBuildCombo(Integer comboId) {
+        User user = getCurrentUser();
+        Cart cart = getOrCreateCart(user);
+
+        BuildCombo combo = buildComboRepository.findById(comboId)
+                .orElseThrow(() -> new AppException(ErrorCode.BUILD_COMBO_NOT_FOUND));
+
+        CartItem item = cartItemRepository.findByCartAndBuildCombo(cart, combo)
+                .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
+
+        cartItemRepository.delete(item);
     }
 
     private User getCurrentUser() {
