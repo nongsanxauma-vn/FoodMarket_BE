@@ -17,11 +17,13 @@ import com.swd301.foodmarket.repository.OrderRepository;
 import com.swd301.foodmarket.repository.PaymentRepository;
 import com.swd301.foodmarket.repository.TransactionRepository;
 import com.swd301.foodmarket.repository.WalletRepository;
+import com.swd301.foodmarket.service.CartService;
 import com.swd301.foodmarket.service.PaymentService;
 import com.swd301.foodmarket.service.PayosService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.checkerframework.checker.units.qual.C;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -37,6 +39,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final PaymentMapper paymentMapper;
     private final PayosService payosService;
     private final TransactionRepository transactionRepository;
+    private final CartService cartService;
     private final WalletRepository walletRepository;
 
     @Override
@@ -384,12 +387,75 @@ public class PaymentServiceImpl implements PaymentService {
 
         paymentRepository.save(payment);
 
+        cartService.clearCart();
+
         log.info("Payment saved successfully");
 
         log.info("===== CONFIRM PAYMENT COMPLETED =====");
     }
 
+    @Transactional
+    public void cancelPaymentByOrderCode(String orderCode) {
 
+        log.info("===== CANCEL PAYMENT START =====");
+        log.info("OrderCode received: {}", orderCode);
+
+        Payment payment = paymentRepository.findByOrderCodeForUpdate(orderCode)
+                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
+
+        log.info("Payment found: id={}, status={}", payment.getId(), payment.getStatus());
+
+        //  Không cho cancel nếu đã thành công
+        if (payment.getStatus() == PaymentStatus.SUCCESS) {
+            log.error("Cannot cancel payment SUCCESS. OrderCode={}", orderCode);
+            throw new AppException(ErrorCode.PAYMENT_ALREADY_SUCCESS);
+        }
+
+        //  Tránh cancel nhiều lần
+        if (payment.getStatus() == PaymentStatus.FAILED) {
+            log.warn("Payment already FAILED → skip. OrderCode={}", orderCode);
+            return;
+        }
+
+        Order order = payment.getOrder();
+
+        log.info("Order found: id={}, status={}", order.getId(), order.getStatus());
+
+        // ======================
+        // UPDATE STATUS
+        // ======================
+
+        payment.setStatus(PaymentStatus.FAILED);
+        payment.setUpdatedAt(LocalDateTime.now());
+
+        order.setStatus(OrderStatus.FAILED);
+        orderRepository.save(order);
+
+        log.info("Order status updated to FAILED");
+
+        // ======================
+        // TRANSACTION LOG (optional)
+        // ======================
+
+        Transaction transaction = Transaction.builder()
+                .payment(payment)
+                .paymentGateway(payment.getPaymentGateway())
+                .amount(payment.getAmount())
+                .balanceAfter(null) // không thay đổi ví
+                .status(TransactionStatus.FAILED)
+                .content("Huỷ thanh toán đơn hàng #" + order.getId())
+                .build();
+
+        transactionRepository.save(transaction);
+
+        log.info("Transaction FAILED created");
+
+        paymentRepository.save(payment);
+
+        log.info("Payment updated to FAILED");
+
+        log.info("===== CANCEL PAYMENT COMPLETED =====");
+    }
 
 
 }

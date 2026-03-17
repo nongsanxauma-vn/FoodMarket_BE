@@ -277,7 +277,7 @@ public class OrderServiceImpl implements OrderService {
                 }
                 orderDetailRepository.saveAll(orderDetails);
             }
-            cartService.clearCart();
+//            cartService.clearCart();
             return orderMapper.toResponse(savedOrder);
         }
 
