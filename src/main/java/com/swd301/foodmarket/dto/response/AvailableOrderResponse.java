@@ -16,15 +16,25 @@ public class AvailableOrderResponse {
     Integer orderId;
     String shopName;
     String shopAddress;
+    String shopPhone;           // ✅ để shipper liên hệ shop nếu cần
+
     String shippingAddress;
     String recipientName;
     String recipientPhone;
+
     BigDecimal shippingFee;
     BigDecimal totalAmount;
     OrderStatus status;
     LocalDateTime createdAt;
     LocalDateTime estimatedDeliveryDate;
 
-    // ✅ MỚI: khoảng cách từ shipper tới điểm giao hàng (km)
+    // ✅ Khoảng cách shipper → shop (đường shipper cần đi để lấy hàng)
+    Double shipToShopKm;
+
+    // ✅ Khoảng cách shop → nhà buyer (đường giao hàng sau khi lấy)
+    Double shopToBuyerKm;
+
+    // Giữ lại distanceKm = shipToShopKm để FE cũ không bị lỗi ngay
+    // FE sẽ dùng 2 field mới thay thế
     Double distanceKm;
 }

@@ -14,5 +14,6 @@ public interface ReviewMapper {
     @Mapping(source = "buyer.fullName", target = "fullName")
     @Mapping(source = "shopOwner.id", target = "shopOwnerId")
     @Mapping(source = "orderDetail.id", target = "orderDetailId")
+    @Mapping(source = "mysteryBox.id", target = "mysteryBoxId")
     ReviewResponse toResponse(Review review);
 }

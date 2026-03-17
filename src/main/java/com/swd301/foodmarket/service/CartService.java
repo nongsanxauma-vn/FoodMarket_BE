@@ -15,7 +15,11 @@ public interface CartService {
 
     // Túi mù (mới)
     CartResponse updateMysteryBoxQuantity(Integer mysteryBoxId, Integer quantity);
+
     void removeMysteryBox(Integer mysteryBoxId);
 
     void clearCart();
+
+    CartResponse updateBuildComboQuantity(Integer comboId, Integer quantity);
+    void removeBuildCombo(Integer comboId);
 }

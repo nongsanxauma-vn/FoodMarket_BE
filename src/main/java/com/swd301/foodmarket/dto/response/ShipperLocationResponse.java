@@ -14,10 +14,17 @@ public class ShipperLocationResponse {
     Integer shipperId;
     String shipperName;
     Integer orderId;
+
     Double latitude;
     Double longitude;
     LocalDateTime updatedAt;
 
+    Double shopLatitude;
+    Double shopLongitude;
+
     Double destLatitude;
     Double destLongitude;
+
+    // ✅ Pass-through từ FakeGPS để Tracking biết có trim route không
+    Boolean isFake;
 }

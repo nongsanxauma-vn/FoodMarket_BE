@@ -24,6 +24,8 @@ public enum ErrorCode {
     UNAUTHENTICATED(1003, "Unauthenticated", HttpStatus.UNAUTHORIZED),
     UNAUTHORIZED(1004, "Unauthorized", HttpStatus.FORBIDDEN),
     INVALID_KEY(1005, "Invalid key", HttpStatus.BAD_REQUEST),
+    CART_ITEM_NOT_FOUND(1006, "Cart item not found", HttpStatus.NOT_FOUND),
+    PRODUCT_OUT_OF_STOCK(1007, "Product is out of stock", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(10010, "User not existed",HttpStatus.NOT_FOUND),
 //   Create user errors
     EMAIL_INVALID(1006, "Email invalid", HttpStatus.BAD_REQUEST),
@@ -52,11 +54,17 @@ public enum ErrorCode {
     BANK_ACCOUNT_NOT_FOUND(3005, "Bank account not found for this user", HttpStatus.BAD_REQUEST),
     WITHDRAW_REQUEST_ALREADY_PROCESSED(3006, "Withdraw request has already been processed", HttpStatus.BAD_REQUEST),
     INVALID_AMOUNT(3007, "Invalid amount for withdraw request", HttpStatus.BAD_REQUEST),
+    OUT_OF_STOCK(3008, "Product is out of stock", HttpStatus.BAD_REQUEST),
+    PRODUCT_LIST_EMPTY(3009, "Product list cannot be empty", HttpStatus.BAD_REQUEST),
+    MYSTERY_BOX_OUT_OF_STOCK(3010, "Mystery box is out of stock", HttpStatus.BAD_REQUEST),
+    INVALID_REVIEW_TARGET(3011, "Invalid target for review", HttpStatus.BAD_REQUEST),
+    MYSTERY_BOX_NOT_AVAILABLE(3012, "Mystery box is not available for purchase", HttpStatus.BAD_REQUEST),
     INVALID_WITHDRAW_STATUS(3008, "Invalid status for withdraw request", HttpStatus.BAD_REQUEST),
     PAYOS_CREATE_QR_FAILED(3009, "Failed to create QR code for PayOS", HttpStatus.INTERNAL_SERVER_ERROR),
     PLATFORM_WALLET_NOT_FOUND(3010, "Platform wallet not found", HttpStatus.INTERNAL_SERVER_ERROR),
     WALLET_FROZEN_BALANCE_NOT_ENOUGH(3011, "Frozen balance in wallet is not enough for this operation", HttpStatus.BAD_REQUEST),
     PLATFORM_BALANCE_NOT_ENOUGH(3012, "Platform balance is not enough for this operation", HttpStatus.INTERNAL_SERVER_ERROR),
+    WALLET_BALANCE_NOT_ENOUGH(3013, "Wallet balance is not enough for this operation", HttpStatus.BAD_REQUEST),
 
     BLOG_NOT_FOUND(4001, "Blog not found", HttpStatus.NOT_FOUND),
     //PAYMENT

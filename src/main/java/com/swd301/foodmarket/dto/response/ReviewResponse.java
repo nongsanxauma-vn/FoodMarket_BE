@@ -22,6 +22,8 @@ public class ReviewResponse {
 
     Integer orderDetailId;
 
+    Integer mysteryBoxId;
+
     BigDecimal ratingStar;
 
     String comment;

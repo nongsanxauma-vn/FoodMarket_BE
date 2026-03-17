@@ -9,4 +9,6 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     List<Review> findByShopOwnerId(Integer shopOwnerId);
 
     boolean existsByOrderDetailId(Integer orderDetailId);
+
+    boolean existsByMysteryBoxId(Integer mysteryBoxId);
 }

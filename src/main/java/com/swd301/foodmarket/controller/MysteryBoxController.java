@@ -46,12 +46,13 @@ public class MysteryBoxController {
     }
 
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('SHOP_OWNER')")
-    public ApiResponse<MysteryBoxResponse> update(
+    public ApiResponse<MysteryBoxResponse> updateMysteryBox(
             @PathVariable Integer id,
-            @RequestPart("data") @Valid MysteryBoxUpdateRequest request,
+            @RequestPart("data") String data,
             @RequestPart(value = "image", required = false) MultipartFile image
-    ) {
+    ) throws Exception {
+        ObjectMapper objectMapper = new ObjectMapper();
+        MysteryBoxUpdateRequest request = objectMapper.readValue(data, MysteryBoxUpdateRequest.class);
         return ApiResponse.<MysteryBoxResponse>builder()
                 .result(mysteryBoxService.updateMysteryBox(id, request, image))
                 .build();
