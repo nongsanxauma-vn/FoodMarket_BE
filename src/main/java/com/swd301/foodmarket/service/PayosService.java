@@ -17,7 +17,7 @@ public interface PayosService {
 
     PayosPayoutResult createQr(
             BigDecimal amount,
-            Integer withdrawRequestId,   // dùng làm orderCode
+            Long withdrawRequestId,   // dùng làm orderCode
             String bankName,
             String bankAccountNumber,
             String bankAccountHolder
