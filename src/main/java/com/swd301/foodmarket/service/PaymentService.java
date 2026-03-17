@@ -19,4 +19,7 @@ public interface PaymentService {
     void handlePayOSWebhook(PayOSWebhookRequest payload);
 
     void confirmPaymentByOrderCode(String orderCode);
+
+    void cancelPaymentByOrderCode(String orderCode);
+
 }

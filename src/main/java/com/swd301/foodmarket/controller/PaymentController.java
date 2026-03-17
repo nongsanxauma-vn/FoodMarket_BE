@@ -66,5 +66,13 @@ public class PaymentController {
                 .result("OK")
                 .build();
     }
+    @PostMapping("/{orderCode}/cancel")
+    public ApiResponse<String> cancelPayment(@PathVariable String orderCode) {
+        log.info("Cancelling payment for orderCode: {}", orderCode);
+        paymentService.cancelPaymentByOrderCode(orderCode);
 
+        return ApiResponse.<String>builder()
+                .result("CANCELLED")
+                .build();
+    }
 }
