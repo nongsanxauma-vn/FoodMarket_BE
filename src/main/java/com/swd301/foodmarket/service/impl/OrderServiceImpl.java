@@ -311,8 +311,21 @@ public class OrderServiceImpl implements OrderService {
                     // -------- MYSTERY BOX --------
                     for (OrderMysteryBox orderBox : order.getMysteryBoxes()) {
 
+
                         MysteryBox box = orderBox.getMysteryBox();
                         int boxQuantity = orderBox.getQuantity();
+
+                        if (box.getSoldQuantity() + boxQuantity > box.getTotalQuantity()) {
+                            throw new AppException(ErrorCode.MYSTERY_BOX_SOLD_OUT);
+                        }
+
+                        box.setSoldQuantity(box.getSoldQuantity() + boxQuantity);
+
+                        if (box.getSoldQuantity() >= box.getTotalQuantity()) {
+                            box.setIsActive(false);
+                        }
+
+                        mysteryBoxRepository.save(box);
 
                         List<ProductMystery> productMysteries =
                                 productMysteryRepository.findByMysteryBox_Id(box.getId());

@@ -27,6 +27,7 @@ public enum ErrorCode {
     CART_ITEM_NOT_FOUND(1006, "Cart item not found", HttpStatus.NOT_FOUND),
     PRODUCT_OUT_OF_STOCK(1007, "Product is out of stock", HttpStatus.BAD_REQUEST),
     USER_NOT_EXISTED(10010, "User not existed",HttpStatus.NOT_FOUND),
+    MYSTERY_BOX_SOLD_OUT(10011, "Mystery box is sold out", HttpStatus.BAD_REQUEST),
 //   Create user errors
     EMAIL_INVALID(1006, "Email invalid", HttpStatus.BAD_REQUEST),
     EMAIL_REQUIRED(1009, "Email required", HttpStatus.BAD_REQUEST),

@@ -1,5 +1,6 @@
 package com.swd301.foodmarket.dto.request;
 
+import com.swd301.foodmarket.enums.Region;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -21,6 +22,8 @@ public class BuildComboUpdateRequest {
     String description;
 
     String type;
+
+    Region region;
 
     List<ProductComboRequest> items;
 }

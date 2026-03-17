@@ -57,5 +57,13 @@ public class MysteryBox {
     String note;
 
     @Column(name = "is_active")
+    @Builder.Default
     Boolean isActive = true;
+
+    @Column(name = "total_quantity")
+    Integer totalQuantity;
+
+    @Column(name = "sold_quantity")
+    @Builder.Default
+    Integer soldQuantity = 0;
 }

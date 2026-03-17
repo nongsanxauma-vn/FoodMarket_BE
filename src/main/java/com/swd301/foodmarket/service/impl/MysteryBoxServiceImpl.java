@@ -53,6 +53,8 @@ public class MysteryBoxServiceImpl implements MysteryBoxService {
         MysteryBox box = mysteryBoxMapper.toEntity(request);
         box.setShopOwner(shopOwner);
         box.setIsActive(true);
+        box.setTotalQuantity(request.getTotalQuantity());
+        box.setSoldQuantity(0);
 
         // upload image
         if (image != null && !image.isEmpty()) {
@@ -98,7 +100,7 @@ public class MysteryBoxServiceImpl implements MysteryBoxService {
 
         User currentUser = getCurrentUser();
 
-        MysteryBox box = mysteryBoxRepository.findById(id)
+        MysteryBox box = mysteryBoxRepository.findByIdWithProducts(id)
                 .orElseThrow(() -> new AppException(ErrorCode.MYSTERY_BOX_NOT_FOUND));
 
         if (!box.getShopOwner().getId().equals(currentUser.getId())) {
@@ -124,10 +126,13 @@ public class MysteryBoxServiceImpl implements MysteryBoxService {
             product.setStockQuantity(
                     product.getStockQuantity() + oldItem.getQuantity()
             );
+            productRepository.save(product);
         }
 
 
-        productMysteryRepository.deleteByMysteryBox_Id(id);
+        box.getProductMysteries().clear();
+        mysteryBoxRepository.save(box);
+        mysteryBoxRepository.flush();
 
 
         if (request.getProducts() != null && !request.getProducts().isEmpty()) {
@@ -153,12 +158,13 @@ public class MysteryBoxServiceImpl implements MysteryBoxService {
                         .quantity(item.getQuantity())
                         .build();
 
-                productMysteryRepository.save(pm);
+                box.getProductMysteries().add(pm);
 
                 // trừ stock
                 product.setStockQuantity(
                         product.getStockQuantity() - item.getQuantity()
                 );
+                productRepository.save(product);
             }
         }
 

@@ -19,5 +19,9 @@ public class MysteryBoxCreationRequest {
     private String description;
     private String note;
 
+    @NotNull
+    private Integer totalQuantity;
+
+
     private List<ProductMysteryRequest> products;
 }

@@ -1,5 +1,6 @@
 package com.swd301.foodmarket.dto.response;
 
+import com.swd301.foodmarket.enums.Region;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
@@ -23,6 +24,9 @@ public class BuildComboResponse {
     String type;
 
     Integer shopOwnerId;
+
+    Region region;
+
 
     List<ProductComboResponse> items;
 }

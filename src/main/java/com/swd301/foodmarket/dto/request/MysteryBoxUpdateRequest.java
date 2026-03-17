@@ -13,5 +13,7 @@ public class MysteryBoxUpdateRequest {
     private String description;
     private String note;
     private boolean isActive;
+    private Integer totalQuantity;
+
     private List<ProductMysteryRequest> products;
 }
