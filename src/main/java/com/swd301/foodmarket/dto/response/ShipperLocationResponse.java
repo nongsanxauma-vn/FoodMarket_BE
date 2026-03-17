@@ -15,16 +15,16 @@ public class ShipperLocationResponse {
     String shipperName;
     Integer orderId;
 
-    // Vị trí hiện tại của shipper
     Double latitude;
     Double longitude;
     LocalDateTime updatedAt;
 
-    // ✅ Điểm lấy hàng (shop)
     Double shopLatitude;
     Double shopLongitude;
 
-    // ✅ Điểm giao hàng (nhà buyer)
     Double destLatitude;
     Double destLongitude;
+
+    // ✅ Pass-through từ FakeGPS để Tracking biết có trim route không
+    Boolean isFake;
 }

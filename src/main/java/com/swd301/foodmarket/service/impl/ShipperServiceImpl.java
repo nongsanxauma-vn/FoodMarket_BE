@@ -253,11 +253,12 @@ public class ShipperServiceImpl implements ShipperService {
                 .latitude(request.getLatitude())
                 .longitude(request.getLongitude())
                 .updatedAt(location.getUpdatedAt())
-                // ✅ Trả cả 2 điểm để FE vẽ đường đi đúng
                 .shopLatitude(order.getShopLatitude())
                 .shopLongitude(order.getShopLongitude())
                 .destLatitude(order.getShippingLatitude())
                 .destLongitude(order.getShippingLongitude())
+                // ✅ Pass-through isFake → FE Tracking dùng để trimRoute
+                .isFake(Boolean.TRUE.equals(request.getIsFake()))
                 .build();
     }
 
