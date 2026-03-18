@@ -93,7 +93,7 @@ public class ShipperController {
      * GET /shipper/location/order/{orderId}
      */
     @GetMapping("/location/order/{orderId}")
-    @PreAuthorize("hasAnyRole('BUYER', 'ADMIN', 'SHIPPER')")
+    @PreAuthorize("hasAnyRole('BUYER', 'ADMIN', 'SHIPPER', 'SHOP_OWNER')")
     public ApiResponse<ShipperLocationResponse> getShipperLocation(@PathVariable Integer orderId) {
         log.info("[TRACKING] Get shipper location for order: {}", orderId);
         return ApiResponse.<ShipperLocationResponse>builder()
