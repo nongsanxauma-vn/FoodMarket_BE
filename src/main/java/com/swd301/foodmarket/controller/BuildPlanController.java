@@ -1,10 +1,10 @@
 package com.swd301.foodmarket.controller;
 
-import com.swd301.foodmarket.dto.request.BuildPlanCreateRequest;
-import com.swd301.foodmarket.dto.request.BuildPlanItemCreateRequest;
+import com.swd301.foodmarket.dto.request.BuildPlanDetailRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.BuildPlanResponse;
 import com.swd301.foodmarket.service.BuildPlanService;
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -12,76 +12,58 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/build-plans")
+@RequestMapping("/build_plans")
 @RequiredArgsConstructor
 public class BuildPlanController {
 
     private final BuildPlanService buildPlanService;
 
-    // Create new plan
+    // Tạo plan full (days + meals + items)
     @PostMapping
     public ApiResponse<BuildPlanResponse> createPlan(
-            @Valid @RequestBody BuildPlanCreateRequest request
+            @Valid @RequestBody BuildPlanDetailRequest request
     ) {
         return ApiResponse.<BuildPlanResponse>builder()
                 .result(buildPlanService.createPlan(request))
                 .build();
     }
 
-    // Get plan by id
+    //  Lấy chi tiết plan
     @GetMapping("/{id}")
-    public ApiResponse<BuildPlanResponse> getPlan(
-            @PathVariable Integer id
-    ) {
+    public ApiResponse<BuildPlanResponse> getPlanById(@PathVariable Integer id) {
         return ApiResponse.<BuildPlanResponse>builder()
-                .result(buildPlanService.getPlan(id))
+                .result(buildPlanService.getPlanById(id))
                 .build();
     }
 
-    // Get plans by buyer
-    @GetMapping("/buyer/{buyerId}")
-    public ApiResponse<List<BuildPlanResponse>> getPlansByBuyer(
-            @PathVariable Integer buyerId
+    //  Lấy plan theo user
+    @GetMapping("/user/{userId}")
+    public ApiResponse<List<BuildPlanResponse>> getPlansByUser(
+            @PathVariable Integer userId
     ) {
         return ApiResponse.<List<BuildPlanResponse>>builder()
-                .result(buildPlanService.getPlansByBuyer(buyerId))
+                .result(buildPlanService.getPlansByUser(userId))
                 .build();
     }
 
-    // Add meal to plan
-    @PostMapping("/{planId}/meals")
-    public ApiResponse<Void> addMeal(
-            @PathVariable Integer planId,
-            @Valid @RequestBody BuildPlanItemCreateRequest request
+    //  Update plan
+    @PutMapping("/{id}")
+    public ApiResponse<BuildPlanResponse> updatePlan(
+            @PathVariable Integer id,
+            @Valid @RequestBody BuildPlanDetailRequest request
     ) {
-        buildPlanService.addMeal(planId, request);
-        return ApiResponse.<Void>builder().build();
+        return ApiResponse.<BuildPlanResponse>builder()
+                .result(buildPlanService.updatePlan(id, request))
+                .build();
     }
 
-    // Mark meal completed
-    @PutMapping("/meals/{mealId}/complete")
-    public ApiResponse<Void> markMealCompleted(
-            @PathVariable Integer mealId
-    ) {
-        buildPlanService.markMealCompleted(mealId);
-        return ApiResponse.<Void>builder().build();
-    }
+    //  Xóa plan
+    @DeleteMapping("/{id}")
+    public ApiResponse<String> deletePlan(@PathVariable Integer id) {
+        buildPlanService.deletePlan(id);
 
-    // Delete plan
-    @DeleteMapping("/{planId}")
-    public ApiResponse<Void> deletePlan(
-            @PathVariable Integer planId
-    ) {
-        buildPlanService.deletePlan(planId);
-        return ApiResponse.<Void>builder().build();
-    }
-
-    // Delete meal
-    @DeleteMapping("/meals/{mealId}")
-    public ApiResponse<Void> deleteMeal(
-            @PathVariable Integer mealId
-    ) {
-        buildPlanService.deleteMeal(mealId);
-        return ApiResponse.<Void>builder().build();
+        return ApiResponse.<String>builder()
+                .result("Deleted successfully")
+                .build();
     }
 }

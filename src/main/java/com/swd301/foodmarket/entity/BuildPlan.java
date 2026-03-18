@@ -22,30 +22,19 @@ public class BuildPlan {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "plan_id")
-    Integer id;
+    private Integer id;
 
     @ManyToOne
-    @JoinColumn(name = "buyer_id")
-    User buyer;
+    private User buyer;
 
-    @Column(name = "plan_name")
-    String planName; // Ví dụ: Weekly Meal Plan
+    private String planName;
 
-    @Column(name = "plan_type")
-    String planType; // DAILY / WEEKLY
+    private Integer numberOfPeople;   // số người ăn
+    private Integer numberOfDays;     // số ngày
+    private String mealType;          // Gia đình / Giảm cân / Ăn chay
 
-    @Column(name = "target_budget", precision = 18, scale = 2)
-    BigDecimal targetBudget;
+    private BigDecimal targetBudget;
 
-    @OneToMany(mappedBy = "buildPlan", cascade = CascadeType.ALL)
-    List<BuildPlanItem> items;
-
-    @ManyToMany
-    @JoinTable(
-            name = "plan_products",
-            joinColumns = @JoinColumn(name = "plan_id"),
-            inverseJoinColumns = @JoinColumn(name = "product_id")
-    )
-    @JsonIgnore
-    Set<Product> products;
+    @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PlanDay> days;
 }

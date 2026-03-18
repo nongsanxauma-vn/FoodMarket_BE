@@ -1,24 +1,24 @@
 package com.swd301.foodmarket.service;
 
-import com.swd301.foodmarket.dto.request.BuildPlanCreateRequest;
-import com.swd301.foodmarket.dto.request.BuildPlanItemCreateRequest;
+import com.swd301.foodmarket.dto.request.BuildPlanDetailRequest;
 import com.swd301.foodmarket.dto.response.BuildPlanResponse;
 
 import java.util.List;
 
 public interface BuildPlanService {
 
-    BuildPlanResponse createPlan(BuildPlanCreateRequest request);
+    // Tạo plan full (có days, meals, items)
+    BuildPlanResponse createPlan(BuildPlanDetailRequest request);
 
-    BuildPlanResponse getPlan(Integer planId);
+    // Lấy chi tiết 1 plan
+    BuildPlanResponse getPlanById(Integer id);
 
-    List<BuildPlanResponse> getPlansByBuyer(Integer buyerId);
+    // Lấy tất cả plan của user
+    List<BuildPlanResponse> getPlansByUser(Integer userId);
 
-    void addMeal(Integer planId, BuildPlanItemCreateRequest request);
+    // Xóa plan
+    void deletePlan(Integer id);
 
-    void markMealCompleted(Integer mealId);
-
-    void deletePlan(Integer planId);
-
-    void deleteMeal(Integer mealId);
+    // Update basic info (optional)
+    BuildPlanResponse updatePlan(Integer id, BuildPlanDetailRequest request);
 }
