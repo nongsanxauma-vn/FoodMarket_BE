@@ -3,6 +3,7 @@ package com.swd301.foodmarket.service;
 import com.swd301.foodmarket.dto.request.ReviewCreateRequest;
 import com.swd301.foodmarket.dto.request.ReviewReplyRequest;
 import com.swd301.foodmarket.dto.request.ReviewUpdateRequest;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.ReviewResponse;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -20,7 +21,7 @@ public interface ReviewService {
     List<ReviewResponse> getAllReviews();
 
     List<ReviewResponse> getReviewsByShop(Integer shopId);
-
+    PageResponse<ReviewResponse> getReviewsByShopPaged(Integer shopId, int page, int size);
 
     ReviewResponse replyReview(Integer reviewId, ReviewReplyRequest request);
 }

@@ -3,6 +3,8 @@ package com.swd301.foodmarket.repository;
 import com.swd301.foodmarket.entity.Order;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.enums.OrderStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,6 +21,9 @@ public interface OrderRepository extends JpaRepository<Order,Integer>
     List<Order> findByBuyerId(Integer buyerId);
 
     long countByBuyerIdAndStatus(Integer buyerId, OrderStatus status);
+
+    Page<Order> findAll(Pageable pageable);
+    Page<Order> findByBuyerId(Integer buyerId, Pageable pageable);
 
     // Đơn của shipper theo trạng thái
     List<Order> findByShipperAndStatus(User shipper, OrderStatus status);

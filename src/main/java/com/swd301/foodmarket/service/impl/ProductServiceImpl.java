@@ -2,6 +2,7 @@ package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.dto.request.ProductCreationRequest;
 import com.swd301.foodmarket.dto.request.ProductUpdateRequest;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.ProductResponse;
 import com.swd301.foodmarket.entity.Category;
 import com.swd301.foodmarket.entity.Product;
@@ -21,6 +22,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -105,6 +110,21 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public PageResponse<ProductResponse> getAllPaged(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<Product> pageResult = productRepository.findAll(pageable);
+        return PageResponse.<ProductResponse>builder()
+                .content(pageResult.getContent().stream().map(productMapper::toResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
+    }
+
+    @Override
     public ProductResponse getById(Integer id) {
         Product product = productRepository.findById(Integer.valueOf(id))
                 .orElseThrow(() -> new AppException(ErrorCode.PRODUCT_NOT_FOUND));
@@ -118,6 +138,21 @@ public class ProductServiceImpl implements ProductService {
                 .stream()
                 .map(productMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public PageResponse<ProductResponse> getByShopIdPaged(Integer shopId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<Product> pageResult = productRepository.findByShopOwnerId(shopId, pageable);
+        return PageResponse.<ProductResponse>builder()
+                .content(pageResult.getContent().stream().map(productMapper::toResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
     }
 
     private User getCurrentUser() {

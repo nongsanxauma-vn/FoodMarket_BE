@@ -5,6 +5,7 @@ import com.swd301.foodmarket.dto.request.ReviewCreateRequest;
 import com.swd301.foodmarket.dto.request.ReviewReplyRequest;
 import com.swd301.foodmarket.dto.request.ReviewUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.ReviewResponse;
 import com.swd301.foodmarket.exception.AppException;
 import com.swd301.foodmarket.exception.ErrorCode;
@@ -111,6 +112,17 @@ public class ReviewController {
     ) {
         return ApiResponse.<List<ReviewResponse>>builder()
                 .result(reviewService.getReviewsByShop(shopId))
+                .build();
+    }
+
+    @GetMapping("/shop/{shopId}/paged")
+    public ApiResponse<PageResponse<ReviewResponse>> getByShopIdPaged(
+            @PathVariable Integer shopId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<ReviewResponse>>builder()
+                .result(reviewService.getReviewsByShopPaged(shopId, page, size))
                 .build();
     }
 }

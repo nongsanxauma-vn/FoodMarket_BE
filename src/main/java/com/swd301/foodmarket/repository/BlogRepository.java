@@ -2,6 +2,8 @@ package com.swd301.foodmarket.repository;
 
 import com.swd301.foodmarket.entity.Blog;
 import com.swd301.foodmarket.enums.BlogStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -14,6 +16,8 @@ import java.util.Optional;
 public interface BlogRepository extends JpaRepository<Blog, Integer> {
 
     List<Blog> findAllByStatus(BlogStatus status);
+    Page<Blog> findAll(Pageable pageable);
+    Page<Blog> findAllByStatus(BlogStatus status, Pageable pageable);
 
     List<Blog> findAllByAdminId(Integer adminId);
     @Query("""

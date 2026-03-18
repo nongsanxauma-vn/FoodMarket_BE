@@ -5,6 +5,7 @@ import com.swd301.foodmarket.dto.request.BlogCreationRequest;
 import com.swd301.foodmarket.dto.request.BlogUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.BlogResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.service.BlogService;
 import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.AccessLevel;
@@ -92,6 +93,21 @@ public class BlogController {
     }
 
     /**
+     * Get all blogs paged (Admin only)
+     */
+    @GetMapping("/paged")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResponse<BlogResponse>> getAllBlogsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        log.info("[GET] /blogs/paged - Get all blogs paged");
+        return ApiResponse.<PageResponse<BlogResponse>>builder()
+                .result(blogService.getAllBlogsPaged(page, size))
+                .build();
+    }
+
+    /**
      * Get published blogs (Public - dành cho người dùng xem)
      */
     @GetMapping("/published")
@@ -99,6 +115,20 @@ public class BlogController {
         log.info("[GET] /blogs/published - Get published blogs");
         return ApiResponse.<List<BlogResponse>>builder()
                 .result(blogService.getPublishedBlogs())
+                .build();
+    }
+
+    /**
+     * Get published blogs paged (Public)
+     */
+    @GetMapping("/published/paged")
+    public ApiResponse<PageResponse<BlogResponse>> getPublishedBlogsPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "9") int size
+    ) {
+        log.info("[GET] /blogs/published/paged - Get published blogs paged");
+        return ApiResponse.<PageResponse<BlogResponse>>builder()
+                .result(blogService.getPublishedBlogsPaged(page, size))
                 .build();
     }
 

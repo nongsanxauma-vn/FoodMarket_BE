@@ -4,6 +4,7 @@ import com.swd301.foodmarket.dto.request.OrderCreationRequest;
 import com.swd301.foodmarket.dto.request.OrderUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.OrderResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.AccessLevel;
@@ -30,10 +31,31 @@ public class OrderController {
                 .build();
     }
 
+    @GetMapping("/user/{userId}/paged")
+    public ApiResponse<PageResponse<OrderResponse>> getOrdersByUserIdPaged(
+            @PathVariable Integer userId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<OrderResponse>>builder()
+                .result(orderService.getOrdersByUserIdPaged(userId, page, size))
+                .build();
+    }
+
     @GetMapping
     public ApiResponse<List<OrderResponse>> getAllOrders() {
         return ApiResponse.<List<OrderResponse>>builder()
                 .result(orderService.getAllOrders())
+                .build();
+    }
+
+    @GetMapping("/paged")
+    public ApiResponse<PageResponse<OrderResponse>> getAllOrdersPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<OrderResponse>>builder()
+                .result(orderService.getAllOrdersPaged(page, size))
                 .build();
     }
 

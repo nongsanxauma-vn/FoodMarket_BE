@@ -3,6 +3,7 @@ package com.swd301.foodmarket.service.impl;
 import com.swd301.foodmarket.dto.request.BlogCreationRequest;
 import com.swd301.foodmarket.dto.request.BlogUpdateRequest;
 import com.swd301.foodmarket.dto.response.BlogResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.entity.Blog;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.enums.BlogStatus;
@@ -20,6 +21,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -111,6 +116,22 @@ public class BlogServiceImpl implements BlogService {
     }
 
     @Override
+    public PageResponse<BlogResponse> getAllBlogsPaged(int page, int size) {
+        log.info("Getting all blogs paged: page={}, size={}", page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createAt").descending());
+        Page<Blog> pageResult = blogRepository.findAll(pageable);
+        return PageResponse.<BlogResponse>builder()
+                .content(pageResult.getContent().stream().map(blogMapper::toBlogResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
+    }
+
+    @Override
     public List<BlogResponse> getPublishedBlogs() {
         log.info("Getting all published blogs");
 
@@ -118,6 +139,22 @@ public class BlogServiceImpl implements BlogService {
                 .stream()
                 .map(blogMapper::toBlogResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResponse<BlogResponse> getPublishedBlogsPaged(int page, int size) {
+        log.info("Getting published blogs paged: page={}, size={}", page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createAt").descending());
+        Page<Blog> pageResult = blogRepository.findAllByStatus(BlogStatus.PUBLISHED, pageable);
+        return PageResponse.<BlogResponse>builder()
+                .content(pageResult.getContent().stream().map(blogMapper::toBlogResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
     }
 
     @Override

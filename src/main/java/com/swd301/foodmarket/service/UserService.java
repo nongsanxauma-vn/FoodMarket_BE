@@ -2,6 +2,7 @@ package com.swd301.foodmarket.service;
 
 import com.swd301.foodmarket.dto.request.UserCreationRequest;
 import com.swd301.foodmarket.dto.request.UserUpdateRequest;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.UserResponse;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,6 +20,7 @@ public interface UserService {
     UserResponse updateMyInfo(UserUpdateRequest request);
 
     List<UserResponse> getAllUsers();
+    PageResponse<UserResponse> getAllUsersPaged(int page, int size);
 
     void deleteUser(Integer userId);
 

@@ -3,6 +3,7 @@ package com.swd301.foodmarket.service.impl;
 import com.swd301.foodmarket.dto.request.ReviewCreateRequest;
 import com.swd301.foodmarket.dto.request.ReviewReplyRequest;
 import com.swd301.foodmarket.dto.request.ReviewUpdateRequest;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.ReviewResponse;
 import com.swd301.foodmarket.entity.MysteryBox;
 import com.swd301.foodmarket.entity.OrderDetail;
@@ -20,6 +21,10 @@ import com.swd301.foodmarket.service.ReviewService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -148,6 +153,21 @@ public class ReviewServiceImpl implements ReviewService {
                 .stream()
                 .map(reviewMapper::toResponse)
                 .toList();
+    }
+
+    @Override
+    public PageResponse<ReviewResponse> getReviewsByShopPaged(Integer shopId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<Review> pageResult = reviewRepository.findByShopOwnerId(shopId, pageable);
+        return PageResponse.<ReviewResponse>builder()
+                .content(pageResult.getContent().stream().map(reviewMapper::toResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
     }
 
 

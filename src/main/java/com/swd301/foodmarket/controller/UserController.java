@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import com.swd301.foodmarket.dto.request.UserCreationRequest;
 import com.swd301.foodmarket.dto.request.UserUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.UserResponse;
 import com.swd301.foodmarket.service.UserService;
 import org.springframework.web.multipart.MultipartFile;
@@ -87,6 +88,21 @@ public class UserController {
         log.info("Get all users");
         return ApiResponse.<List<UserResponse>>builder()
                 .result(userService.getAllUsers())
+                .build();
+    }
+
+    /**
+     * Get all users paged (Admin only)
+     */
+    @GetMapping("/paged")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<PageResponse<UserResponse>> getAllUsersPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        log.info("Get all users paged");
+        return ApiResponse.<PageResponse<UserResponse>>builder()
+                .result(userService.getAllUsersPaged(page, size))
                 .build();
     }
 

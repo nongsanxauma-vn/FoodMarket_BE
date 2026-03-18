@@ -21,6 +21,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.swd301.foodmarket.dto.request.UserCreationRequest;
 import com.swd301.foodmarket.dto.request.UserUpdateRequest;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.UserResponse;
 import com.swd301.foodmarket.entity.User;
 import com.swd301.foodmarket.exception.AppException;
@@ -29,6 +30,10 @@ import com.swd301.foodmarket.mapper.UserMapper;
 import com.swd301.foodmarket.repository.RoleRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.UserService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -275,6 +280,22 @@ public class UserServiceImpl implements UserService {
                 .stream()
                 .map(userMapper::toUserResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResponse<UserResponse> getAllUsersPaged(int page, int size) {
+        log.info("Getting all users paged: page={}, size={}", page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<User> pageResult = userRepository.findAll(pageable);
+        return PageResponse.<UserResponse>builder()
+                .content(pageResult.getContent().stream().map(userMapper::toUserResponse).toList())
+                .page(pageResult.getNumber())
+                .size(pageResult.getSize())
+                .totalElements(pageResult.getTotalElements())
+                .totalPages(pageResult.getTotalPages())
+                .first(pageResult.isFirst())
+                .last(pageResult.isLast())
+                .build();
     }
 
     @Override

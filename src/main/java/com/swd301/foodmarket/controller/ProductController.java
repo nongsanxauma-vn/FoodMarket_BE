@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.swd301.foodmarket.dto.request.ProductCreationRequest;
 import com.swd301.foodmarket.dto.request.ProductUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
+import com.swd301.foodmarket.dto.response.PageResponse;
 import com.swd301.foodmarket.dto.response.ProductResponse;
 import com.swd301.foodmarket.entity.Product;
 import com.swd301.foodmarket.service.ProductService;
@@ -35,9 +36,27 @@ public class ProductController {
                 .build();
     }
 
+    @GetMapping("/paged")
+    public ApiResponse<PageResponse<ProductResponse>> getAllPaged(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(productService.getAllPaged(page, size))
+                .build();
+    }
 
 
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @GetMapping("/shop/{shopId}/paged")
+    public ApiResponse<PageResponse<ProductResponse>> getByShopIdPaged(
+            @PathVariable Integer shopId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ) {
+        return ApiResponse.<PageResponse<ProductResponse>>builder()
+                .result(productService.getByShopIdPaged(shopId, page, size))
+                .build();
+    }
     public ApiResponse<ProductResponse> createProduct(
             @RequestPart("data") String data,
             @RequestPart(value = "image", required = false) MultipartFile image
@@ -88,7 +107,6 @@ public class ProductController {
                 .build();
     }
 
-    // GET /products/shop/{shopId}
     @GetMapping("/shop/{shopId}")
     public ApiResponse<List<ProductResponse>> getByShopId(@PathVariable Integer shopId) {
         return ApiResponse.<List<ProductResponse>>builder()
