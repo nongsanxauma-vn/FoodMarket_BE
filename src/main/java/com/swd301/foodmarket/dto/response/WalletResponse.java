@@ -18,6 +18,8 @@ public class WalletResponse {
 
     Integer shopOwnerId;
 
+    Integer shipperId;
+
     WalletStatus status;
 
     BigDecimal totalBalance;

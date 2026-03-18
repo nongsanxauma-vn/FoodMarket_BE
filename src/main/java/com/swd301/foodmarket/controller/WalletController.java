@@ -29,6 +29,35 @@ public class WalletController {
                 .build();
     }
 
+    // Shipper xem ví
+    @GetMapping("/shipper/me")
+    @PreAuthorize("hasRole('SHIPPER')")
+    public ApiResponse<WalletResponse> myShipperWallet() {
+        return ApiResponse.<WalletResponse>builder()
+                .result(walletService.getMyShipperWallet())
+                .build();
+    }
+
+    // Shipper gửi yêu cầu rút tiền
+    @PostMapping("/shipper/withdraw-requests")
+    @PreAuthorize("hasRole('SHIPPER')")
+    public ApiResponse<WithdrawRequestResponse> shipperWithdraw(
+            @RequestBody @Valid WithdrawRequestCreationRequest request
+    ) {
+        return ApiResponse.<WithdrawRequestResponse>builder()
+                .result(walletService.createShipperWithdrawRequest(request))
+                .build();
+    }
+
+    // Shipper xem lịch sử rút tiền
+    @GetMapping("/shipper/withdraw-requests/my")
+    @PreAuthorize("hasRole('SHIPPER')")
+    public ApiResponse<List<WithdrawRequestResponse>> myShipperWithdrawRequests() {
+        return ApiResponse.<List<WithdrawRequestResponse>>builder()
+                .result(walletService.getMyShipperWithdrawRequests())
+                .build();
+    }
+
     // Shop owner gửi yêu cầu rút tiền
     @PostMapping("/withdraw-requests")
     @PreAuthorize("hasRole('SHOP_OWNER')")

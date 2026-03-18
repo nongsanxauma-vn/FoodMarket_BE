@@ -11,7 +11,10 @@ public interface UserMapper {
     User toUser(UserCreationRequest request);
 
     @Mapping(target = "bankName", source = "bankName")
+    @Mapping(target = "bankAccount", source = "bankAccount")
     @Mapping(target = "bankAccountHolder", source = "bankAccountHolder")
+    @Mapping(target = "licenseImageUrl", source = "licenseImageUrl")
+    @Mapping(target = "vehicleDocImageUrl", source = "vehicleDocImageUrl")
     UserResponse toUserResponse(User user);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

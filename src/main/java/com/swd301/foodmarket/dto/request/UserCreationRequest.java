@@ -45,4 +45,6 @@ public class UserCreationRequest {
     // Shipper specific
     String license;
     String vehicleNumber;
+    String licenseImageUrl;
+    String vehicleDocImageUrl;
 }

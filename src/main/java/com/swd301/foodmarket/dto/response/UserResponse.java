@@ -31,4 +31,6 @@ public class UserResponse {
     // Shipper specific
     String license;
     String vehicleNumber;
+    String licenseImageUrl;
+    String vehicleDocImageUrl;
 }

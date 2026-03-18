@@ -85,7 +85,7 @@ public class Wallet {
     LocalDateTime updatedAt;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     WalletType type;
 
     @PrePersist

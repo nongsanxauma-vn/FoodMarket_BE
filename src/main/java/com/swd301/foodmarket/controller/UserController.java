@@ -34,14 +34,16 @@ public class UserController {
     public ApiResponse<UserResponse> createUser(
             @RequestPart("data") String data,
             @RequestPart(value = "logoUrl", required = false) MultipartFile logoUrl,
-            @RequestPart(value = "achievement", required = false) MultipartFile achievement
+            @RequestPart(value = "achievement", required = false) MultipartFile achievement,
+            @RequestPart(value = "licenseImage", required = false) MultipartFile licenseImage,
+            @RequestPart(value = "vehicleDocImage", required = false) MultipartFile vehicleDocImage
     ) throws Exception {
 
         ObjectMapper objectMapper = new ObjectMapper();
         UserCreationRequest request = objectMapper.readValue(data, UserCreationRequest.class);
 
         return ApiResponse.<UserResponse>builder()
-                .result(userService.createUser(request, logoUrl, achievement))
+                .result(userService.createUser(request, logoUrl, achievement, licenseImage, vehicleDocImage))
                 .build();
     }
 
@@ -53,6 +55,21 @@ public class UserController {
         log.info("Get my info");
         return ApiResponse.<UserResponse>builder()
                 .result(userService.getMyInfo())
+                .build();
+    }
+
+    /**
+     * Update my images (Authenticated users — multipart)
+     */
+    @PatchMapping(value = "/me/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<UserResponse> updateMyImages(
+            @RequestPart(value = "logoUrl", required = false) MultipartFile logoUrl,
+            @RequestPart(value = "licenseImage", required = false) MultipartFile licenseImage,
+            @RequestPart(value = "vehicleDocImage", required = false) MultipartFile vehicleDocImage
+    ) {
+        log.info("Update my images");
+        return ApiResponse.<UserResponse>builder()
+                .result(userService.updateMyImages(logoUrl, licenseImage, vehicleDocImage))
                 .build();
     }
 

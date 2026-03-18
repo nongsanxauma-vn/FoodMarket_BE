@@ -11,6 +11,7 @@ public interface WalletMapper {
     Wallet toEntity(WalletCreationRequest request);
 
     @Mapping(target = "shopOwnerId", source = "shopOwner.id")
+    @Mapping(target = "shipperId", source = "shipper.id")
     WalletResponse toResponse(Wallet wallet);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

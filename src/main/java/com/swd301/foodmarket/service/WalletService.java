@@ -11,13 +11,19 @@ public interface WalletService {
 
     WalletResponse getMyWallet();
 
+    WalletResponse getMyShipperWallet();
+
     WithdrawRequestResponse createWithdrawRequest(WithdrawRequestCreationRequest request);
+
+    WithdrawRequestResponse createShipperWithdrawRequest(WithdrawRequestCreationRequest request);
 
     WithdrawRequestResponse rejectWithdraw(Integer requestId, String adminNote);
 
     List<WithdrawRequestResponse> getPendingWithdrawRequests();
 
     List<WithdrawRequestResponse> getMyWithdrawRequests();
+
+    List<WithdrawRequestResponse> getMyShipperWithdrawRequests();
 
     List<WithdrawRequestResponse> getAllWithdrawRequests();
 

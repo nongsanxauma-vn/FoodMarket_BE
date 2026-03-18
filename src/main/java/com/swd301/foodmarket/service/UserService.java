@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface UserService {
-    UserResponse createUser(UserCreationRequest request, MultipartFile logoUrl, MultipartFile achievement) ;
+    UserResponse createUser(UserCreationRequest request, MultipartFile logoUrl, MultipartFile achievement, MultipartFile licenseImage, MultipartFile vehicleDocImage);
 
     UserResponse updateUser(Integer userId, UserUpdateRequest request, MultipartFile logoUrl, MultipartFile achievement);
 
@@ -18,6 +18,8 @@ public interface UserService {
     UserResponse getMyInfo();
 
     UserResponse updateMyInfo(UserUpdateRequest request);
+
+    UserResponse updateMyImages(MultipartFile logoUrl, MultipartFile licenseImage, MultipartFile vehicleDocImage);
 
     List<UserResponse> getAllUsers();
     PageResponse<UserResponse> getAllUsersPaged(int page, int size);

@@ -59,7 +59,9 @@ public class UserServiceImpl implements UserService {
     public UserResponse createUser(
             UserCreationRequest request,
             MultipartFile logoUrl,
-            MultipartFile achievement
+            MultipartFile achievement,
+            MultipartFile licenseImage,
+            MultipartFile vehicleDocImage
     ) {
 
         log.info("Creating user with role: {}", request.getRoleName());
@@ -107,7 +109,7 @@ public class UserServiceImpl implements UserService {
         } else {
 
             user.setShopName(null);
-            user.setBankAccount(null);
+            user.setBankAccount(request.getBankAccount());
             user.setBankAccountHolder(request.getBankAccountHolder());
             user.setBankName(request.getBankName());
             user.setRatingAverage(null);
@@ -126,6 +128,17 @@ public class UserServiceImpl implements UserService {
         if (!request.getRoleName().equals(RoleName.SHIPPER)) {
             user.setLicense(null);
             user.setVehicleNumber(null);
+        } else {
+            // Upload ảnh bằng lái xe
+            if (licenseImage != null && !licenseImage.isEmpty()) {
+                String licenseImageUrl = cloudinaryService.uploadImage(licenseImage);
+                user.setLicenseImageUrl(licenseImageUrl);
+            }
+            // Upload ảnh giấy tờ xe
+            if (vehicleDocImage != null && !vehicleDocImage.isEmpty()) {
+                String vehicleDocImageUrl = cloudinaryService.uploadImage(vehicleDocImage);
+                user.setVehicleDocImageUrl(vehicleDocImageUrl);
+            }
         }
 
         // ===== SAVE USER =====
@@ -270,6 +283,29 @@ public class UserServiceImpl implements UserService {
         log.info("My info updated successfully");
 
         return userMapper.toUserResponse(updatedUser);
+    }
+
+    @Override
+    public UserResponse updateMyImages(MultipartFile logoUrl, MultipartFile licenseImage, MultipartFile vehicleDocImage) {
+        var context = SecurityContextHolder.getContext();
+        String email = context.getAuthentication().getName();
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new AppException(ErrorCode.USER_NOT_EXISTED));
+
+        if (logoUrl != null && !logoUrl.isEmpty()) {
+            user.setLogoUrl(cloudinaryService.uploadImage(logoUrl));
+        }
+        if (licenseImage != null && !licenseImage.isEmpty()) {
+            user.setLicenseImageUrl(cloudinaryService.uploadImage(licenseImage));
+        }
+        if (vehicleDocImage != null && !vehicleDocImage.isEmpty()) {
+            user.setVehicleDocImageUrl(cloudinaryService.uploadImage(vehicleDocImage));
+        }
+
+        User updated = userRepository.save(user);
+        log.info("My images updated successfully");
+        return userMapper.toUserResponse(updated);
     }
 
     @Override

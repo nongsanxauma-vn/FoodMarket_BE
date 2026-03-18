@@ -60,6 +60,8 @@ public class User {
     // ===== SHIPPER =====
     String license;
     String vehicleNumber;
+    String licenseImageUrl;
+    String vehicleDocImageUrl;
 
     // ================= RELATIONSHIPS =================
 

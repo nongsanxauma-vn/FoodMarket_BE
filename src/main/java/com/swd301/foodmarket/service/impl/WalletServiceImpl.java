@@ -56,6 +56,80 @@ public class WalletServiceImpl implements WalletService {
         return walletMapper.toResponse(wallet);
     }
 
+    @Override
+    public WalletResponse getMyShipperWallet() {
+        User currentUser = getCurrentUser();
+
+        Wallet wallet = walletRepository.findByShipper(currentUser)
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        return walletMapper.toResponse(wallet);
+    }
+
+    @Override
+    public WithdrawRequestResponse createShipperWithdrawRequest(WithdrawRequestCreationRequest request) {
+        User shipper = getCurrentUser();
+
+        Wallet wallet = walletRepository.findByShipper(shipper)
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        if (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new AppException(ErrorCode.INVALID_AMOUNT);
+        }
+
+        if (wallet.getTotalBalance().compareTo(request.getAmount()) < 0) {
+            throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
+        }
+
+        String bankName = request.getBankName() != null && !request.getBankName().isBlank()
+                ? request.getBankName() : shipper.getBankName();
+        String bankAccountNumber = request.getBankAccountNumber() != null && !request.getBankAccountNumber().isBlank()
+                ? request.getBankAccountNumber() : shipper.getBankAccount();
+        String bankAccountHolder = request.getBankAccountHolder() != null && !request.getBankAccountHolder().isBlank()
+                ? request.getBankAccountHolder() : shipper.getBankAccountHolder();
+
+        if (bankName == null || bankAccountNumber == null || bankAccountHolder == null) {
+            throw new AppException(ErrorCode.BANK_ACCOUNT_NOT_FOUND);
+        }
+
+        BigDecimal fee = BigDecimal.ZERO;
+        BigDecimal receiveAmount = request.getAmount().subtract(fee);
+
+        WithdrawRequest wr = WithdrawRequest.builder()
+                .wallet(wallet)
+                .amount(request.getAmount())
+                .fee(fee)
+                .receiveAmount(receiveAmount)
+                .reason(request.getReason())
+                .status(WithdrawRequestStatus.PENDING)
+                .bankName(bankName)
+                .bankAccountNumber(bankAccountNumber)
+                .bankAccountHolder(bankAccountHolder)
+                .payoutProvider("PAYOS")
+                .payoutStatus(PayoutStatus.PENDING)
+                .build();
+
+        withdrawRequestRepository.save(wr);
+
+        wallet.setTotalBalance(wallet.getTotalBalance().subtract(request.getAmount()));
+        wallet.setFrozenBalance(wallet.getFrozenBalance().add(request.getAmount()));
+        walletRepository.save(wallet);
+
+        return withdrawRequestMapper.toResponse(wr);
+    }
+
+    @Override
+    public List<WithdrawRequestResponse> getMyShipperWithdrawRequests() {
+        User shipper = getCurrentUser();
+
+        Wallet wallet = walletRepository.findByShipper(shipper)
+                .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+        return withdrawRequestMapper.toResponses(
+                withdrawRequestRepository.findByWallet_Shipper_IdOrderByIdDesc(shipper.getId())
+        );
+    }
+
     @Transactional
     public WithdrawRequestResponse createWithdrawQr(Integer id) {
 
