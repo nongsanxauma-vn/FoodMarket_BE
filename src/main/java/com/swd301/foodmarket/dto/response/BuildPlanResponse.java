@@ -10,18 +10,14 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@FieldDefaults(level = AccessLevel.PRIVATE)
+@Getter
+@Setter
 public class BuildPlanResponse {
-
-    Integer id;
-
-    Integer buyerId;
-
-    String planName;
-
-    String planType;
-
-    BigDecimal targetBudget;
-
-    List<BuildPlanItemResponse> items;
+    private Integer id;
+    private String planName;
+    private Integer numberOfPeople;
+    private Integer numberOfDays;
+    private String mealType;
+    private BigDecimal targetBudget;
+    private List<PlanDayResponse> days;
 }

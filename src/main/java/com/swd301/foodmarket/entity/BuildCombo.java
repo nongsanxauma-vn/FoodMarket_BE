@@ -1,6 +1,7 @@
 package com.swd301.foodmarket.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.swd301.foodmarket.enums.MealType;
 import com.swd301.foodmarket.enums.Region;
 import jakarta.persistence.*;
 import lombok.*;
@@ -54,9 +55,14 @@ public class BuildCombo {
     String description;
 
     @Column(length = 255)
-    String type;
+    String type; // Avaiable / Custom
 
     @Enumerated(EnumType.STRING)
     @Column(name = "region")
     Region region;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "meal_type")
+    MealType mealType;
+
 }
