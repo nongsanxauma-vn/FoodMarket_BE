@@ -13,7 +13,7 @@ import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order,Integer>
 {
-    // Danh sách đơn chờ shipper nhận (chưa có shipper, status = CONFIRMED)
+
     List<Order> findByShipperIsNullAndStatus(OrderStatus status);
 
     // Đơn của shipper này

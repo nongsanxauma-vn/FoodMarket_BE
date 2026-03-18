@@ -22,4 +22,5 @@ public class ProductResponse {
     String imageUrl;
     Integer shopId;
     String shopName;
+    Integer categoryId;
 }
