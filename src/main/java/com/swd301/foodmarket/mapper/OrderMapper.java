@@ -13,7 +13,7 @@ public interface OrderMapper {
 
     // ================== ORDER ==================
     @Mapping(target = "status", source = "status")
-    @Mapping(target = "items", ignore = true) // sẽ set thủ công
+    @Mapping(target = "items", expression = "java(mapItems(order))")
     OrderResponse toResponse(Order order);
 
     // ================== PRODUCT ==================
@@ -36,25 +36,21 @@ public interface OrderMapper {
     OrderItemResponse toMysteryBoxItemResponse(OrderMysteryBox orderBox);
 
     // ================== AFTER MAPPING ==================
-    @AfterMapping
-    default void mapItems(Order order, @MappingTarget OrderResponse response) {
+    default List<OrderItemResponse> mapItems(Order order) {
+        List<OrderItemResponse> result = new java.util.ArrayList<>();
 
-        List<OrderItemResponse> result = new ArrayList<>();
-
-        // PRODUCT
         if (order.getOrderDetails() != null) {
             order.getOrderDetails().stream()
                     .map(this::toItemResponse)
                     .forEach(result::add);
         }
 
-        // MYSTERY BOX
         if (order.getMysteryBoxes() != null) {
             order.getMysteryBoxes().stream()
                     .map(this::toMysteryBoxItemResponse)
                     .forEach(result::add);
         }
 
-        response.setItems(result);
+        return result;
     }
 }
