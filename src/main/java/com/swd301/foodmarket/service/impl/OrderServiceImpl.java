@@ -65,17 +65,32 @@ public class OrderServiceImpl implements OrderService {
      * 5 – 10km : 28,500 + 4,000/km vượt quá 5km
      * > 10km   : 48,500 + 3,500/km vượt quá 10km
      */
+//    private BigDecimal calcFeeByDistance(double distanceKm) {
+//        double fee;
+//        if (distanceKm <= 2.0) {
+//            fee = 15_000;
+//        } else if (distanceKm <= 5.0) {
+//            fee = 15_000 + (distanceKm - 2.0) * 4_500;
+//        } else if (distanceKm <= 10.0) {
+//            fee = 28_500 + (distanceKm - 5.0) * 4_000;
+//        } else {
+//            fee = 48_500 + (distanceKm - 10.0) * 3_500;
+//        }
+//        // Làm tròn lên 1000đ gần nhất cho dễ hiển thị
+//        long rounded = (long) (Math.ceil(fee / 1000.0) * 1000);
+//        log.info("[ShippingFee] distance={} km → fee={} đ", String.format("%.2f", distanceKm), rounded);
+//        return BigDecimal.valueOf(rounded);
+//    }
     private BigDecimal calcFeeByDistance(double distanceKm) {
         double fee;
-        if (distanceKm <= 2.0) {
+        if (distanceKm < 5.0) {
             fee = 15_000;
-        } else if (distanceKm <= 5.0) {
-            fee = 15_000 + (distanceKm - 2.0) * 4_500;
         } else if (distanceKm <= 10.0) {
-            fee = 28_500 + (distanceKm - 5.0) * 4_000;
+            fee = 20_000;
         } else {
-            fee = 48_500 + (distanceKm - 10.0) * 3_500;
+            fee = 20_000 + (distanceKm - 10.0) * 4_000;
         }
+
         // Làm tròn lên 1000đ gần nhất cho dễ hiển thị
         long rounded = (long) (Math.ceil(fee / 1000.0) * 1000);
         log.info("[ShippingFee] distance={} km → fee={} đ", String.format("%.2f", distanceKm), rounded);
