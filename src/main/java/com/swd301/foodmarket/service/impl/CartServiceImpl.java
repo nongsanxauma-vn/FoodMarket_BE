@@ -28,6 +28,7 @@ public class CartServiceImpl implements CartService {
     private final MysteryBoxRepository mysteryBoxRepository;
     private final UserRepository userRepository;
     private final BuildComboRepository buildComboRepository;
+    private final BuildPlanRepository buildPlanRepository;
 
     private Cart getOrCreateCart(User user) {
         return cartRepository.findByUser(user)
@@ -284,6 +285,48 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() -> new AppException(ErrorCode.CART_ITEM_NOT_FOUND));
 
         cartItemRepository.delete(item);
+    }
+    @Override
+    @Transactional
+    public CartResponse addBuildPlanToCart(Integer planId) {
+        User user = getCurrentUser();
+        Cart cart = getOrCreateCart(user);
+
+        // Clear existing cart to make it a "Buy Plan" primary action
+        cartItemRepository.deleteAllByCart(cart);
+
+        BuildPlan plan = buildPlanRepository.findById(planId)
+                .orElseThrow(() -> new AppException(ErrorCode.BUILD_PLAN_NOT_FOUND));
+
+        // Iterate through all days -> meals -> items (combos)
+        for (PlanDay day : plan.getDays()) {
+            for (Meal meal : day.getMeals()) {
+                for (MealItem mealItem : meal.getItems()) {
+                    BuildCombo combo = mealItem.getCombo();
+                    if (combo != null) {
+                        CartItem cartItem = cartItemRepository.findByCartAndBuildCombo(cart, combo)
+                                .orElse(null);
+                        
+                        // Số lượng thực tế = số món * số người ăn
+                        int actualQuantity = (mealItem.getQuantity() != null ? mealItem.getQuantity() : 1) 
+                                           * (plan.getNumberOfPeople() != null ? plan.getNumberOfPeople() : 1);
+
+                        // Nếu đã có trong cart (từ cùng plan hoặc trước đó), tăng số lượng
+                        if (cartItem != null) {
+                            cartItem.setQuantity(cartItem.getQuantity() + actualQuantity);
+                        } else {
+                            cartItem = new CartItem();
+                            cartItem.setCart(cart);
+                            cartItem.setBuildCombo(combo);
+                            cartItem.setQuantity(actualQuantity);
+                        }
+                        cartItemRepository.save(cartItem);
+                    }
+                }
+            }
+        }
+
+        return getCart();
     }
 
     private User getCurrentUser() {

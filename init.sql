@@ -84,8 +84,27 @@ INSERT INTO products (shop_owner_id, category_id, product_name, unit, selling_pr
 (@shop1_id, @cat_thit_ca, 'Thăn bò Úc', 'kg', 350000, 10, 'Mềm ngọt', 'AVAILABLE', 'https://images.unsplash.com/photo-1551028150-64b9f398f678?w=600&h=400&fit=crop'),
 (@shop1_id, @cat_thit_ca, 'Cá điêu hồng', 'con', 65000, 15, 'Làm sạch', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916148/brands/nhygvfa0gb9vwy9reuhr.jpg'),
 (@shop1_id, @cat_thit_ca, 'Cá hồi tươi', 'g', 55000, 12, 'Dinh dưỡng', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916879/brands/ttwkv7dzytw0abzdggi5.png'),
-(@shop1_id, @cat_thit_ca, 'Tôm sú loại 1', 'kg', 280000, 8, 'Chắc thịt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916806/brands/yhbmbcqm9cg5g9qczk3g.jpg');
+(@shop1_id, @cat_thit_ca, 'Tôm sú loại 1', 'kg', 280000, 8, 'Chắc thịt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916806/brands/yhbmbcqm9cg5g9qczk3g.jpg'),
+-- Rau củ
+(@shop1_id, @cat_rau_cu, 'Củ cải trắng', 'kg', 18000, 70, 'Ngọt thanh', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id, @cat_rau_cu, 'Hành lá', 'g', 8000, 100, 'Tươi xanh', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+(@shop1_id, @cat_rau_cu, 'Rau muống', 'bó', 12000, 90, 'Xanh sạch', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop1_id, @cat_rau_cu, 'Cải ngọt', 'bó', 15000, 60, 'Tươi non', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
+(@shop1_id, @cat_rau_cu, 'Ớt đỏ', 'kg', 50000, 40, 'Cay nồng', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943106/brands/eburdvo8w0tnequetwte.jpg'),
 
+-- Trái cây
+(@shop1_id, @cat_trai_cay, 'Dâu tây Đà Lạt', 'kg', 180000, 20, 'Ngọt chua', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943061/brands/qtspypfmdjcxtsbme7xi.jpg'),
+(@shop1_id, @cat_trai_cay, 'Lê Hàn Quốc', 'kg', 95000, 25, 'Giòn mát', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943005/brands/bx8sdidhzvxjo6uly8ef.jpg'),
+(@shop1_id, @cat_trai_cay, 'Kiwi xanh', 'kg', 140000, 15, 'Vitamin C cao', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942978/brands/ntd28ddodibkyb5cajrt.jpg'),
+(@shop1_id, @cat_trai_cay, 'Ổi ruột đỏ', 'kg', 30000, 50, 'Ngọt thơm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942953/brands/ohl0lsjzhcq6pmqp4qmu.jpg'),
+(@shop1_id, @cat_trai_cay, 'Chanh không hạt', 'kg', 20000, 80, 'Giải nhiệt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942918/brands/k0vrcordtjk0w4cjopxe.jpg'),
+
+-- Thịt cá
+(@shop1_id, @cat_thit_ca, 'Cá basa phi lê', 'kg', 80000, 40, 'Ít xương', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942890/brands/cy4t40lvyyy8yziiynx8.jpg'),
+(@shop1_id, @cat_thit_ca, 'Sườn non heo', 'kg', 170000, 25, 'Mềm ngon', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942862/brands/aykldjwijsps6kfxlq9e.jpg'),
+(@shop1_id, @cat_thit_ca, 'Thịt gà ta', 'kg', 130000, 20, 'Chắc thịt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942830/brands/ehvpuqp0zffupqomdi0k.jpg'),
+(@shop1_id, @cat_thit_ca, 'Cá nục tươi', 'kg', 60000, 35, 'Biển sạch', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942791/brands/c00uclu2vzukzdho6xgv.jpg'),
+(@shop1_id, @cat_thit_ca, 'Tôm thẻ', 'kg', 200000, 15, 'Ngọt thịt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942739/brands/jbuknh4bniyh7ma4wurj.jpg');
 -- SHOP 2 (Q7)
 INSERT INTO products (shop_owner_id, category_id, product_name, unit, selling_price, stock_quantity, description, status, image_url) VALUES
 -- Rau củ
@@ -105,31 +124,165 @@ INSERT INTO products (shop_owner_id, category_id, product_name, unit, selling_pr
 (@shop2_id, @cat_thit_ca, 'Đùi gà góc tư', 'kg', 75000, 60, 'Dày thịt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917185/brands/pxh0igd1ebaco3mo5p7e.jpg'),
 (@shop2_id, @cat_thit_ca, 'Cá thu cắt khúc', 'kg', 250000, 15, 'Tươi ngon', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917144/brands/la3bkxxl0xgyega5arxt.jpg'),
 (@shop2_id, @cat_thit_ca, 'Cá lóc đồng', 'kg', 90000, 25, 'Thơm ngọt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917113/brands/x1obmjdesbevaxhndwhw.jpg'),
-(@shop2_id, @cat_thit_ca, 'Mực ống tươi', 'kg', 320000, 10, 'Dày cơm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917037/brands/lycl1oiaf0pkwftiqezw.jpg');
+(@shop2_id, @cat_thit_ca, 'Mực ống tươi', 'kg', 320000, 10, 'Dày cơm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917037/brands/lycl1oiaf0pkwftiqezw.jpg'),
+-- Rau củ
+(@shop2_id, @cat_rau_cu, 'Cải thìa', 'bó', 14000, 80, 'Xanh mát', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943732/brands/e2cs62np0m1fup69b2vq.jpg'),
+(@shop2_id, @cat_rau_cu, 'Su su', 'kg', 20000, 60, 'Ngọt nhẹ', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943711/brands/tjr6dujcccbiyqdpr4qk.jpg'),
+(@shop2_id, @cat_rau_cu, 'Cà tím', 'kg', 22000, 50, 'Mềm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943685/brands/sn8j7wqbpp6uhtitk5nf.jpg'),
+(@shop2_id, @cat_rau_cu, 'Hành tím', 'kg', 45000, 40, 'Thơm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943658/brands/qieeuppupbnypfoenpwg.jpg'),
+(@shop2_id, @cat_rau_cu, 'Tỏi ta', 'kg', 90000, 30, 'Đậm vị', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943632/brands/zhw2ww8qghsqscht29xb.jpg'),
+
+-- Trái cây
+(@shop2_id, @cat_trai_cay, 'Me chín', 'kg', 25000, 70, 'Chua ngọt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943605/brands/pxyd2mcdh1ry7egnfeqo.jpg'),
+(@shop2_id, @cat_trai_cay, 'Mít Thái', 'kg', 40000, 50, 'Ngọt đậm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943583/brands/p1emuoplmjhmtgmzqeti.jpg'),
+(@shop2_id, @cat_trai_cay, 'Nhãn lồng', 'kg', 60000, 40, 'Thơm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943555/brands/zus1nc9sfdpmqi4pn2oy.jpg'),
+(@shop2_id, @cat_trai_cay, 'Sapoche', 'kg', 35000, 30, 'Ngọt mềm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943529/brands/xbuoxrabhn2lrutuaivf.jpg'),
+(@shop2_id, @cat_trai_cay, 'Dừa xiêm', 'trái', 15000, 100, 'Mát', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943489/brands/srcil6vkp2pv7l4ty4i5.jpg'),
+
+-- Thịt cá
+(@shop2_id, @cat_thit_ca, 'Ba rọi bò', 'kg', 320000, 15, 'Mềm', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943458/brands/jdhe4qwxuvva7qjnipox.jpg'),
+(@shop2_id, @cat_thit_ca, 'Cá trê', 'kg', 70000, 30, 'Đậm vị', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943433/brands/usaugdxekabtgsr68qhz.jpg'),
+(@shop2_id, @cat_thit_ca, 'Cá rô phi', 'kg', 50000, 40, 'Tươi', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943407/brands/nvhcjrgvdev9ka2r2z24.jpg'),
+(@shop2_id, @cat_thit_ca, 'Tôm đất', 'kg', 180000, 20, 'Ngọt', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943380/brands/okaxqfeiscsqou6sqogr.jpg'),
+(@shop2_id, @cat_thit_ca, 'Mực lá', 'kg', 300000, 10, 'Dày', 'AVAILABLE', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943318/brands/higdske3szxw9tj4ugtd.jpg');
 
 -- 6. BUILD COMBOS
+-- SHOP 1
 INSERT INTO build_combos (shop_owner_id, combo_name, discount_price, description, type, region, meal_type) VALUES
                                                                                                                (@shop1_id, 'Combo Salad Sức Khỏe', 65000, 'Rau củ tươi bữa sáng organics', 'Available', 'MIEN_NAM', 'BREAKFAST'),
                                                                                                                (@shop1_id, 'Combo Bữa Trưa Gia Đình', 250000, 'Thịt heo, bông cải và khoai tây', 'Available', 'MIEN_NAM', 'LUNCH'),
-                                                                                                               (@shop2_id, 'Combo Giải Nhiệt Mùa Hè', 140000, 'Dưa hấu và dưa leo mát lạnh', 'Available', 'MIEN_NAM', 'SNACK'),
-                                                                                                               (@shop2_id, 'Combo Lẩu Miền Tây', 300000, 'Cá lóc, khổ qua và đùi gà', 'Available', 'MIEN_NAM', 'DINNER');
+                                                                                                               (@shop1_id, 'Combo Detox Xanh', 90000, 'Thanh lọc cơ thể', 'Available', 'MIEN_NAM', 'BREAKFAST'),
+                                                                                                               (@shop1_id, 'Combo Trái Cây Tươi Mát', 120000, 'Mix trái cây cao cấp', 'Available', 'MIEN_NAM', 'SNACK'),
+                                                                                                               (@shop1_id, 'Combo Cơm Nhà Ấm Áp', 270000, 'Bữa cơm gia đình', 'Available', 'MIEN_NAM', 'LUNCH'),
+                                                                                                               (@shop1_id, 'Combo Cá Tươi Dinh Dưỡng', 320000, 'Cá và rau sạch', 'Available', 'MIEN_NAM', 'DINNER'),
+                                                                                                               (@shop1_id, 'Combo Eat Clean', 150000, 'Ít calo - nhiều chất', 'Available', 'MIEN_NAM', 'BREAKFAST'),
+                                                                                                               (@shop1_id, 'Combo Rau Củ Mix', 180000, 'Rau củ đa dạng', 'Available', 'MIEN_NAM', 'LUNCH'),
+                                                                                                               (@shop1_id, 'Combo BBQ Tại Gia', 350000, 'Thịt nướng hấp dẫn', 'Available', 'MIEN_NAM', 'DINNER'),
+                                                                                                               (@shop1_id, 'Combo Hải Sản Cao Cấp', 400000, 'Tôm cá chất lượng cao', 'Available', 'MIEN_NAM', 'DINNER');
 
+-- SHOP 2
+INSERT INTO build_combos (shop_owner_id, combo_name, discount_price, description, type, region, meal_type) VALUES
+                                                                                                               (@shop2_id, 'Combo Giải Nhiệt Mùa Hè', 140000, 'Dưa hấu và dưa leo mát lạnh', 'Available', 'MIEN_NAM', 'SNACK'),
+                                                                                                               (@shop2_id, 'Combo Lẩu Miền Tây', 300000, 'Cá lóc, khổ qua và đùi gà', 'Available', 'MIEN_NAM', 'DINNER'),
+                                                                                                               (@shop2_id, 'Combo Sáng Nhẹ Nhàng', 80000, 'Ăn sáng đơn giản', 'Available', 'MIEN_NAM', 'BREAKFAST'),
+                                                                                                               (@shop2_id, 'Combo Trái Cây Nhiệt Đới', 100000, 'Đặc sản miền Nam', 'Available', 'MIEN_NAM', 'SNACK'),
+                                                                                                               (@shop2_id, 'Combo Cơm Sinh Viên', 230000, 'Ngon - bổ - rẻ', 'Available', 'MIEN_NAM', 'LUNCH'),
+                                                                                                               (@shop2_id, 'Combo Cá Đồng Quê', 300000, 'Cá đồng tươi ngon', 'Available', 'MIEN_NAM', 'DINNER'),
+                                                                                                               (@shop2_id, 'Combo Healthy Mỗi Ngày', 140000, 'Ăn sạch sống khỏe', 'Available', 'MIEN_NAM', 'BREAKFAST'),
+                                                                                                               (@shop2_id, 'Combo Gia Đình Tiết Kiệm', 170000, 'Tiết kiệm chi phí', 'Available', 'MIEN_NAM', 'LUNCH'),
+                                                                                                               (@shop2_id, 'Combo Hải Sản Tươi Sống', 330000, 'Mực tôm tươi', 'Available', 'MIEN_NAM', 'DINNER'),
+                                                                                                               (@shop2_id, 'Combo Đặc Sản Miền Tây', 390000, 'Tinh hoa ẩm thực', 'Available', 'MIEN_NAM', 'DINNER');SET @combo3_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo S1 3');
+-- =========================
+-- SHOP 1
+-- =========================
 SET @combo1_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Salad Sức Khỏe');
 SET @combo2_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Bữa Trưa Gia Đình');
+SET @combo3_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Detox Xanh');
+SET @combo4_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Trái Cây Tươi Mát');
+SET @combo5_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Cơm Nhà Ấm Áp');
+SET @combo6_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Cá Tươi Dinh Dưỡng');
+SET @combo7_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Eat Clean');
+SET @combo8_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Rau Củ Mix');
+SET @combo9_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo BBQ Tại Gia');
+SET @combo10_s1 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Hải Sản Cao Cấp');
+
+-- =========================
+-- SHOP 2
+-- =========================
 SET @combo1_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Giải Nhiệt Mùa Hè');
 SET @combo2_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Lẩu Miền Tây');
-
+SET @combo3_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Sáng Nhẹ Nhàng');
+SET @combo4_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Trái Cây Nhiệt Đới');
+SET @combo5_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Cơm Sinh Viên');
+SET @combo6_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Cá Đồng Quê');
+SET @combo7_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Healthy Mỗi Ngày');
+SET @combo8_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Gia Đình Tiết Kiệm');
+SET @combo9_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Hải Sản Tươi Sống');
+SET @combo10_s2 = (SELECT combo_id FROM build_combos WHERE combo_name = 'Combo Đặc Sản Miền Tây');
 -- 7. PRODUCT COMBOS
 INSERT INTO product_combo (combo_id, product_id, quantity, price) VALUES
-                                                                      (@combo1_s1, (SELECT product_id FROM products WHERE product_name = 'Cà rốt Đà Lạt' AND shop_owner_id = @shop1_id), 1, 20000),
-                                                                      (@combo1_s1, (SELECT product_id FROM products WHERE product_name = 'Bông cải xanh' AND shop_owner_id = @shop1_id), 2, 25000),
-                                                                      (@combo2_s1, (SELECT product_id FROM products WHERE product_name = 'Thịt ba rọi heo' AND shop_owner_id = @shop1_id), 1, 140000),
-                                                                      (@combo2_s1, (SELECT product_id FROM products WHERE product_name = 'Khoai tây vàng' AND shop_owner_id = @shop1_id), 2, 50000),
-                                                                      (@combo1_s2, (SELECT product_id FROM products WHERE product_name = 'Dưa hấu đỏ' AND shop_owner_id = @shop2_id), 1, 10000),
-                                                                      (@combo1_s2, (SELECT product_id FROM products WHERE product_name = 'Dưa leo sạch' AND shop_owner_id = @shop2_id), 2, 25000),
-                                                                      (@combo2_s2, (SELECT product_id FROM products WHERE product_name = 'Khổ qua rừng' AND shop_owner_id = @shop2_id), 1, 55000),
-                                                                      (@combo2_s2, (SELECT product_id FROM products WHERE product_name = 'Cá lóc đồng' AND shop_owner_id = @shop2_id), 1, 85000);
 
+-- =========================
+-- SHOP 1 (Mỗi combo 3-5 món)
+-- =========================
+
+-- Combo Detox Xanh
+(@combo3_s1, (SELECT product_id FROM products WHERE product_name = 'Cà rốt Đà Lạt' AND shop_owner_id = @shop1_id), 1, 20000),
+(@combo3_s1, (SELECT product_id FROM products WHERE product_name = 'Xà lách mỡ' AND shop_owner_id = @shop1_id), 1, 10000),
+(@combo3_s1, (SELECT product_id FROM products WHERE product_name = 'Cà chua bi' AND shop_owner_id = @shop1_id), 1, 15000),
+
+-- Combo Trái Cây Tươi Mát
+(@combo4_s1, (SELECT product_id FROM products WHERE product_name = 'Táo Envy' AND shop_owner_id = @shop1_id), 1, 100000),
+(@combo4_s1, (SELECT product_id FROM products WHERE product_name = 'Chuối sứ chín' AND shop_owner_id = @shop1_id), 1, 20000),
+(@combo4_s1, (SELECT product_id FROM products WHERE product_name = 'Cam sành Tiền Giang' AND shop_owner_id = @shop1_id), 2, 30000),
+
+-- Combo Cơm Nhà Ấm Áp
+(@combo5_s1, (SELECT product_id FROM products WHERE product_name = 'Thịt ba rọi heo' AND shop_owner_id = @shop1_id), 1, 140000),
+(@combo5_s1, (SELECT product_id FROM products WHERE product_name = 'Cải ngọt' AND shop_owner_id = @shop1_id), 2, 30000),
+(@combo5_s1, (SELECT product_id FROM products WHERE product_name = 'Gạo' AND shop_owner_id = @shop1_id LIMIT 1), 1, 50000),
+
+-- Combo Cá Tươi Dinh Dưỡng
+(@combo6_s1, (SELECT product_id FROM products WHERE product_name = 'Cá hồi tươi' AND shop_owner_id = @shop1_id), 1, 50000),
+(@combo6_s1, (SELECT product_id FROM products WHERE product_name = 'Bông cải xanh' AND shop_owner_id = @shop1_id), 2, 25000),
+(@combo6_s1, (SELECT product_id FROM products WHERE product_name = 'Cà rốt Đà Lạt' AND shop_owner_id = @shop1_id), 1, 20000),
+
+-- Combo Eat Clean
+(@combo7_s1, (SELECT product_id FROM products WHERE product_name = 'Bông cải xanh' AND shop_owner_id = @shop1_id), 2, 25000),
+(@combo7_s1, (SELECT product_id FROM products WHERE product_name = 'Xà lách mỡ' AND shop_owner_id = @shop1_id), 1, 10000),
+(@combo7_s1, (SELECT product_id FROM products WHERE product_name = 'Táo Envy' AND shop_owner_id = @shop1_id), 1, 100000),
+
+-- Combo Rau Củ Mix
+(@combo8_s1, (SELECT product_id FROM products WHERE product_name = 'Khoai tây vàng' AND shop_owner_id = @shop1_id), 2, 50000),
+(@combo8_s1, (SELECT product_id FROM products WHERE product_name = 'Cà rốt Đà Lạt' AND shop_owner_id = @shop1_id), 1, 20000),
+(@combo8_s1, (SELECT product_id FROM products WHERE product_name = 'Củ cải trắng' AND shop_owner_id = @shop1_id), 1, 15000),
+
+-- Combo BBQ Tại Gia
+(@combo9_s1, (SELECT product_id FROM products WHERE product_name = 'Thăn bò Úc' AND shop_owner_id = @shop1_id), 1, 300000),
+(@combo9_s1, (SELECT product_id FROM products WHERE product_name = 'Ớt đỏ' AND shop_owner_id = @shop1_id), 1, 20000),
+(@combo9_s1, (SELECT product_id FROM products WHERE product_name = 'Hành lá' AND shop_owner_id = @shop1_id), 1, 10000),
+
+-- Combo Hải Sản Cao Cấp
+(@combo10_s1, (SELECT product_id FROM products WHERE product_name = 'Tôm sú loại 1' AND shop_owner_id = @shop1_id), 1, 250000),
+(@combo10_s1, (SELECT product_id FROM products WHERE product_name = 'Cá điêu hồng' AND shop_owner_id = @shop1_id), 1, 60000),
+(@combo10_s1, (SELECT product_id FROM products WHERE product_name = 'Chanh không hạt' AND shop_owner_id = @shop1_id), 2, 20000),
+
+-- =========================
+-- SHOP 2
+-- =========================
+
+-- Combo Sáng Nhẹ Nhàng
+(@combo3_s2, (SELECT product_id FROM products WHERE product_name = 'Dưa leo sạch' AND shop_owner_id = @shop2_id), 2, 20000),
+(@combo3_s2, (SELECT product_id FROM products WHERE product_name = 'Thanh long đỏ' AND shop_owner_id = @shop2_id), 1, 30000),
+
+-- Combo Trái Cây Nhiệt Đới
+(@combo4_s2, (SELECT product_id FROM products WHERE product_name = 'Dưa hấu đỏ' AND shop_owner_id = @shop2_id), 1, 10000),
+(@combo4_s2, (SELECT product_id FROM products WHERE product_name = 'Bưởi da xanh' AND shop_owner_id = @shop2_id), 1, 50000),
+(@combo4_s2, (SELECT product_id FROM products WHERE product_name = 'Thanh long đỏ' AND shop_owner_id = @shop2_id), 1, 30000),
+
+-- Combo Cơm Sinh Viên
+(@combo5_s2, (SELECT product_id FROM products WHERE product_name = 'Ức gà phi lê' AND shop_owner_id = @shop2_id), 1, 90000),
+(@combo5_s2, (SELECT product_id FROM products WHERE product_name = 'Cải thìa' AND shop_owner_id = @shop2_id), 1, 15000),
+
+-- Combo Cá Đồng Quê
+(@combo6_s2, (SELECT product_id FROM products WHERE product_name = 'Cá thu cắt khúc' AND shop_owner_id = @shop2_id), 1, 200000),
+(@combo6_s2, (SELECT product_id FROM products WHERE product_name = 'Bầu sao non' AND shop_owner_id = @shop2_id), 1, 15000),
+(@combo6_s2, (SELECT product_id FROM products WHERE product_name = 'Hành tím' AND shop_owner_id = @shop2_id), 1, 20000),
+
+-- Combo Healthy
+(@combo7_s2, (SELECT product_id FROM products WHERE product_name = 'Đậu bắp tươi' AND shop_owner_id = @shop2_id), 2, 20000),
+(@combo7_s2, (SELECT product_id FROM products WHERE product_name = 'Dưa leo sạch' AND shop_owner_id = @shop2_id), 1, 15000),
+
+-- Combo Gia Đình
+(@combo8_s2, (SELECT product_id FROM products WHERE product_name = 'Bầu sao non' AND shop_owner_id = @shop2_id), 1, 15000),
+(@combo8_s2, (SELECT product_id FROM products WHERE product_name = 'Đùi gà góc tư' AND shop_owner_id = @shop2_id), 1, 70000),
+
+-- Combo Hải Sản
+(@combo9_s2, (SELECT product_id FROM products WHERE product_name = 'Mực ống tươi' AND shop_owner_id = @shop2_id), 1, 300000),
+(@combo9_s2, (SELECT product_id FROM products WHERE product_name = 'Tôm đất' AND shop_owner_id = @shop2_id), 1, 150000),
+
+-- Combo Đặc Sản
+(@combo10_s2, (SELECT product_id FROM products WHERE product_name = 'Sầu riêng Ri6' AND shop_owner_id = @shop2_id), 1, 140000),
+(@combo10_s2, (SELECT product_id FROM products WHERE product_name = 'Măng cụt thơm' AND shop_owner_id = @shop2_id), 1, 90000);
 -- 8. BLOGS (Enriched Content)
 INSERT INTO blogs (admin_id, title, content, picture_url, status, category, create_at) VALUES
                                                                                            (1, 'Mẹo chọn rau quả tươi ngon không hóa chất',

@@ -69,6 +69,13 @@ public class CartController {
                 .build();
     }
 
+    @PostMapping("/add-plan/{planId}")
+    public ApiResponse<CartResponse> addPlanToCart(@PathVariable Integer planId) {
+        return ApiResponse.<CartResponse>builder()
+                .result(cartService.addBuildPlanToCart(planId))
+                .build();
+    }
+
     @DeleteMapping("/clear")
     public ApiResponse<String> clearCart() {
         cartService.clearCart();
