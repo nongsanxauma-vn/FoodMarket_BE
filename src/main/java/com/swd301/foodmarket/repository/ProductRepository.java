@@ -1,6 +1,7 @@
 package com.swd301.foodmarket.repository;
 
 import com.swd301.foodmarket.entity.Product;
+import com.swd301.foodmarket.enums.ProductStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,4 +14,4 @@ public interface ProductRepository extends JpaRepository<Product,Integer> {
     List<Product> findByShopOwnerId(Integer ownerId);
     Page<Product> findAll(Pageable pageable);
     Page<Product> findByShopOwnerId(Integer ownerId, Pageable pageable);
-}
+    List<Product> findTop5ByProductNameContainingIgnoreCaseAndStatus(String keyword, ProductStatus status);}

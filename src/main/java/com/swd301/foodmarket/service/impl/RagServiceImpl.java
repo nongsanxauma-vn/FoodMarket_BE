@@ -103,4 +103,8 @@ public class RagServiceImpl implements RagService {
                 .replaceAll("[^a-z0-9\\s]", "")
                 .trim();
     }
+
+    public String normalizePublic(String text) {
+        return normalize(text);
+    }
 }
