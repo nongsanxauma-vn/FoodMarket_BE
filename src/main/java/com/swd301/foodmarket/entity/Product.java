@@ -8,7 +8,6 @@
 
     import java.math.BigDecimal;
     import java.util.List;
-    import java.util.Set;
 
     @Entity
     @Table(name = "products")
@@ -39,10 +38,6 @@
         @JsonIgnore
         Category category;
 
-        // Build plan M-N
-        @ManyToMany(mappedBy = "products")
-        @JsonIgnore
-        Set<BuildPlan> buildPlans;
 
         // Build combo M-N
         @OneToMany(mappedBy = "product")
