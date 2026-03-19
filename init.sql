@@ -30,12 +30,6 @@ SET @cat_trai_cay = (SELECT category_id FROM categories WHERE name = 'Trái cây
 SET @cat_thit_ca = (SELECT category_id FROM categories WHERE name = 'Thịt cá');
 
 -- 3. USERS
--- Admin
-INSERT INTO users (email, password, role_id, status, full_name, phone_number, address)
-VALUES ('admin@foodmarket.com', '$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K', @admin_role_id, 'ACTIVE', 'Hệ Thống Admin', '0900000000', 'Quận 1, TP.HCM')
-    ON DUPLICATE KEY UPDATE email=email;
-SET @admin_id = (SELECT id FROM users WHERE email = 'admin@foodmarket.com');
-
 -- BUYER
 INSERT INTO users (email, password, role_id, status, full_name, phone_number, address, description, rating_average, bank_name, bank_account, bank_account_holder)
 VALUES ('buyer1@gmail.com', '$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K', @buyer_role_id, 'ACTIVE', 'Nguyễn Văn Người Mua', '0911111111', '88 Song Hành, An Phú, Quận 2, Thành phố Hồ Chí Minh', 'Khách hàng thân thiết', 5.0, 'VietinBank', '101888888888', 'NGUYEN VAN NGUOI MUA')
@@ -138,17 +132,17 @@ INSERT INTO product_combo (combo_id, product_id, quantity, price) VALUES
 
 -- 8. BLOGS (Enriched Content)
 INSERT INTO blogs (admin_id, title, content, picture_url, status, category, create_at) VALUES
-                                                                                           (@admin_id, 'Mẹo chọn rau quả tươi ngon không hóa chất',
+                                                                                           (1, 'Mẹo chọn rau quả tươi ngon không hóa chất',
                                                                                             'Việc lựa chọn thực phẩm sạch là ưu tiên hàng đầu của mọi gia đình. Hãy chú ý các đặc điểm sau: \n1. Màu sắc tự nhiên, không quá bóng bẩy.\n2. Cầm chắc tay, không bị mềm nhũn.\n3. Rau lá nên có lỗ sâu nhỏ - chứng tỏ ít thuốc bảo vệ thực vật.\nHãy cùng FoodMarket bảo vệ sức khỏe gia đình bạn!',
                                                                                             'https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=400&fit=crop', 'PUBLISHED', 'Kiến thức', NOW()),
 
-                                                                                           (@admin_id, 'Lợi ích bất ngờ của chế độ ăn Organic',
+                                                                                           (1, 'Lợi ích bất ngờ của chế độ ăn Organic',
                                                                                             'Ăn uống thực phẩm hữu cơ không chỉ giúp cơ thể nạp ít độc tố hơn mà còn tăng cường hương vị tự nhiên của món ăn. \nThực phẩm Organic giàu chất chống oxy hóa và vitamin hơn hẳn các loại thông thường.\nTại FoodMarket, chúng tôi kiểm soát chặt chẽ nguồn gốc từng bó rau, nải chuối đến tay bạn.',
-                                                                                            'https://images.unsplash.com/photo-1518977676601-b53f02ac6d5d?w=800&h=400&fit=crop', 'PUBLISHED', 'Sức khỏe', NOW()),
+                                                                                            'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773920858/brands/a23bsuby6hhu2ty2r3bb.jpg', 'PUBLISHED', 'Sức khỏe', NOW()),
 
-                                                                                           (@admin_id, 'Đặc sản trái cây miền Tây mùa hè',
+                                                                                           (1, 'Đặc sản trái cây miền Tây mùa hè',
                                                                                             'Mùa hè là thời điểm vàng của các loại trái cây Nam Bộ. Sầu riêng Ri6 cơm vàng hạt lép, Măng cụt Lái Thiêu ngọt thanh hay Dưa hấu Long An mọng nước đang chờ đón bạn.\nĐừng bỏ lỡ các đợt khuyến mãi combo trái cây giải nhiệt tại các shop trên sàn chúng tôi!',
-                                                                                            'https://images.unsplash.com/photo-1481349518771-20055b2a7b24?w=800&h=400&fit=crop', 'PUBLISHED', 'Tin tức', NOW());
+                                                                                            'https://res.cloudinary.com/dfp44sbsj/image/upload/v1773921072/brands/zhzaxj3de5vhhuw2ankp.jpg', 'PUBLISHED', 'Tin tức', NOW());
 
 SET FOREIGN_KEY_CHECKS = 1;
 
