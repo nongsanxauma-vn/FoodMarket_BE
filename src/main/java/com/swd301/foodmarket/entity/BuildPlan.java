@@ -37,4 +37,7 @@ public class BuildPlan {
 
     @OneToMany(mappedBy = "plan", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PlanDay> days;
+
+    @OneToMany(mappedBy = "buildPlan", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<BuildPlanItem> buildPlanItems;
 }
