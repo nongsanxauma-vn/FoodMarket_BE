@@ -24,4 +24,5 @@ public class BlogResponse {
     // Admin info
     Integer adminId;
     String adminName;
-}
+    Integer views;
+}
