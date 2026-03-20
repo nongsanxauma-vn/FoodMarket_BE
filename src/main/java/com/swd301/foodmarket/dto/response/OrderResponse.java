@@ -31,5 +31,6 @@ public class OrderResponse {
     LocalDateTime createdAt;
 
     List<OrderItemResponse> items;
+    Integer buyerId;
 
 }
