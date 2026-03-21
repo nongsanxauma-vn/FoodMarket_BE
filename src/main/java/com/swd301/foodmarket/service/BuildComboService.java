@@ -3,6 +3,7 @@ package com.swd301.foodmarket.service;
 import com.swd301.foodmarket.dto.request.BuildComboCreationRequest;
 import com.swd301.foodmarket.dto.request.BuildComboUpdateRequest;
 import com.swd301.foodmarket.dto.response.BuildComboResponse;
+import com.swd301.foodmarket.dto.response.ShopComboCountResponse;
 
 import java.util.List;
 
@@ -20,4 +21,6 @@ public interface BuildComboService {
     List<BuildComboResponse> getByShopId(Integer shopId);
 
     List<BuildComboResponse> getMyCombos();
+
+    List<ShopComboCountResponse> getShopsByComboCount();
 }

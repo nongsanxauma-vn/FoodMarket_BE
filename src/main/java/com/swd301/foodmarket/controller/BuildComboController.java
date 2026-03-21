@@ -4,6 +4,7 @@ import com.swd301.foodmarket.dto.request.BuildComboCreationRequest;
 import com.swd301.foodmarket.dto.request.BuildComboUpdateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.BuildComboResponse;
+import com.swd301.foodmarket.dto.response.ShopComboCountResponse;
 import com.swd301.foodmarket.service.BuildComboService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,13 @@ import java.util.List;
 public class BuildComboController {
 
     private final BuildComboService buildComboService;
+
+    @GetMapping("/shops")
+    public ApiResponse<List<ShopComboCountResponse>> getShopsByComboCount() {
+        return ApiResponse.<List<ShopComboCountResponse>>builder()
+                .result(buildComboService.getShopsByComboCount())
+                .build();
+    }
 
     @GetMapping
     public ApiResponse<List<BuildComboResponse>> getAll() {

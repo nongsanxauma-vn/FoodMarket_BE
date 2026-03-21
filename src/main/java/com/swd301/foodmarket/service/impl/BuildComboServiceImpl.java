@@ -4,6 +4,7 @@ import com.swd301.foodmarket.dto.request.BuildComboCreationRequest;
 import com.swd301.foodmarket.dto.request.BuildComboUpdateRequest;
 import com.swd301.foodmarket.dto.request.ProductComboRequest;
 import com.swd301.foodmarket.dto.response.BuildComboResponse;
+import com.swd301.foodmarket.dto.response.ShopComboCountResponse;
 import com.swd301.foodmarket.entity.BuildCombo;
 import com.swd301.foodmarket.entity.Product;
 import com.swd301.foodmarket.entity.ProductCombo;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -167,6 +169,21 @@ public class BuildComboServiceImpl implements BuildComboService {
         return comboRepository.findByShopOwner_Id(currentUser.getId())
                 .stream()
                 .map(comboMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<ShopComboCountResponse> getShopsByComboCount() {
+        return comboRepository.findAll().stream()
+                .collect(Collectors.groupingBy(BuildCombo::getShopOwner, Collectors.counting()))
+                .entrySet().stream()
+                .map(entry -> ShopComboCountResponse.builder()
+                        .shopId(entry.getKey().getId())
+                        .shopName(entry.getKey().getShopName())
+                        .logoUrl(entry.getKey().getLogoUrl())
+                        .comboCount(entry.getValue())
+                        .build())
+                .sorted((a, b) -> b.getComboCount().compareTo(a.getComboCount()))
                 .toList();
     }
 
