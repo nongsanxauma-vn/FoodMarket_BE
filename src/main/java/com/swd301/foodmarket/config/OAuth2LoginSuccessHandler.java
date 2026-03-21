@@ -73,7 +73,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
 
         // ===== REDIRECT VỀ FRONTEND =====
         response.sendRedirect(
-                "http://localhost:3000/nong_san_xau_ma/oauth-success?token=" + token
+                "http://localhost:3000/oauth-success?token=" + token
         );
     }
 }
