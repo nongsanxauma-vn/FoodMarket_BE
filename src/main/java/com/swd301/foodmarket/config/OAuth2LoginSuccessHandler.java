@@ -38,8 +38,12 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
         String fullName = oAuth2User.getAttribute("name");
         String avatar = oAuth2User.getAttribute("picture");
 
-        //  Lấy role từ query param
+        //  Lấy role từ query param hoặc session
         String roleParam = request.getParameter("role");
+        if (roleParam == null || roleParam.isBlank()) {
+            roleParam = (String) request.getSession().getAttribute("pending_role");
+            request.getSession().removeAttribute("pending_role");
+        }
 
         User user = userRepository.findByEmail(email).orElse(null);
 
@@ -56,7 +60,7 @@ public class OAuth2LoginSuccessHandler implements AuthenticationSuccessHandler {
                                 : "";
 
             response.sendRedirect(
-                    "http://localhost:3000/nong_san_xau_ma/oauth-register?email=" + encodedEmail 
+                    "http://localhost:3000/oauth-register?email=" + encodedEmail
                     + "&name=" + encodedName 
                     + "&avatar=" + encodedAvatar 
                     + roleQuery

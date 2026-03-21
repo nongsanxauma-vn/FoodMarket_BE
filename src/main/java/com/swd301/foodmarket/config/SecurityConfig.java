@@ -12,6 +12,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.cors.CorsConfiguration;
@@ -26,6 +27,9 @@ import java.util.List;
 public class SecurityConfig {
     @Autowired
     private OAuth2LoginSuccessHandler oAuth2LoginSuccessHandler;
+
+    @Autowired
+    private ClientRegistrationRepository clientRegistrationRepository;
 
     private final String[] PUBLIC_ENDPOINTS_POST = {
             "/auth/login",
@@ -76,6 +80,10 @@ public class SecurityConfig {
                 )
 
                 .oauth2Login(oauth -> oauth
+                        .authorizationEndpoint(auth -> auth
+                                .authorizationRequestResolver(new CustomOAuth2AuthorizationRequestResolver(
+                                        clientRegistrationRepository, "/oauth2/authorization"))
+                        )
                         .successHandler(oAuth2LoginSuccessHandler)
                 )
 
