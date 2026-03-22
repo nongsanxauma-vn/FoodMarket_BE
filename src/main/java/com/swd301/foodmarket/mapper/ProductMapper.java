@@ -13,6 +13,8 @@ public interface ProductMapper {
     @Mapping(source = "shopOwner.id", target = "shopId")
     @Mapping(source = "category.id", target = "categoryId")
     @Mapping(target = "sellingPrice", source = "sellingPrice")
+    @Mapping(source = "status", target = "status")
+    @Mapping(source = "expiryDate", target = "expiryDate")
     ProductResponse toResponse(Product product);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
