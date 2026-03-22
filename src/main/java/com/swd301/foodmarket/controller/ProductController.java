@@ -57,6 +57,8 @@ public class ProductController {
                 .result(productService.getByShopIdPaged(shopId, page, size))
                 .build();
     }
+
+    @PostMapping
     public ApiResponse<ProductResponse> createProduct(
             @RequestPart("data") String data,
             @RequestPart(value = "image", required = false) MultipartFile image

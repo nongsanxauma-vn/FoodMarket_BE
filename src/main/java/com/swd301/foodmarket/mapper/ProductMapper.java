@@ -4,9 +4,7 @@ import com.swd301.foodmarket.dto.request.ProductCreationRequest;
 import com.swd301.foodmarket.dto.request.ProductUpdateRequest;
 import com.swd301.foodmarket.dto.response.ProductResponse;
 import com.swd301.foodmarket.entity.Product;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface ProductMapper {
@@ -17,6 +15,7 @@ public interface ProductMapper {
     @Mapping(target = "sellingPrice", source = "sellingPrice")
     ProductResponse toResponse(Product product);
 
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "category", ignore = true)
     @Mapping(target = "shopOwner", ignore = true)
