@@ -2,6 +2,7 @@ package com.swd301.foodmarket.service.impl;
 
 import com.swd301.foodmarket.dto.request.ReturnActionRequest;
 import com.swd301.foodmarket.dto.request.ReturnCreateRequest;
+import com.swd301.foodmarket.dto.request.ReturnOrderCreateRequest;
 import com.swd301.foodmarket.dto.response.PayOSPaymentInfoResponse;
 import com.swd301.foodmarket.dto.response.ReturnActionResponse;
 import com.swd301.foodmarket.entity.*;
@@ -31,6 +32,7 @@ public class ReturnRequestServiceImpl implements ReturnRequestService {
 
     private final ReturnRequestRepository returnRequestRepository;
     private final OrderDetailRepository orderDetailRepository;
+    private final OrderRepository orderRepository;
     private final WalletRepository walletRepository;
     private final UserRepository userRepository;
     private final com.swd301.foodmarket.service.CloudinaryService cloudinaryService;
@@ -70,6 +72,58 @@ public class ReturnRequestServiceImpl implements ReturnRequestService {
         detail.setIsRequestedReturn(true);
         orderDetailRepository.save(detail);
         
+        return returnRequestRepository.save(rr);
+    }
+
+    @Override
+    public ReturnRequest createReturnOrderRequest(ReturnOrderCreateRequest request, org.springframework.web.multipart.MultipartFile evidenceFile) {
+        User buyer = getCurrentUser();
+        Order order = orderRepository.findById(request.getOrderId())
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+
+        if (!order.getBuyer().getId().equals(buyer.getId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+
+        // Check if any detail in this order already has a return request
+        boolean anyReturned = order.getOrderDetails() != null &&
+                order.getOrderDetails().stream().anyMatch(OrderDetail::getIsRequestedReturn);
+        if (anyReturned) {
+            throw new AppException(ErrorCode.RETURN_REQUEST_ALREADY_EXISTS);
+        }
+
+        String evidenceUrl = "";
+        if (evidenceFile != null && !evidenceFile.isEmpty()) {
+            try {
+                evidenceUrl = cloudinaryService.uploadImage(evidenceFile);
+            } catch (Exception e) {
+                log.error("Failed to upload evidence to Cloudinary", e);
+            }
+        }
+
+        // Mark all order details as requested return
+        if (order.getOrderDetails() != null) {
+            for (OrderDetail detail : order.getOrderDetails()) {
+                detail.setIsRequestedReturn(true);
+            }
+            orderDetailRepository.saveAll(order.getOrderDetails());
+        }
+
+        java.math.BigDecimal refundAmount = order.getTotalAmount() != null
+                ? order.getTotalAmount()
+                : java.math.BigDecimal.ZERO;
+
+        ReturnRequest rr = ReturnRequest.builder()
+                .order(order)
+                .orderDetail(null)
+                .buyer(buyer)
+                .shopOwner(order.getShopOwner())
+                .reason(request.getReason())
+                .evidence(evidenceUrl)
+                .refundAmount(refundAmount)
+                .status(ReturnStatus.PENDING)
+                .build();
+
         return returnRequestRepository.save(rr);
     }
 

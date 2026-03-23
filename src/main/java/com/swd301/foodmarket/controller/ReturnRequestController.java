@@ -2,6 +2,7 @@ package com.swd301.foodmarket.controller;
 
 import com.swd301.foodmarket.dto.request.ReturnActionRequest;
 import com.swd301.foodmarket.dto.request.ReturnCreateRequest;
+import com.swd301.foodmarket.dto.request.ReturnOrderCreateRequest;
 import com.swd301.foodmarket.dto.response.ApiResponse;
 import com.swd301.foodmarket.dto.response.ReturnActionResponse;
 import com.swd301.foodmarket.entity.ReturnRequest;
@@ -24,6 +25,15 @@ public class ReturnRequestController {
             @RequestPart(value = "evidence", required = false) org.springframework.web.multipart.MultipartFile evidence) {
         return ApiResponse.<ReturnRequest>builder()
                 .result(returnRequestService.createReturnRequest(request, evidence))
+                .build();
+    }
+
+    @PostMapping(value = "/order", consumes = org.springframework.http.MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ApiResponse<ReturnRequest> createOrderReturn(
+            @RequestPart("data") ReturnOrderCreateRequest request,
+            @RequestPart(value = "evidence", required = false) org.springframework.web.multipart.MultipartFile evidence) {
+        return ApiResponse.<ReturnRequest>builder()
+                .result(returnRequestService.createReturnOrderRequest(request, evidence))
                 .build();
     }
 

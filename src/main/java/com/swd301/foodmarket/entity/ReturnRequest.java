@@ -28,8 +28,14 @@ public class ReturnRequest {
     // ================= RELATIONSHIPS =================
 
     @ManyToOne
-    @JoinColumn(name = "order_detail_id", nullable = false)
+    @JoinColumn(name = "order_detail_id", nullable = true)
     OrderDetail orderDetail;
+
+    // For full-order returns (orderDetail will be null when this is set)
+    @ManyToOne
+    @JoinColumn(name = "order_id", nullable = true)
+    @JsonIgnore
+    Order order;
 
     @ManyToOne
     @JoinColumn(name = "shop_owner_id", nullable = false)
@@ -82,23 +88,34 @@ public class ReturnRequest {
         updatedAt = LocalDateTime.now();
     }
 
+    @JsonProperty("isFullOrderReturn")
+    public boolean isFullOrderReturn() {
+        return orderDetail == null && order != null;
+    }
+
     @JsonProperty("productName")
     public String getProductName() {
-        return orderDetail != null && orderDetail.getProduct() != null ? orderDetail.getProduct().getProductName() : "Product";
+        if (orderDetail != null && orderDetail.getProduct() != null) {
+            return orderDetail.getProduct().getProductName();
+        }
+        return "Toàn bộ đơn hàng";
     }
 
     @JsonProperty("quantity")
     public Integer getQuantity() {
-        return orderDetail != null ? orderDetail.getQuantity() : 0;
+        return orderDetail != null ? orderDetail.getQuantity() : null;
     }
 
     @JsonProperty("unitPrice")
     public BigDecimal getUnitPrice() {
-        return orderDetail != null ? orderDetail.getUnitPrice() : BigDecimal.ZERO;
+        return orderDetail != null ? orderDetail.getUnitPrice() : null;
     }
 
     @JsonProperty("orderId")
     public Integer getOrderId() {
-        return orderDetail != null && orderDetail.getOrder() != null ? orderDetail.getOrder().getId() : null;
+        if (orderDetail != null && orderDetail.getOrder() != null) {
+            return orderDetail.getOrder().getId();
+        }
+        return order != null ? order.getId() : null;
     }
 }
