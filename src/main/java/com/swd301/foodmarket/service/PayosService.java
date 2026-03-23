@@ -2,6 +2,7 @@ package com.swd301.foodmarket.service;
 
 import com.swd301.foodmarket.dto.request.PayOSCreateRequest;
 import com.swd301.foodmarket.dto.response.PayOSCreateResponse;
+import com.swd301.foodmarket.dto.response.PayOSPaymentInfoResponse;
 import com.swd301.foodmarket.entity.PayosPayoutResult;
 
 import java.math.BigDecimal;
@@ -28,4 +29,6 @@ public interface PayosService {
             Integer orderId,
             String customerName
     );
+
+    PayOSPaymentInfoResponse getPaymentLinkInformation(Long orderCode);
 }

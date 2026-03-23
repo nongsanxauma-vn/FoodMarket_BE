@@ -18,7 +18,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Integer> {
 
     Optional<Wallet> findByShopOwner(User shopOwner);
 
-    @Query("SELECT w FROM Wallet w WHERE w.shopOwner.id = ?1 OR w.admin.id = ?1 OR w.shipper.id = ?1")
+    @Query("SELECT w FROM Wallet w WHERE w.shopOwner.id = ?1 OR w.admin.id = ?1 OR w.shipper.id = ?1 OR w.buyer.id = ?1")
     Optional<Wallet> findByUserId(Integer userId);
 
     Optional<Wallet> findByAdmin_Id(Integer adminId);
