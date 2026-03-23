@@ -56,23 +56,23 @@ SET @cat_cu=(SELECT category_id FROM categories WHERE name='Củ');
 SET @cat_trai_cay=(SELECT category_id FROM categories WHERE name='Quả/Trái cây');
 
 -- 3. USERS
-INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,bank_name,bank_account,bank_account_holder)
-VALUES ('buyer1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@buyer_role_id,'ACTIVE','Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Khách hàng thân thiết',5.0,'VietinBank','101888888888','NGO GIA SANG')
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,bank_name,bank_account,bank_account_holder,create_at,logo_url)
+VALUES ('buyer1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@buyer_role_id,'ACTIVE','Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Khách hàng thân thiết',5.0,'VietinBank','101888888888','NGO GIA SANG',NOW(),'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252968/brands/vxm3b2gvixlqzf7xocoy.jpg')
 ON DUPLICATE KEY UPDATE email=email;
 SET @buyer1_id=(SELECT id FROM users WHERE email='buyer1@gmail.com');
 
-INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,license,vehicle_number,license_image_url,vehicle_doc_image_url)
-VALUES ('shipper1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shipper_role_id,'ACTIVE','Nguyễn Văn Hiển','0922222222','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Shipper nhiệt tình chuyên nghiệp',4.8,'A1-99999999','59-X1 123.45','https://placehold.co/600x400?text=License','https://placehold.co/600x400?text=Vehicle-Doc')
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,license,vehicle_number,license_image_url,vehicle_doc_image_url,create_at,logo_url)
+VALUES ('shipper1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shipper_role_id,'ACTIVE','Nguyễn Văn Hoàng','0922222222','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Shipper nhiệt tình chuyên nghiệp',4.8,'A1-99999999','59-X1 123.45','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253418/brands/tftlykogelfaisztf7fk.jpg','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253567/brands/cneiljr2dzws18oibzuq.jpg',NOW(),'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252921/brands/xu1pv9ty2njacb3bhozh.jpg')
 ON DUPLICATE KEY UPDATE email=email;
 SET @shipper1_id=(SELECT id FROM users WHERE email='shipper1@gmail.com');
 
-INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement)
-VALUES ('shop1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Trần Văn Kiệt','0933333333','VRF2+9FG, Phường Linh Trung, Thủ Đức, TP.HCM','Nông Sản Xấu Mã','https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&h=200&fit=crop','Chuyên rau củ quả organic sạch từ Đà Lạt và các vùng nông nghiệp sạch.',4.9,'Vietcombank','0071000123456','TRAN VAN KIET','Hạt Giống Vàng')
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement,create_at)
+VALUES ('shop1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Trần Văn Kiệt','0933333333','VRF2+9FG, Phường Linh Trung, Thủ Đức, TP.HCM','Nông Sản Xấu Mã','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252594/brands/srflhqfol1ckwavsaa1n.jpg','Chuyên rau củ quả organic sạch từ Đà Lạt và các vùng nông nghiệp sạch.',4.9,'Vietcombank','0071000123456','TRAN VAN KIET','Hạt Giống Vàng',NOW())
 ON DUPLICATE KEY UPDATE email=email;
 SET @shop1_id=(SELECT id FROM users WHERE email='shop1@gmail.com');
 
-INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement)
-VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Lệ Thị Ngọc','0944444444','62 Nguyễn Bỉnh Khiêm, Dĩ An, Bình Dương','Vườn Xanh Bình Dương','https://images.unsplash.com/photo-1488459711616-24745375c507?w=200&h=200&fit=crop','Chuyên rau củ quả tươi miền Nam, đặc sản miền Tây chất lượng cao.',4.7,'Techcombank','19034567890123','LE THI NGOC','Nông Dân Tinh Hoa')
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement,create_at)
+VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Lệ Thị Ngọc','0944444444','62 Nguyễn Bỉnh Khiêm, Dĩ An, Bình Dương','Vườn Xanh Bình Dương','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252337/brands/t9muel0yqmqfzfu3ndij.jpg','Chuyên rau củ quả tươi miền Nam, đặc sản miền Tây chất lượng cao.',4.7,'Techcombank','19034567890123','LE THI NGOC','Nông Dân Tinh Hoa',NOW())
 ON DUPLICATE KEY UPDATE email=email;
 SET @shop2_id=(SELECT id FROM users WHERE email='shop2@gmail.com');
 
@@ -90,49 +90,49 @@ INSERT INTO products (shop_owner_id,category_id,product_name,unit,selling_price,
 (@shop1_id,@cat_rau_la,'Rau muống','bó',12000,90,'Rau muống tươi xanh, ngọn non mướt, sạch từ vùng trồng hữu cơ.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
 (@shop1_id,@cat_rau_la,'Cải ngọt','bó',15000,60,'Cải ngọt tươi non, giòn ngọt, thích hợp xào hoặc nấu canh.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
 (@shop1_id,@cat_rau_la,'Xà lách','túi',15000,60,'Xà lách giòn tươi, không thuốc, rửa sạch ăn liền.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916585/brands/ojx1comtiw3wbpq4rlzy.jpg'),
-(@shop1_id,@cat_rau_la,'Cải bó xôi','túi',18000,50,'Cải bó xôi (spinach) giàu sắt và vitamin, tốt cho sức khỏe.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916637/brands/ydpaytovqs8e05gix3wh.jpg'),
+(@shop1_id,@cat_rau_la,'Cải bó xôi','túi',18000,50,'Cải bó xôi (spinach) giàu sắt và vitamin, tốt cho sức khỏe.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249130/brands/vleciprlqifxmkwsmlxz.webp'),
 (@shop1_id,@cat_rau_la,'Hành lá','bó',8000,100,'Hành lá tươi xanh thơm, dùng làm gia vị hoặc xào nấu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
-(@shop1_id,@cat_rau_la,'Rau mùi','bó',8000,80,'Rau mùi (ngò rí) thơm đặc trưng, dùng trang trí và tăng hương vị.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop1_id,@cat_rau_la,'Rau mùi','bó',8000,80,'Rau mùi (ngò rí) thơm đặc trưng, dùng trang trí và tăng hương vị.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249286/brands/fn5usjst1v3b4lvea7on.webp'),
 (@shop1_id,@cat_rau_la,'Bông cải xanh','cái',15000,50,'Bông cải xanh (broccoli) organic Đà Lạt, giàu vitamin C và K.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916637/brands/ydpaytovqs8e05gix3wh.jpg'),
-(@shop1_id,@cat_rau_la,'Cải thảo','cây',20000,45,'Cải thảo tươi to, lá dày, nấu lẩu hoặc muối dưa đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943732/brands/e2cs62np0m1fup69b2vq.jpg'),
-(@shop1_id,@cat_rau_la,'Rau cần','bó',12000,55,'Rau cần tươi giòn, thơm nhẹ, dùng xào hoặc ăn lẩu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+(@shop1_id,@cat_rau_la,'Cải thảo','cây',20000,45,'Cải thảo tươi to, lá dày, nấu lẩu hoặc muối dưa đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249372/brands/p0cwg1qgivpgp0rmhz8e.jpg'),
+(@shop1_id,@cat_rau_la,'Rau cần','bó',12000,55,'Rau cần tươi giòn, thơm nhẹ, dùng xào hoặc ăn lẩu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249437/brands/qzokycjqyjypjkdeggzz.webp'),
 -- SHOP 1 CỦ (9)
 (@shop1_id,@cat_cu,'Cà rốt','kg',25000,100,'Cà rốt Đà Lạt tươi ngon, ngọt tự nhiên, giàu beta-carotene.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916721/brands/uj1eoinkwvthfjvtpvpq.jpg'),
 (@shop1_id,@cat_cu,'Khoai tây','kg',30000,80,'Khoai tây Đà Lạt dẻo thơm, thích hợp chiên, hầm, nấu canh.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
-(@shop1_id,@cat_cu,'Khoai lang','kg',28000,70,'Khoai lang tím Đà Lạt ngọt bùi, giàu anthocyanin tốt cho tim mạch.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
+(@shop1_id,@cat_cu,'Khoai lang','kg',28000,70,'Khoai lang tím Đà Lạt ngọt bùi, giàu anthocyanin tốt cho tim mạch.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249499/brands/pgdvlccom3lid5t24pnk.jpg'),
 (@shop1_id,@cat_cu,'Củ cải trắng','kg',18000,70,'Củ cải trắng tươi ngọt thanh, nấu canh hoặc muối dưa đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
 (@shop1_id,@cat_cu,'Bí đỏ','kg',22000,60,'Bí đỏ bùi ngọt, giàu vitamin A, nấu canh hoặc hầm đều tuyệt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
 (@shop1_id,@cat_cu,'Hành tây','kg',25000,80,'Hành tây tươi to tròn, thơm ngọt, dùng xào nấu hay ăn sống.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943658/brands/qieeuppupbnypfoenpwg.jpg'),
-(@shop1_id,@cat_cu,'Cần tây','bó',15000,40,'Cần tây xanh giòn, giàu chất xơ, tốt cho tiêu hóa và giảm cân.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id,@cat_cu,'Cần tây','bó',15000,40,'Cần tây xanh giòn, giàu chất xơ, tốt cho tiêu hóa và giảm cân.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249561/brands/jtszr297g1cr4g25vqjj.webp'),
 (@shop1_id,@cat_cu,'Tỏi','kg',85000,35,'Tỏi ta Lý Sơn đậm vị thơm nồng, gia vị không thể thiếu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943632/brands/zhw2ww8qghsqscht29xb.jpg'),
-(@shop1_id,@cat_cu,'Gừng','kg',55000,45,'Gừng tươi cay nồng ấm bụng, dùng nấu ăn, pha trà hay làm thuốc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
-(@shop1_id,@cat_cu,'Nghệ','kg',40000,30,'Nghệ tươi vàng óng, kháng viêm tự nhiên, dùng nấu ăn và làm đẹp.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id,@cat_cu,'Gừng','kg',55000,45,'Gừng tươi cay nồng ấm bụng, dùng nấu ăn, pha trà hay làm thuốc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249614/brands/ponetjgmfffbv8j8xpto.jpg'),
+(@shop1_id,@cat_cu,'Nghệ','kg',40000,30,'Nghệ tươi vàng óng, kháng viêm tự nhiên, dùng nấu ăn và làm đẹp.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249845/brands/xafrqajebqsjhwhramh3.jpg'),
 -- SHOP 1 QUẢ (7)
 (@shop1_id,@cat_trai_cay,'Cà chua','kg',35000,50,'Cà chua đỏ tươi ngọt, giàu lycopene, ăn tươi hay nấu đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916530/brands/xjiiaehe5evwybwhmpmu.jpg'),
 (@shop1_id,@cat_trai_cay,'Dưa leo','kg',15000,100,'Dưa leo (dưa chuột) sạch giòn mát, thích hợp salad hoặc ăn kèm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917431/brands/yif2icgotbydg5qvzvbf.jpg'),
-(@shop1_id,@cat_trai_cay,'Ớt chuông','kg',55000,40,'Ớt chuông 3 màu (đỏ/vàng/xanh) giòn ngọt, giàu vitamin C.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943106/brands/eburdvo8w0tnequetwte.jpg'),
+(@shop1_id,@cat_trai_cay,'Ớt chuông','kg',55000,40,'Ớt chuông 3 màu (đỏ/vàng/xanh) giòn ngọt, giàu vitamin C.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249920/brands/azkaanfoa7ommwnhxbv6.jpg'),
 (@shop1_id,@cat_trai_cay,'Dâu tây','kg',180000,20,'Dâu tây Đà Lạt tươi chua ngọt, thu hoạch buổi sáng giao ngay.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943061/brands/qtspypfmdjcxtsbme7xi.jpg'),
 (@shop1_id,@cat_trai_cay,'Chuối','nải',25000,20,'Chuối sứ chín vàng thơm ngọt, giàu kali và năng lượng tự nhiên.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916917/brands/n8ykdyjv59yavetdoj2l.jpg'),
 (@shop1_id,@cat_trai_cay,'Táo','kg',110000,30,'Táo Fuji nhập khẩu giòn ngọt, vỏ đỏ đẹp, bảo quản tươi lâu.','AVAILABLE','https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&h=400&fit=crop'),
-(@shop1_id,@cat_trai_cay,'Mướp','kg',18000,60,'Mướp hương tươi ngon, nấu canh hay xào đều thơm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917431/brands/yif2icgotbydg5qvzvbf.jpg'),
+(@shop1_id,@cat_trai_cay,'Mướp','kg',18000,60,'Mướp hương tươi ngon, nấu canh hay xào đều thơm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774249989/brands/o7csibhzy57s2wpmcus9.jpg'),
 -- SHOP 2 RAU LÁ (9)
-(@shop2_id,@cat_rau_la,'Rau ngót','bó',10000,70,'Rau ngót tươi xanh, vị ngọt thanh, nấu canh thịt heo rất ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
-(@shop2_id,@cat_rau_la,'Rau dền','bó',12000,60,'Rau dền đỏ giàu sắt và canxi, xào tỏi hoặc nấu canh đều thơm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
+(@shop2_id,@cat_rau_la,'Rau ngót','bó',10000,70,'Rau ngót tươi xanh, vị ngọt thanh, nấu canh thịt heo rất ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250103/brands/qlsbgtgno3kvconpo0c3.jpg'),
+(@shop2_id,@cat_rau_la,'Rau dền','bó',12000,60,'Rau dền đỏ giàu sắt và canxi, xào tỏi hoặc nấu canh đều thơm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250148/brands/t27u2nfmhvuykmnepi4i.jpg'),
 (@shop2_id,@cat_rau_la,'Cải thìa','bó',14000,80,'Cải thìa xanh mướt, ngọt nhẹ, xào nhanh giữ dinh dưỡng tốt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943732/brands/e2cs62np0m1fup69b2vq.jpg'),
-(@shop2_id,@cat_rau_la,'Mồng tơi','bó',10000,90,'Mồng tơi tươi non mướt, nấu canh cua hoặc luộc chấm mắm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
-(@shop2_id,@cat_rau_la,'Rau mầm','hộp',20000,50,'Rau mầm đậu xanh sạch, giàu enzyme sống, dùng salad rất tốt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916585/brands/ojx1comtiw3wbpq4rlzy.jpg'),
+(@shop2_id,@cat_rau_la,'Mồng tơi','bó',10000,90,'Mồng tơi tươi non mướt, nấu canh cua hoặc luộc chấm mắm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250212/brands/mtbfbygr3tmlctmfdg0x.jpg'),
+(@shop2_id,@cat_rau_la,'Rau mầm','hộp',20000,50,'Rau mầm đậu xanh sạch, giàu enzyme sống, dùng salad rất tốt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250321/brands/vr6xifyvc3s2f4w0qcr2.jpg'),
 (@shop2_id,@cat_rau_la,'Đậu bắp','kg',20000,60,'Đậu bắp tươi xanh mướt, giàu chất nhầy tốt cho dạ dày.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917403/brands/julxwllwivzxf4r9d0ku.jpg'),
-(@shop2_id,@cat_rau_la,'Đậu que','kg',25000,55,'Đậu que tươi giòn, giàu protein thực vật, xào tỏi hoặc luộc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
-(@shop2_id,@cat_rau_la,'Húng quế','bó',8000,70,'Húng quế tươi thơm, dùng pha nước uống, nấu phở hay trang trí.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
-(@shop2_id,@cat_rau_la,'Tía tô','bó',8000,65,'Tía tô tươi thơm đặc trưng, ăn kèm thịt nướng hay bún riêu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+(@shop2_id,@cat_rau_la,'Đậu que','kg',25000,55,'Đậu que tươi giòn, giàu protein thực vật, xào tỏi hoặc luộc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250377/brands/xudlsis7nb0l7iylxsfo.jpg'),
+(@shop2_id,@cat_rau_la,'Húng quế','bó',8000,70,'Húng quế tươi thơm, dùng pha nước uống, nấu phở hay trang trí.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250491/brands/fn5r9hvqfjqfn71qd8uc.jpg'),
+(@shop2_id,@cat_rau_la,'Tía tô','bó',8000,65,'Tía tô tươi thơm đặc trưng, ăn kèm thịt nướng hay bún riêu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250587/brands/dwxt9lm8whaj95t5qkrv.jpg'),
 -- SHOP 2 CỦ (9)
-(@shop2_id,@cat_cu,'Bí đao','kg',15000,60,'Bí đao tươi to, nấu canh giải nhiệt mùa hè rất mát.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
-(@shop2_id,@cat_cu,'Bí ngòi','kg',18000,55,'Bí ngòi (zucchini) non tươi, xào nướng hay nấu canh đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
+(@shop2_id,@cat_cu,'Bí đao','kg',15000,60,'Bí đao tươi to, nấu canh giải nhiệt mùa hè rất mát.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250920/brands/w0bf8nfrconotcqe8vec.jpg'),
+(@shop2_id,@cat_cu,'Bí ngòi','kg',18000,55,'Bí ngòi (zucchini) non tươi, xào nướng hay nấu canh đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774250987/brands/z0qmi41ocaxbgaxa7kq1.jpg'),
 (@shop2_id,@cat_cu,'Su su','kg',20000,60,'Su su non tươi ngọt thanh, luộc hoặc xào đều giữ vị ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943711/brands/tjr6dujcccbiyqdpr4qk.jpg'),
 (@shop2_id,@cat_cu,'Cà tím','kg',22000,50,'Cà tím tươi bóng mướt, nướng mỡ hành hoặc hấp chấm nước mắm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943685/brands/sn8j7wqbpp6uhtitk5nf.jpg'),
 (@shop2_id,@cat_cu,'Hành tím','kg',45000,40,'Hành tím thơm nồng, gia vị không thể thiếu trong bếp Việt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943658/brands/qieeuppupbnypfoenpwg.jpg'),
-(@shop2_id,@cat_cu,'Sả','bó',10000,80,'Sả tươi thơm nồng, dùng xào nướng, nấu lẩu hay đuổi muỗi.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
-(@shop2_id,@cat_cu,'Khoai môn','kg',32000,40,'Khoai môn dẻo bùi thơm, nấu chè, hầm xương hoặc chiên đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
+(@shop2_id,@cat_cu,'Sả','bó',10000,80,'Sả tươi thơm nồng, dùng xào nướng, nấu lẩu hay đuổi muỗi.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774251166/brands/s5xw72wtr6ezrs1ykpzo.jpg'),
+(@shop2_id,@cat_cu,'Khoai môn','kg',32000,40,'Khoai môn dẻo bùi thơm, nấu chè, hầm xương hoặc chiên đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774251234/brands/vocydo64vc5ljrztscl8.jpg'),
 (@shop2_id,@cat_cu,'Ớt đỏ','kg',50000,35,'Ớt đỏ tươi cay nồng, dùng làm gia vị hay muối chua.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943106/brands/eburdvo8w0tnequetwte.jpg'),
 (@shop2_id,@cat_cu,'Tỏi tây','cây',15000,40,'Tỏi tây (leek) tươi to, vị nhẹ hơn tỏi thường, dùng xào hay nấu súp.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943632/brands/zhw2ww8qghsqscht29xb.jpg'),
 -- SHOP 2 QUẢ (7)
@@ -291,7 +291,7 @@ INSERT INTO product_combo (combo_id,product_id,quantity,price) VALUES
 -- 8. MYSTERY BOXES
 INSERT INTO mystery_boxes (shop_owner_id,box_type,image_url,price,description,note,is_active,total_quantity,sold_quantity) VALUES
 (@shop1_id,'Hộp Rau Xanh Bí Ẩn','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop',89000,'Hộp rau xanh tươi bí ẩn từ vườn organic Đà Lạt. Bên trong là 4-5 loại rau lá tươi ngon được chọn lọc kỹ càng.','Giao hàng trong ngày, bảo đảm tươi sạch',TRUE,20,5),
-(@shop1_id,'Hộp Củ Quả Dinh Dưỡng','https://images.unsplash.com/photo-1488459711616-24745375c507?w=400&h=300&fit=crop',129000,'Hộp củ quả bí ẩn gồm 3-4 loại củ và 2-3 loại quả tươi ngon, đầy đủ vitamin và khoáng chất.','Giá trị thực tế cao hơn 30% so với giá bán',TRUE,15,3),
+(@shop1_id,'Hộp Củ Quả Dinh Dưỡng','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253772/brands/sftnvmjw2mvym1plcpql.jpg',129000,'Hộp củ quả bí ẩn gồm 3-4 loại củ và 2-3 loại quả tươi ngon, đầy đủ vitamin và khoáng chất.','Giá trị thực tế cao hơn 30% so với giá bán',TRUE,15,3),
 (@shop2_id,'Hộp Rau Miền Tây Tươi','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop',75000,'Hộp rau đặc sản miền Tây gồm 4-5 loại rau tươi xanh mát, thích hợp nấu canh và xào.','Thu hoạch buổi sáng, giao ngay trong ngày',TRUE,25,8),
 (@shop2_id,'Hộp Trái Cây Nhiệt Đới','https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400&h=300&fit=crop',149000,'Hộp trái cây nhiệt đới đặc sản miền Nam gồm 4-5 loại trái cây ngọt ngon tươi mát.','Phù hợp giải nhiệt mùa hè',TRUE,15,4);
 
