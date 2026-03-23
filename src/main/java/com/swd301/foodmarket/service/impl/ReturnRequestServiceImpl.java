@@ -149,7 +149,9 @@ public class ReturnRequestServiceImpl implements ReturnRequestService {
                     rr.getId(),
                     "REFUND", 
                     "BUYER_" + rr.getBuyer().getId(),
-                    rr.getBuyer().getFullName() != null ? rr.getBuyer().getFullName() : "Buyer"
+                    rr.getBuyer().getFullName() != null ? rr.getBuyer().getFullName() : "Buyer",
+                    "http://localhost:3000/admin/disputes?requestId=" + rr.getId() + "&orderCode=" + orderCode,
+                    "http://localhost:3000/admin/disputes?requestId=" + rr.getId() + "&cancel=true"
             );
 
             rr.setStatus(ReturnStatus.REFUND_PENDING); 

@@ -125,17 +125,24 @@ public class PayosServiceImpl implements PayosService {
     public PayosPayoutResult createQr(
             BigDecimal amount,
             Long orderCode,
-            Integer withdrawId,
+            Integer id,
             String bankName,
             String bankAccountNumber,
-            String bankAccountHolder
+            String bankAccountHolder,
+            String returnUrl,
+            String cancelUrl
     ) {
+        String description = truncateDescription("Rut tien " + bankAccountHolder);
+        if ("REFUND".equals(bankName)) {
+            description = truncateDescription("Hoan tien " + bankAccountHolder);
+        }
+
         PayOSCreateRequest request = PayOSCreateRequest.builder()
                 .orderCode(Long.valueOf(orderCode))
                 .amount(amount.longValue())
-                .description(truncateDescription("Rut tien " + bankAccountHolder))
-                .returnUrl("http://localhost:3000/admin/wallet?withdrawId=" + withdrawId)
-                .cancelUrl("http://localhost:3000/admin/wallet?withdrawId=" + withdrawId + "&cancel=true")
+                .description(description)
+                .returnUrl(returnUrl)
+                .cancelUrl(cancelUrl)
                 .build();
 
         PayOSCreateResponse response = createPaymentLink(request);

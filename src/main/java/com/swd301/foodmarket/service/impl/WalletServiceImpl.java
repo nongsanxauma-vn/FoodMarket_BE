@@ -157,7 +157,9 @@ public class WalletServiceImpl implements WalletService {
                 wr.getId(),
                 wr.getBankName(),
                 wr.getBankAccountNumber(),
-                wr.getBankAccountHolder()
+                wr.getBankAccountHolder(),
+                "http://localhost:3000/admin/wallet?withdrawId=" + wr.getId(),
+                "http://localhost:3000/admin/wallet?withdrawId=" + wr.getId() + "&cancel=true"
         );
 
         if (qrResult == null ||
