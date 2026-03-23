@@ -115,6 +115,15 @@ public class ReviewController {
                 .build();
     }
 
+    @GetMapping("/product/{productId}")
+    public ApiResponse<List<ReviewResponse>> getByProductId(
+            @PathVariable Integer productId
+    ) {
+        return ApiResponse.<List<ReviewResponse>>builder()
+                .result(reviewService.getReviewsByProduct(productId))
+                .build();
+    }
+
     @GetMapping("/shop/{shopId}/paged")
     public ApiResponse<PageResponse<ReviewResponse>> getByShopIdPaged(
             @PathVariable Integer shopId,
