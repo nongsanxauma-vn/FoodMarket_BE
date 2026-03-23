@@ -70,4 +70,13 @@ public class PaymentController {
                 .result("CANCELLED")
                 .build();
     }
+
+    @PostMapping("/payos/webhook")
+    public ApiResponse<String> payosWebhook(@RequestBody PayOSWebhookRequest request) {
+        log.info("Received PayOS webhook for orderCode: {}", request != null ? request.getData() : "null");
+        // Always return OK so PayOS can auto-redirect the checkout page
+        return ApiResponse.<String>builder()
+                .result("OK")
+                .build();
+    }
 }

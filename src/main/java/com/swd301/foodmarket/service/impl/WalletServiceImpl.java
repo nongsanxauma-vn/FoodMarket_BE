@@ -155,6 +155,7 @@ public class WalletServiceImpl implements WalletService {
         PayosPayoutResult qrResult = payosService.createQr(
                 wr.getReceiveAmount(),
                 orderCode,
+                wr.getId(),
                 wr.getBankName(),
                 wr.getBankAccountNumber(),
                 wr.getBankAccountHolder()

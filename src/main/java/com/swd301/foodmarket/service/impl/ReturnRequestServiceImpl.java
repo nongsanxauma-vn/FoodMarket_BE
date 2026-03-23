@@ -146,6 +146,7 @@ public class ReturnRequestServiceImpl implements ReturnRequestService {
             payoutResult = payosService.createQr(
                     rr.getRefundAmount(),
                     orderCode,
+                    rr.getId(),
                     "REFUND", 
                     "BUYER_" + rr.getBuyer().getId(),
                     rr.getBuyer().getFullName() != null ? rr.getBuyer().getFullName() : "Buyer"
