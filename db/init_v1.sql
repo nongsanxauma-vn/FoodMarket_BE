@@ -91,13 +91,35 @@ VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS
 ON DUPLICATE KEY UPDATE email=email;
 SET @shop2_id=(SELECT id FROM users WHERE email='shop2@gmail.com');
 
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,bank_name,bank_account,bank_account_holder,create_at,logo_url)
+VALUES ('buyer2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@buyer_role_id,'INACTIVE','Nguyễn Văn Xấu','0911111112','Q.1, TP.HCM','Khách hàng có lịch sử xấu (bị khóa)',0.0,'VietinBank','101888888889','NGUYEN VAN XAU',NOW(),'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252968/brands/vxm3b2gvixlqzf7xocoy.jpg')
+ON DUPLICATE KEY UPDATE email=email;
+SET @buyer2_id=(SELECT id FROM users WHERE email='buyer2@gmail.com');
+
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,license,vehicle_number,license_image_url,vehicle_doc_image_url,create_at,logo_url)
+VALUES ('shipper2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shipper_role_id,'PENDING','Trần Giao Hàng','0922222223','Thủ Đức, TP.HCM','Shipper mới đăng ký tài khoản chờ duyệt',0.0,'A1-12345678','59-X1 999.99','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253418/brands/tftlykogelfaisztf7fk.jpg','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253567/brands/cneiljr2dzws18oibzuq.jpg',NOW(),'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252921/brands/xu1pv9ty2njacb3bhozh.jpg')
+ON DUPLICATE KEY UPDATE email=email;
+SET @shipper2_id=(SELECT id FROM users WHERE email='shipper2@gmail.com');
+
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement,create_at)
+VALUES ('shop3@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'PENDING','Phạm Bán Hàng','0944444445','Q.3, TP.HCM','Nông Sản Chờ Duyệt','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252337/brands/t9muel0yqmqfzfu3ndij.jpg','Shop mới tạo đang chờ Ban quản trị duyệt.',0.0,'Techcombank','19034567890124','PHAM BAN HANG','',NOW())
+ON DUPLICATE KEY UPDATE email=email;
+SET @shop3_id=(SELECT id FROM users WHERE email='shop3@gmail.com');
+
 -- 4. WALLETS
 INSERT IGNORE INTO wallets (shop_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
-VALUES (@shop1_id,'ACTIVE',350000,0,428000,0,0,'SHOP'),(@shop2_id,'ACTIVE',280000,0,379000,0,0,'SHOP');
+VALUES (@shop1_id,'ACTIVE',350000,0,428000,0,0,'SHOP'),
+       (@shop2_id,'ACTIVE',280000,0,379000,0,0,'SHOP'),
+       (@shop3_id,'ACTIVE',0,0,0,0,0,'SHOP');
+
 INSERT IGNORE INTO wallets (shipper_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
-VALUES (@shipper1_id,'ACTIVE',0,1350,1350,0,0,'SHIPPER');
+VALUES (@shipper1_id,'ACTIVE',0,1350,1350,0,0,'SHIPPER'),
+       (@shipper2_id,'ACTIVE',0,0,0,0,0,'SHIPPER');
+
 SET @wallet_shop1_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop1_id);
 SET @wallet_shop2_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop2_id);
+SET @wallet_shop3_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop3_id);
+
 
 -- 5. PRODUCTS (50 sản phẩm - tên ngắn gọn để AI dễ match)
 INSERT INTO products (shop_owner_id,category_id,product_name,unit,selling_price,stock_quantity,description,status,image_url) VALUES
