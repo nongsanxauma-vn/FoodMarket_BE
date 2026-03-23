@@ -194,16 +194,29 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.INVALID_WITHDRAW_STATUS);
         }
 
-        Wallet shopWallet = wr.getWallet();
+        Wallet wallet = wr.getWallet();
         Wallet platformWallet = walletRepository.findByType(WalletType.PLATFORM)
                 .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
 
         BigDecimal amount = wr.getAmount();
 
-        // Validate an toàn
-        if (shopWallet.getFrozenBalance().compareTo(amount) < 0) {
-            throw new AppException(ErrorCode.WALLET_BALANCE_NOT_ENOUGH);
+        // 1. Cập nhật ví chủ sở hữu (Shop/Shipper)
+        if (wallet.getType() == WalletType.SHIPPER) {
+            // Khi Shipper tạo yêu cầu, tiền đã bị TRỪ khỏi frozenBalance rồi.
+            // Ở đây chỉ cần tăng totalWithdrawn để thống kê.
+            wallet.setTotalWithdrawn(wallet.getTotalWithdrawn().add(amount));
+        } else {
+            // Khi Shop tạo yêu cầu, tiền được GIỮ (add) vào frozenBalance.
+            // Ở đây cần kiểm tra và TRỪ khỏi frozenBalance.
+            if (wallet.getFrozenBalance().compareTo(amount) < 0) {
+                throw new AppException(ErrorCode.WALLET_BALANCE_NOT_ENOUGH);
+            }
+            wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(amount));
+            wallet.setTotalWithdrawn(wallet.getTotalWithdrawn().add(amount));
         }
+        walletRepository.save(wallet);
+
+        // 2. Cập nhật ví hệ thống (Platform) - Luôn phải trừ đi phần tiền hệ thống đã bỏ ra trả
         log.error("Platform balance: {}", platformWallet.getTotalBalance());
         log.error("Receive amount: {}", wr.getReceiveAmount());
 
@@ -211,11 +224,6 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.PLATFORM_BALANCE_NOT_ENOUGH);
         }
 
-        // Trừ ví
-        shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().subtract(amount));
-        shopWallet.setTotalWithdrawn(shopWallet.getTotalWithdrawn().add(amount));
-
-        // ví admin
         platformWallet.setTotalWithdrawn(platformWallet.getTotalWithdrawn().add(amount));
         platformWallet.setTotalBalance(
                 platformWallet.getTotalBalance().subtract(wr.getReceiveAmount())
@@ -226,8 +234,9 @@ public class WalletServiceImpl implements WalletService {
         platformWallet.setCommissionWallet(
                 platformWallet.getCommissionWallet().add(wr.getFee())
         );
+        walletRepository.save(platformWallet);
 
-        // Update trạng thái
+        // 3. Update trạng thái yêu cầu
         wr.setAdmin(admin);
         wr.setStatus(WithdrawRequestStatus.SUCCESS);
         wr.setAdminNote(adminNote);
@@ -235,8 +244,6 @@ public class WalletServiceImpl implements WalletService {
         wr.setPayoutStatus(PayoutStatus.SUCCESS);
         wr.setPayoutAt(LocalDateTime.now());
 
-        walletRepository.save(shopWallet);
-        walletRepository.save(platformWallet);
         withdrawRequestRepository.save(wr);
 
         return withdrawRequestMapper.toResponse(wr);
@@ -322,8 +329,13 @@ public class WalletServiceImpl implements WalletService {
         wr.setProcessedAt(LocalDateTime.now());
 
         Wallet wallet = wr.getWallet();
-        wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(wr.getAmount()));
-        wallet.setTotalBalance(wallet.getTotalBalance().add(wr.getAmount())); // trả tiền lại
+        if (wallet.getType() == WalletType.SHIPPER) {
+            wallet.setFrozenBalance(wallet.getFrozenBalance().add(wr.getAmount()));
+        } else {
+            wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(wr.getAmount()));
+            wallet.setTotalBalance(wallet.getTotalBalance().add(wr.getAmount())); // trả tiền lại
+        }
+        walletRepository.save(wallet);
 
         return withdrawRequestMapper.toResponse(wr);
     }
