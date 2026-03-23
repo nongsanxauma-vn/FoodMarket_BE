@@ -21,6 +21,7 @@ import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.repository.WalletRepository;
 import com.swd301.foodmarket.service.GoongMapService;
 import com.swd301.foodmarket.service.ShipperService;
+import com.swd301.foodmarket.service.UserService;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.FieldDefaults;
@@ -46,6 +47,7 @@ public class ShipperServiceImpl implements ShipperService {
     UserRepository userRepository;
     GoongMapService goongMapService;
     WalletRepository walletRepository;
+    UserService userService;
     // ===================== HELPERS =====================
 
     private User getCurrentShipper() {
@@ -302,6 +304,16 @@ public class ShipperServiceImpl implements ShipperService {
         }
 
         orderRepository.save(order);
+        if (request.getStatus() == OrderStatus.FAILED) {
+            Integer buyerId = order.getBuyer().getId();
+            long failedCount = orderRepository
+                    .countByBuyerIdAndStatus(buyerId, OrderStatus.FAILED) + 1;
+
+            if (failedCount >= 3) {
+                userService.deactivateUser(buyerId);
+                log.info("[AutoLock] Buyer {} bị khóa do {} đơn FAILED", buyerId, failedCount);
+            }
+        }
 
         log.info("Order {} → {} by shipper {}", orderId, request.getStatus(), shipper.getId());
 
