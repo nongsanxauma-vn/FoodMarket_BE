@@ -12,6 +12,7 @@ public interface WithdrawRequestMapper {
 
     @Mapping(target = "walletId", source = "wallet.id")
     @Mapping(target = "shopOwnerId", source = "wallet.shopOwner.id")
+    @Mapping(target = "shipperId", source = "wallet.shipper.id")
     WithdrawRequestResponse toResponse(WithdrawRequest wr);
 
     List<WithdrawRequestResponse> toResponses(List<WithdrawRequest> list);

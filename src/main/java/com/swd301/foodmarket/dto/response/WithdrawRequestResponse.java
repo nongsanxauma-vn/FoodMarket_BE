@@ -20,6 +20,7 @@ public class WithdrawRequestResponse {
 
     private Integer walletId;
     private Integer shopOwnerId;
+    private Integer shipperId;
 
     // Bank info
     private String bankName;

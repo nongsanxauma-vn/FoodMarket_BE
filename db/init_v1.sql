@@ -17,7 +17,7 @@ TRUNCATE TABLE order_details;
 TRUNCATE TABLE order_mystery_boxes;
 TRUNCATE TABLE orders;
 TRUNCATE TABLE withdraw_requests;
-TRUNCATE TABLE wallets;
+# TRUNCATE TABLE wallets;
 TRUNCATE TABLE product_mystery;
 TRUNCATE TABLE mystery_boxes;
 TRUNCATE TABLE product_combo;

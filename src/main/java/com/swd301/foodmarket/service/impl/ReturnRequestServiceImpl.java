@@ -146,9 +146,12 @@ public class ReturnRequestServiceImpl implements ReturnRequestService {
             payoutResult = payosService.createQr(
                     rr.getRefundAmount(),
                     orderCode,
+                    rr.getId(),
                     "REFUND", 
                     "BUYER_" + rr.getBuyer().getId(),
-                    rr.getBuyer().getFullName() != null ? rr.getBuyer().getFullName() : "Buyer"
+                    rr.getBuyer().getFullName() != null ? rr.getBuyer().getFullName() : "Buyer",
+                    "http://localhost:3000/admin/disputes?requestId=" + rr.getId() + "&orderCode=" + orderCode,
+                    "http://localhost:3000/admin/disputes?requestId=" + rr.getId() + "&cancel=true"
             );
 
             rr.setStatus(ReturnStatus.REFUND_PENDING); 
