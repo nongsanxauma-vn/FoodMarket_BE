@@ -77,7 +77,7 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.INVALID_AMOUNT);
         }
 
-        if (wallet.getTotalBalance().compareTo(request.getAmount()) < 0) {
+        if (wallet.getFrozenBalance().compareTo(request.getAmount()) < 0) {
             throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
@@ -111,8 +111,7 @@ public class WalletServiceImpl implements WalletService {
 
         withdrawRequestRepository.save(wr);
 
-        wallet.setTotalBalance(wallet.getTotalBalance().subtract(request.getAmount()));
-        wallet.setFrozenBalance(wallet.getFrozenBalance().add(request.getAmount()));
+        wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(request.getAmount()));
         walletRepository.save(wallet);
 
         return withdrawRequestMapper.toResponse(wr);
@@ -252,7 +251,7 @@ public class WalletServiceImpl implements WalletService {
             throw new AppException(ErrorCode.INVALID_AMOUNT);
         }
 
-        if (wallet.getFrozenBalance().compareTo(request.getAmount()) < 0) {
+        if (wallet.getTotalBalance().compareTo(request.getAmount()) < 0) {
             throw new AppException(ErrorCode.INSUFFICIENT_BALANCE);
         }
 
@@ -297,7 +296,8 @@ public class WalletServiceImpl implements WalletService {
 
         withdrawRequestRepository.save(wr);
 
-        wallet.setFrozenBalance(wallet.getFrozenBalance().subtract(request.getAmount()));
+        wallet.setTotalBalance(wallet.getTotalBalance().subtract(request.getAmount()));
+        wallet.setFrozenBalance(wallet.getFrozenBalance().add(request.getAmount()));
         walletRepository.save(wallet);
 
         return withdrawRequestMapper.toResponse(wr);
