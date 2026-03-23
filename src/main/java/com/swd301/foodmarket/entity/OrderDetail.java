@@ -51,4 +51,8 @@ public class OrderDetail {
 
     @Column(precision = 18, scale = 2)
     BigDecimal unitPrice;
+
+    @Column(name = "is_requested_return", nullable = false)
+    @Builder.Default
+    Boolean isRequestedReturn = false;
 }

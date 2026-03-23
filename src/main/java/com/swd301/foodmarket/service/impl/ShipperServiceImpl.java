@@ -106,7 +106,7 @@ public class ShipperServiceImpl implements ShipperService {
                 .shippingAddress(order.getShippingAddress())
                 .recipientName(order.getRecipientName())
                 .recipientPhone(order.getRecipientPhone())
-                .shippingFee(order.getShippingFee())
+                .shippingFee(order.getShippingFee() != null ? order.getShippingFee().multiply(BigDecimal.valueOf(0.9)) : BigDecimal.ZERO)
                 .status(order.getStatus())
                 .createdAt(order.getCreatedAt())
                 .estimatedDeliveryDate(order.getEstimatedDeliveryDate())
@@ -173,7 +173,7 @@ public class ShipperServiceImpl implements ShipperService {
                             .shippingAddress(order.getShippingAddress())
                             .recipientName(order.getRecipientName())
                             .recipientPhone(order.getRecipientPhone())
-                            .shippingFee(order.getShippingFee())
+                            .shippingFee(order.getShippingFee() != null ? order.getShippingFee().multiply(BigDecimal.valueOf(0.9)) : BigDecimal.ZERO)
                             .totalAmount(order.getTotalAmount())
                             .status(order.getStatus())
                             .createdAt(order.getCreatedAt())
@@ -244,8 +244,8 @@ public class ShipperServiceImpl implements ShipperService {
 
             if (shippingFee.compareTo(BigDecimal.ZERO) > 0) {
 
-                // shipper nhận 3%
-                BigDecimal shipperFee = shippingFee.multiply(BigDecimal.valueOf(0.03));
+                // shipper nhận 90% tiền ship (trừ 10% phí sàn)
+                BigDecimal shipperFee = shippingFee.multiply(BigDecimal.valueOf(0.9));
 
                 // ======================
                 // SHIPPER WALLET
@@ -273,18 +273,18 @@ public class ShipperServiceImpl implements ShipperService {
                 // TRỪ TIỀN ADMIN (vì đã giữ shipping trước đó)
                 // ======================
 
-                Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
-                        .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
+//                Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
+//                        .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
+//
+//                log.info("Admin wallet BEFORE: {}", adminWallet.getTotalBalance());
+//
+//                adminWallet.setTotalBalance(
+//                        adminWallet.getTotalBalance().subtract(shipperFee)
+//                );
+//
+//                walletRepository.save(adminWallet);
 
-                log.info("Admin wallet BEFORE: {}", adminWallet.getTotalBalance());
-
-                adminWallet.setTotalBalance(
-                        adminWallet.getTotalBalance().subtract(shipperFee)
-                );
-
-                walletRepository.save(adminWallet);
-
-                log.info("Admin wallet AFTER: {}", adminWallet.getTotalBalance());
+//                log.info("Admin wallet AFTER: {}", adminWallet.getTotalBalance());
             }
         }
 

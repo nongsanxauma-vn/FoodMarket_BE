@@ -160,123 +160,7 @@ public class PaymentServiceImpl implements PaymentService {
         return paymentMapper.toResponse(payment);
     }
 
-    @Transactional
-    public void handlePayOSWebhook(PayOSWebhookRequest payload) {
 
-        log.info("===== PAYOS WEBHOOK RECEIVED =====");
-        log.info("Payload: {}", payload);
-
-        if (payload == null || payload.getData() == null) {
-            log.error("Invalid webhook payload");
-            throw new AppException(ErrorCode.INVALID_REQUEST);
-        }
-
-        String orderCode = payload.getData().getOrderCode();
-        String status = payload.getData().getStatus();
-        Long amountRaw = payload.getData().getAmount();
-
-        log.info("OrderCode: {}", orderCode);
-        log.info("Status: {}", status);
-        log.info("Amount: {}", amountRaw);
-
-        Payment payment = paymentRepository.findByOrderCodeForUpdate(orderCode)
-                .orElseThrow(() -> new AppException(ErrorCode.PAYMENT_NOT_FOUND));
-
-        log.info("Payment found with id: {}", payment.getId());
-
-        // tránh webhook chạy nhiều lần
-        if (payment.getStatus() == PaymentStatus.SUCCESS) {
-            log.warn("Webhook already processed for orderCode {}", orderCode);
-            return;
-        }
-
-        if ("PAID".equalsIgnoreCase(status)) {
-
-            log.info("Payment status PAID detected");
-
-            payment.setStatus(PaymentStatus.SUCCESS);
-            payment.setPaymentDate(LocalDateTime.now());
-            payment.setUpdatedAt(LocalDateTime.now());
-
-            Order order = payment.getOrder();
-
-            log.info("Order found: {}", order.getId());
-
-            order.setStatus(OrderStatus.PAID);
-            orderRepository.save(order);
-
-            // ======================
-            // TÍNH TIỀN
-            // ======================
-
-            BigDecimal amount = BigDecimal.valueOf(amountRaw);
-
-            BigDecimal shippingFee = order.getShippingFee() != null
-                    ? order.getShippingFee()
-                    : BigDecimal.ZERO;
-
-            BigDecimal shopAmount = amount.subtract(shippingFee);
-
-            // ======================
-            // ADMIN WALLET
-            // ======================
-
-            Wallet adminWallet = walletRepository.findByTypeForUpdate(WalletType.PLATFORM)
-                    .orElseThrow(() -> new AppException(ErrorCode.PLATFORM_WALLET_NOT_FOUND));
-
-            adminWallet.setTotalBalance(
-                    adminWallet.getTotalBalance().add(amount)
-            );
-
-            walletRepository.save(adminWallet);
-
-            // ======================
-            // LẤY SHOP VÀ CỘNG TIỀN
-            // ======================
-            User shop = order.getShopOwner();
-
-            log.info("Shop owner id: {}", shop.getId());
-
-            Wallet shopWallet = walletRepository.findByShopOwnerIdForUpdate(shop.getId())
-                    .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
-
-            log.info("Wallet found with id: {}", shopWallet.getId());
-            log.info("Wallet frozen balance BEFORE: {}", shopWallet.getFrozenBalance());
-
-            shopWallet.setFrozenBalance(shopWallet.getFrozenBalance().add(shopAmount));
-
-            shopWallet.setTotalRevenueAllTime(
-                    shopWallet.getTotalRevenueAllTime().add(shopAmount)
-            );
-
-            shopWallet.setUpdatedAt(LocalDateTime.now());
-
-            walletRepository.save(shopWallet);
-
-            log.info("Wallet frozen balance AFTER: {}", shopWallet.getFrozenBalance());
-
-            // ===== CREATE TRANSACTION =====
-            Transaction transaction = Transaction.builder()
-                    .payment(payment)
-                    .paymentGateway(payment.getPaymentGateway())
-                    .amount(amount)
-                    .balanceAfter(adminWallet.getTotalBalance())
-                    .status(TransactionStatus.SUCCESS)
-                    .content("Thanh toán đơn hàng #" + order.getId())
-                    .build();
-
-            transactionRepository.save(transaction);
-
-            log.info("Transaction created successfully for order {}", order.getId());
-        } else {
-
-            log.warn("Webhook received but status is not PAID: {}", status);
-        }
-
-        paymentRepository.save(payment);
-
-        log.info("===== PAYOS WEBHOOK PROCESS COMPLETED =====");
-    }
     @Transactional
     public void confirmPaymentByOrderCode(String orderCode) {
 
@@ -320,17 +204,26 @@ public class PaymentServiceImpl implements PaymentService {
         // tiền hàng (chưa trừ phí)
         BigDecimal shopGross = totalAmount.subtract(shippingFee);
 
-        // phí nền tảng 10%
-        BigDecimal platformFee = shopGross.multiply(BigDecimal.valueOf(0.1));
-
-        // tiền shop nhận
-        BigDecimal shopNet = shopGross.subtract(platformFee);
-
         log.info("Total amount: {}", totalAmount);
         log.info("Shipping fee: {}", shippingFee);
         log.info("Shop gross: {}", shopGross);
-        log.info("Platform fee (10%): {}", platformFee);
-        log.info("Shop net: {}", shopNet);
+        
+        // Phí nền tảng 10% cho toàn bộ đơn hàng
+        BigDecimal platformFeeTotal = totalAmount.multiply(BigDecimal.valueOf(0.1));
+        
+        // Phí lấy từ phía Shop (10% của shopGross)
+        BigDecimal platformFeeFromShop = shopGross.multiply(BigDecimal.valueOf(0.1));
+        
+        // Phí lấy từ phía Ship (10% của shippingFee)
+        BigDecimal platformFeeFromShip = shippingFee.multiply(BigDecimal.valueOf(0.1));
+
+        // Tiền thực nhận
+        BigDecimal shopNet = shopGross.subtract(platformFeeFromShop);
+        BigDecimal shipperNet = shippingFee.subtract(platformFeeFromShip);
+
+        log.info("Platform Fee Total (10%): {}", platformFeeTotal);
+        log.info("Shop Net: {}", shopNet);
+        log.info("Shipper Net: {}", shipperNet);
 
         // ======================
         // ADMIN WALLET
@@ -341,19 +234,26 @@ public class PaymentServiceImpl implements PaymentService {
 
         log.info("Admin wallet BEFORE balance: {}", adminWallet.getTotalBalance());
 
-        // Admin giữ:
-        // + 10% phí nền tảng
-        // + toàn bộ shipping (tạm giữ)
-        // cộng tiền vô total_revenue_all_time để thống kê doanh thu, nhưng không cộng vào total_balance vì còn phải trừ đi phí hoàn trả nếu có
+        // Doanh thu thực của Admin là tiền phí (10%)
         adminWallet.setTotalRevenueAllTime(
-                adminWallet.getTotalRevenueAllTime()
-                        .add(platformFee)
-                        .add(shippingFee)
+                adminWallet.getTotalRevenueAllTime().add(platformFeeTotal)
         );
+        
+        // Tiền Admin cầm trong ví hoa hồng (là lợi nhuận có thể rút/sử dụng)
+        adminWallet.setCommissionWallet(
+                adminWallet.getCommissionWallet().add(platformFeeTotal)
+        );
+        
+        // Admin giữ phần tiền của Shop và Shipper (Held Money)
+        BigDecimal totalHeld = shopNet.add(shipperNet);
+        
         adminWallet.setTotalBalance(
-                adminWallet.getTotalBalance()
-                        .add(platformFee)
-                        .add(shippingFee)
+                adminWallet.getTotalBalance().add(totalHeld)
+        );
+        
+        // Cộng luôn vào frozen_balance theo yêu cầu (để theo dõi tiền đang giữ)
+        adminWallet.setFrozenBalance(
+                adminWallet.getFrozenBalance().add(totalHeld)
         );
 
         walletRepository.save(adminWallet);
@@ -384,6 +284,31 @@ public class PaymentServiceImpl implements PaymentService {
         walletRepository.save(shopWallet);
 
         log.info("Shop wallet AFTER frozen balance: {}", shopWallet.getFrozenBalance());
+
+        // ======================
+        // SHIPPER WALLET
+        // ======================
+
+        if (order.getShipper() != null) {
+            Wallet shipperWallet = walletRepository.findByShipperIdForUpdate(order.getShipper().getId())
+                    .orElseThrow(() -> new AppException(ErrorCode.WALLET_NOT_FOUND));
+
+            log.info("Shipper wallet BEFORE frozen balance: {}", shipperWallet.getFrozenBalance());
+
+            shipperWallet.setFrozenBalance(
+                    shipperWallet.getFrozenBalance().add(shipperNet)
+            );
+
+            shipperWallet.setTotalRevenueAllTime(
+                    shipperWallet.getTotalRevenueAllTime().add(shipperNet)
+            );
+
+            shipperWallet.setUpdatedAt(LocalDateTime.now());
+
+            walletRepository.save(shipperWallet);
+
+            log.info("Shipper wallet AFTER frozen balance: {}", shipperWallet.getFrozenBalance());
+        }
 
         // ======================
         // TRANSACTION LOG

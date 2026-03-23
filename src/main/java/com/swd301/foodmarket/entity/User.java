@@ -132,6 +132,10 @@ public class User {
     @JsonIgnore
     List<BuildPlan> buildPlans;
 
+    @OneToOne(mappedBy = "buyer")
+    @JsonIgnore
+    Wallet buyerWallet;
+
     // Per-user notification states (via mapping table)
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore

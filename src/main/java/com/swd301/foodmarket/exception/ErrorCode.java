@@ -88,6 +88,10 @@ public enum ErrorCode {
     GEMINI_API_KEY_MISSING(7002, "Gemini API key is missing", HttpStatus.INTERNAL_SERVER_ERROR),
     GEMINI_RATE_LIMIT(7003, "Gemini API rate limit exceeded", HttpStatus.TOO_MANY_REQUESTS),
     BOT_KNOWLEDGE_NOT_FOUND(8001, "Bot knowledge not found", HttpStatus.NOT_FOUND),
+    RETURN_REQUEST_NOT_FOUND(9001, "Return request not found", HttpStatus.NOT_FOUND),
+    RETURN_REQUEST_ALREADY_EXISTS(9002, "Return request already exists for this item", HttpStatus.BAD_REQUEST),
+    INVALID_RETURN_STATUS(9003, "Invalid status for this return operation", HttpStatus.BAD_REQUEST),
+    ORDER_DETAIL_NOT_FOUND(9004, "Order detail not found", HttpStatus.NOT_FOUND),
 
     ;
 
