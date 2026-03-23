@@ -14,6 +14,7 @@ public interface OrderMapper {
     // ================== ORDER ==================
     @Mapping(target = "status", source = "status")
     @Mapping(target = "items", expression = "java(mapItems(order))")
+    @Mapping(target = "buyerId", source = "buyer.id")
     OrderResponse toResponse(Order order);
 
     // ================== PRODUCT ==================

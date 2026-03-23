@@ -102,6 +102,12 @@ public class BlogServiceImpl implements BlogService {
         Blog blog = blogRepository.findById(blogId)
                 .orElseThrow(() -> new AppException(ErrorCode.BLOG_NOT_FOUND));
 
+        if (blog.getViews() == null) {
+            blog.setViews(0);
+        }
+        blog.setViews(blog.getViews() + 1);
+        blogRepository.save(blog);
+
         return blogMapper.toBlogResponse(blog);
     }
 

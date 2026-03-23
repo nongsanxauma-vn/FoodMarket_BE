@@ -51,6 +51,9 @@ public class Blog {
     @Column(name = "create_at")
     LocalDateTime createAt;
 
+    @Column(name = "views")
+    Integer views = 0;
+
     @PrePersist
     void onCreate() {
         createAt = LocalDateTime.now();
