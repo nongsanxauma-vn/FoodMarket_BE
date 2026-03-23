@@ -1,0 +1,519 @@
+-- ============================================================
+-- FoodMarket_BE - Complete Database Script (FINAL VERSION)
+-- Gộp toàn bộ: Base + Products + Orders + Reviews + etc.
+-- Chạy 1 lần duy nhất trên DB sạch
+-- Password: Sang123@ (bcrypt)
+-- ============================================================
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+TRUNCATE TABLE user_notifications;
+TRUNCATE TABLE notifications;
+TRUNCATE TABLE reviews;
+TRUNCATE TABLE return_requests;
+TRUNCATE TABLE payments;
+TRUNCATE TABLE order_details;
+TRUNCATE TABLE order_mystery_boxes;
+TRUNCATE TABLE orders;
+TRUNCATE TABLE withdraw_requests;
+TRUNCATE TABLE wallets;
+TRUNCATE TABLE product_mystery;
+TRUNCATE TABLE mystery_boxes;
+TRUNCATE TABLE product_combo;
+TRUNCATE TABLE build_combos;
+TRUNCATE TABLE products;
+TRUNCATE TABLE categories;
+TRUNCATE TABLE vouchers;
+TRUNCATE TABLE bot_knowledge;
+TRUNCATE TABLE blogs;
+TRUNCATE TABLE shipper_locations;
+
+DELETE FROM users WHERE email IN (
+    'buyer1@gmail.com','shipper1@gmail.com',
+    'shop1@gmail.com','shop2@gmail.com'
+);
+
+-- 1. ROLES
+INSERT INTO roles (name, description) VALUES
+    ('ADMIN','System administrator'),('BUYER','Regular customer'),
+    ('SHOP_OWNER','Shop owner / Seller'),('SHIPPER','Shipment personnel')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+SET @admin_role_id=(SELECT id FROM roles WHERE name='ADMIN');
+SET @buyer_role_id=(SELECT id FROM roles WHERE name='BUYER');
+SET @shop_role_id=(SELECT id FROM roles WHERE name='SHOP_OWNER');
+SET @shipper_role_id=(SELECT id FROM roles WHERE name='SHIPPER');
+
+-- 2. CATEGORIES
+INSERT INTO categories (name, description) VALUES
+    ('Rau lá','Các loại rau xanh tươi sạch: rau muống, cải, xà lách, rau thơm...'),
+    ('Củ','Các loại củ tươi: cà rốt, khoai tây, khoai lang, củ cải, hành tỏi...'),
+    ('Quả/Trái cây','Trái cây tươi ngon: chuối, xoài, dưa hấu, cam, bưởi, dâu tây...')
+ON DUPLICATE KEY UPDATE description=VALUES(description);
+
+SET @cat_rau_la=(SELECT category_id FROM categories WHERE name='Rau lá');
+SET @cat_cu=(SELECT category_id FROM categories WHERE name='Củ');
+SET @cat_trai_cay=(SELECT category_id FROM categories WHERE name='Quả/Trái cây');
+
+-- 3. USERS
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,bank_name,bank_account,bank_account_holder)
+VALUES ('buyer1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@buyer_role_id,'ACTIVE','Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Khách hàng thân thiết',5.0,'VietinBank','101888888888','NGO GIA SANG')
+ON DUPLICATE KEY UPDATE email=email;
+SET @buyer1_id=(SELECT id FROM users WHERE email='buyer1@gmail.com');
+
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,license,vehicle_number,license_image_url,vehicle_doc_image_url)
+VALUES ('shipper1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shipper_role_id,'ACTIVE','Nguyễn Văn Hiển','0922222222','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Shipper nhiệt tình chuyên nghiệp',4.8,'A1-99999999','59-X1 123.45','https://placehold.co/600x400?text=License','https://placehold.co/600x400?text=Vehicle-Doc')
+ON DUPLICATE KEY UPDATE email=email;
+SET @shipper1_id=(SELECT id FROM users WHERE email='shipper1@gmail.com');
+
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement)
+VALUES ('shop1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Trần Văn Kiệt','0933333333','VRF2+9FG, Phường Linh Trung, Thủ Đức, TP.HCM','Nông Sản Xấu Mã','https://images.unsplash.com/photo-1542838132-92c53300491e?w=200&h=200&fit=crop','Chuyên rau củ quả organic sạch từ Đà Lạt và các vùng nông nghiệp sạch.',4.9,'Vietcombank','0071000123456','TRAN VAN KIET','Hạt Giống Vàng')
+ON DUPLICATE KEY UPDATE email=email;
+SET @shop1_id=(SELECT id FROM users WHERE email='shop1@gmail.com');
+
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement)
+VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Lệ Thị Ngọc','0944444444','62 Nguyễn Bỉnh Khiêm, Dĩ An, Bình Dương','Vườn Xanh Bình Dương','https://images.unsplash.com/photo-1488459711616-24745375c507?w=200&h=200&fit=crop','Chuyên rau củ quả tươi miền Nam, đặc sản miền Tây chất lượng cao.',4.7,'Techcombank','19034567890123','LE THI NGOC','Nông Dân Tinh Hoa')
+ON DUPLICATE KEY UPDATE email=email;
+SET @shop2_id=(SELECT id FROM users WHERE email='shop2@gmail.com');
+
+-- 4. WALLETS
+INSERT IGNORE INTO wallets (shop_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
+VALUES (@shop1_id,'ACTIVE',350000,0,428000,0,0,'SHOP'),(@shop2_id,'ACTIVE',280000,0,379000,0,0,'SHOP');
+INSERT IGNORE INTO wallets (shipper_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
+VALUES (@shipper1_id,'ACTIVE',0,1350,1350,0,0,'SHIPPER');
+SET @wallet_shop1_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop1_id);
+SET @wallet_shop2_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop2_id);
+
+-- 5. PRODUCTS (50 sản phẩm - tên ngắn gọn để AI dễ match)
+INSERT INTO products (shop_owner_id,category_id,product_name,unit,selling_price,stock_quantity,description,status,image_url) VALUES
+-- SHOP 1 RAU LÁ (9)
+(@shop1_id,@cat_rau_la,'Rau muống','bó',12000,90,'Rau muống tươi xanh, ngọn non mướt, sạch từ vùng trồng hữu cơ.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop1_id,@cat_rau_la,'Cải ngọt','bó',15000,60,'Cải ngọt tươi non, giòn ngọt, thích hợp xào hoặc nấu canh.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
+(@shop1_id,@cat_rau_la,'Xà lách','túi',15000,60,'Xà lách giòn tươi, không thuốc, rửa sạch ăn liền.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916585/brands/ojx1comtiw3wbpq4rlzy.jpg'),
+(@shop1_id,@cat_rau_la,'Cải bó xôi','túi',18000,50,'Cải bó xôi (spinach) giàu sắt và vitamin, tốt cho sức khỏe.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916637/brands/ydpaytovqs8e05gix3wh.jpg'),
+(@shop1_id,@cat_rau_la,'Hành lá','bó',8000,100,'Hành lá tươi xanh thơm, dùng làm gia vị hoặc xào nấu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+(@shop1_id,@cat_rau_la,'Rau mùi','bó',8000,80,'Rau mùi (ngò rí) thơm đặc trưng, dùng trang trí và tăng hương vị.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop1_id,@cat_rau_la,'Bông cải xanh','cái',15000,50,'Bông cải xanh (broccoli) organic Đà Lạt, giàu vitamin C và K.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916637/brands/ydpaytovqs8e05gix3wh.jpg'),
+(@shop1_id,@cat_rau_la,'Cải thảo','cây',20000,45,'Cải thảo tươi to, lá dày, nấu lẩu hoặc muối dưa đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943732/brands/e2cs62np0m1fup69b2vq.jpg'),
+(@shop1_id,@cat_rau_la,'Rau cần','bó',12000,55,'Rau cần tươi giòn, thơm nhẹ, dùng xào hoặc ăn lẩu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+-- SHOP 1 CỦ (9)
+(@shop1_id,@cat_cu,'Cà rốt','kg',25000,100,'Cà rốt Đà Lạt tươi ngon, ngọt tự nhiên, giàu beta-carotene.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916721/brands/uj1eoinkwvthfjvtpvpq.jpg'),
+(@shop1_id,@cat_cu,'Khoai tây','kg',30000,80,'Khoai tây Đà Lạt dẻo thơm, thích hợp chiên, hầm, nấu canh.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
+(@shop1_id,@cat_cu,'Khoai lang','kg',28000,70,'Khoai lang tím Đà Lạt ngọt bùi, giàu anthocyanin tốt cho tim mạch.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
+(@shop1_id,@cat_cu,'Củ cải trắng','kg',18000,70,'Củ cải trắng tươi ngọt thanh, nấu canh hoặc muối dưa đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id,@cat_cu,'Bí đỏ','kg',22000,60,'Bí đỏ bùi ngọt, giàu vitamin A, nấu canh hoặc hầm đều tuyệt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
+(@shop1_id,@cat_cu,'Hành tây','kg',25000,80,'Hành tây tươi to tròn, thơm ngọt, dùng xào nấu hay ăn sống.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943658/brands/qieeuppupbnypfoenpwg.jpg'),
+(@shop1_id,@cat_cu,'Cần tây','bó',15000,40,'Cần tây xanh giòn, giàu chất xơ, tốt cho tiêu hóa và giảm cân.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id,@cat_cu,'Tỏi','kg',85000,35,'Tỏi ta Lý Sơn đậm vị thơm nồng, gia vị không thể thiếu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943632/brands/zhw2ww8qghsqscht29xb.jpg'),
+(@shop1_id,@cat_cu,'Gừng','kg',55000,45,'Gừng tươi cay nồng ấm bụng, dùng nấu ăn, pha trà hay làm thuốc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop1_id,@cat_cu,'Nghệ','kg',40000,30,'Nghệ tươi vàng óng, kháng viêm tự nhiên, dùng nấu ăn và làm đẹp.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+-- SHOP 1 QUẢ (7)
+(@shop1_id,@cat_trai_cay,'Cà chua','kg',35000,50,'Cà chua đỏ tươi ngọt, giàu lycopene, ăn tươi hay nấu đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916530/brands/xjiiaehe5evwybwhmpmu.jpg'),
+(@shop1_id,@cat_trai_cay,'Dưa leo','kg',15000,100,'Dưa leo (dưa chuột) sạch giòn mát, thích hợp salad hoặc ăn kèm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917431/brands/yif2icgotbydg5qvzvbf.jpg'),
+(@shop1_id,@cat_trai_cay,'Ớt chuông','kg',55000,40,'Ớt chuông 3 màu (đỏ/vàng/xanh) giòn ngọt, giàu vitamin C.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943106/brands/eburdvo8w0tnequetwte.jpg'),
+(@shop1_id,@cat_trai_cay,'Dâu tây','kg',180000,20,'Dâu tây Đà Lạt tươi chua ngọt, thu hoạch buổi sáng giao ngay.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943061/brands/qtspypfmdjcxtsbme7xi.jpg'),
+(@shop1_id,@cat_trai_cay,'Chuối','nải',25000,20,'Chuối sứ chín vàng thơm ngọt, giàu kali và năng lượng tự nhiên.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916917/brands/n8ykdyjv59yavetdoj2l.jpg'),
+(@shop1_id,@cat_trai_cay,'Táo','kg',110000,30,'Táo Fuji nhập khẩu giòn ngọt, vỏ đỏ đẹp, bảo quản tươi lâu.','AVAILABLE','https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600&h=400&fit=crop'),
+(@shop1_id,@cat_trai_cay,'Mướp','kg',18000,60,'Mướp hương tươi ngon, nấu canh hay xào đều thơm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917431/brands/yif2icgotbydg5qvzvbf.jpg'),
+-- SHOP 2 RAU LÁ (9)
+(@shop2_id,@cat_rau_la,'Rau ngót','bó',10000,70,'Rau ngót tươi xanh, vị ngọt thanh, nấu canh thịt heo rất ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop2_id,@cat_rau_la,'Rau dền','bó',12000,60,'Rau dền đỏ giàu sắt và canxi, xào tỏi hoặc nấu canh đều thơm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
+(@shop2_id,@cat_rau_la,'Cải thìa','bó',14000,80,'Cải thìa xanh mướt, ngọt nhẹ, xào nhanh giữ dinh dưỡng tốt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943732/brands/e2cs62np0m1fup69b2vq.jpg'),
+(@shop2_id,@cat_rau_la,'Mồng tơi','bó',10000,90,'Mồng tơi tươi non mướt, nấu canh cua hoặc luộc chấm mắm ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+(@shop2_id,@cat_rau_la,'Rau mầm','hộp',20000,50,'Rau mầm đậu xanh sạch, giàu enzyme sống, dùng salad rất tốt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916585/brands/ojx1comtiw3wbpq4rlzy.jpg'),
+(@shop2_id,@cat_rau_la,'Đậu bắp','kg',20000,60,'Đậu bắp tươi xanh mướt, giàu chất nhầy tốt cho dạ dày.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917403/brands/julxwllwivzxf4r9d0ku.jpg'),
+(@shop2_id,@cat_rau_la,'Đậu que','kg',25000,55,'Đậu que tươi giòn, giàu protein thực vật, xào tỏi hoặc luộc.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943139/brands/mhfnqgigq3xwxivi3r0u.jpg'),
+(@shop2_id,@cat_rau_la,'Húng quế','bó',8000,70,'Húng quế tươi thơm, dùng pha nước uống, nấu phở hay trang trí.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943166/brands/ezrip6hvips9nwmyottf.jpg'),
+(@shop2_id,@cat_rau_la,'Tía tô','bó',8000,65,'Tía tô tươi thơm đặc trưng, ăn kèm thịt nướng hay bún riêu.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943193/brands/fzg3tlvbf7kx09nhznxd.jpg'),
+-- SHOP 2 CỦ (9)
+(@shop2_id,@cat_cu,'Bí đao','kg',15000,60,'Bí đao tươi to, nấu canh giải nhiệt mùa hè rất mát.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
+(@shop2_id,@cat_cu,'Bí ngòi','kg',18000,55,'Bí ngòi (zucchini) non tươi, xào nướng hay nấu canh đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917463/brands/xjz74sedvolg7woxywpo.jpg'),
+(@shop2_id,@cat_cu,'Su su','kg',20000,60,'Su su non tươi ngọt thanh, luộc hoặc xào đều giữ vị ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943711/brands/tjr6dujcccbiyqdpr4qk.jpg'),
+(@shop2_id,@cat_cu,'Cà tím','kg',22000,50,'Cà tím tươi bóng mướt, nướng mỡ hành hoặc hấp chấm nước mắm.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943685/brands/sn8j7wqbpp6uhtitk5nf.jpg'),
+(@shop2_id,@cat_cu,'Hành tím','kg',45000,40,'Hành tím thơm nồng, gia vị không thể thiếu trong bếp Việt.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943658/brands/qieeuppupbnypfoenpwg.jpg'),
+(@shop2_id,@cat_cu,'Sả','bó',10000,80,'Sả tươi thơm nồng, dùng xào nướng, nấu lẩu hay đuổi muỗi.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943219/brands/dysl261o6o2bapfwurmf.jpg'),
+(@shop2_id,@cat_cu,'Khoai môn','kg',32000,40,'Khoai môn dẻo bùi thơm, nấu chè, hầm xương hoặc chiên đều ngon.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916676/brands/bmgnazybi0rro8bnxhwp.jpg'),
+(@shop2_id,@cat_cu,'Ớt đỏ','kg',50000,35,'Ớt đỏ tươi cay nồng, dùng làm gia vị hay muối chua.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943106/brands/eburdvo8w0tnequetwte.jpg'),
+(@shop2_id,@cat_cu,'Tỏi tây','cây',15000,40,'Tỏi tây (leek) tươi to, vị nhẹ hơn tỏi thường, dùng xào hay nấu súp.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773943632/brands/zhw2ww8qghsqscht29xb.jpg'),
+-- SHOP 2 QUẢ (7)
+(@shop2_id,@cat_trai_cay,'Dưa hấu','kg',12000,200,'Dưa hấu đỏ mọng nước, ngọt lịm, giải nhiệt mùa hè tuyệt vời.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917373/brands/h0mivuwgipa6hssaawfi.jpg'),
+(@shop2_id,@cat_trai_cay,'Thanh long','kg',35000,80,'Thanh long ruột đỏ Bình Thuận ngọt đậm, giàu chất chống oxy hóa.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917308/brands/dfm7lmlxne7nztndgk0m.jpg'),
+(@shop2_id,@cat_trai_cay,'Xoài','kg',85000,25,'Xoài cát Hòa Lộc thơm lừng vị ngọt đậm đà, đặc sản Tiền Giang.','AVAILABLE','https://images.unsplash.com/photo-1553279768-865429fa0078?w=600&h=400&fit=crop'),
+(@shop2_id,@cat_trai_cay,'Cam','kg',35000,150,'Cam sành Tiền Giang mọng nước, ngọt thanh, giàu vitamin C.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916481/brands/s5ld5232nl4s4fwczawr.jpg'),
+(@shop2_id,@cat_trai_cay,'Bưởi','kg',65000,50,'Bưởi da xanh Bến Tre ngọt thanh, múi to không hạt, bổ dưỡng.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773917344/brands/c2i9gkbkl8vx7iwulwsz.png'),
+(@shop2_id,@cat_trai_cay,'Ổi','kg',30000,50,'Ổi ruột đỏ thơm giòn ngọt, giàu vitamin C, ăn tươi hoặc ép nước.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773942953/brands/ohl0lsjzhcq6pmqp4qmu.jpg'),
+(@shop2_id,@cat_trai_cay,'Nho','kg',120000,25,'Nho đen không hạt, ngọt đậm, giàu resveratrol tốt cho tim mạch.','AVAILABLE','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773916419/brands/zdz1hvl9hcx6yyaq1wq3.jpg');
+
+-- 6. BUILD COMBOS (28 combo, mô tả chi tiết nguyên liệu)
+INSERT INTO build_combos (shop_owner_id,combo_name,discount_price,description,type,region,meal_type) VALUES
+(@shop1_id,'Combo nấu canh chua cá',95000,'Nguyên liệu đầy đủ để nấu nồi canh chua cá thơm ngon: cà chua tươi, đậu bắp xanh, hành lá, rau mùi thơm và các gia vị tươi. Thiếu cá thì ghé chợ thêm là xong nồi canh chua đậm vị miền Nam.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo salad giảm cân',65000,'Bộ rau sạch cho bữa salad ăn kiêng: xà lách xanh mướt, dưa leo giòn mát, ớt chuông đỏ ngọt, cần tây thái lát. Ít calo, giàu chất xơ, phù hợp người đang giảm cân hoặc ăn eat clean.','Available','MIEN_NAM','BREAKFAST'),
+(@shop1_id,'Combo xào rau thập cẩm',70000,'Hỗn hợp rau củ đa dạng để xào nhanh: cải ngọt non, bông cải xanh, cà rốt thái sợi, hành tây xắt múi, hành lá. Đủ màu sắc, đủ vitamin, xào 15 phút là có bữa trưa ngon lành.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo detox xanh buổi sáng',55000,'Rau củ để ép nước detox buổi sáng: cải bó xôi tươi, dưa leo mát lạnh, cần tây giòn, gừng tươi cay nhẹ. Uống mỗi sáng giúp thanh lọc cơ thể, tăng năng lượng, sáng da.','Available','MIEN_NAM','BREAKFAST'),
+(@shop1_id,'Combo hầm rau củ bổ dưỡng',90000,'Rau củ để hầm súp bổ dưỡng cho cả nhà: khoai tây to bùi, cà rốt ngọt, bí đỏ mềm, củ cải trắng thanh, hành tây thơm. Hầm 45 phút với xương heo sẽ ra nồi súp vàng ươm bổ dưỡng.','Available','MIEN_NAM','DINNER'),
+(@shop1_id,'Combo trái cây tráng miệng',120000,'Mix trái cây tươi cho bữa tráng miệng: táo Fuji giòn ngọt, chuối sứ chín thơm, dâu tây Đà Lạt chua ngọt. Thơm ngon ngọt mát, cung cấp vitamin và khoáng chất thiết yếu.','Available','MIEN_NAM','SNACK'),
+(@shop1_id,'Combo rau sống ăn kèm',45000,'Rau sống tươi sạch ăn kèm các món nướng, lẩu, bún, bánh hỏi: xà lách xanh, rau mùi thơm, hành lá, dưa leo thái lát. Rửa sạch là dùng được ngay, không cần sơ chế nhiều.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo nấu lẩu rau củ',95000,'Rau củ đa dạng để nhúng lẩu: cải ngọt, bông cải xanh, cà rốt, khoai tây, mướp hương, rau cần. Đủ màu sắc hấp dẫn, nhúng lẩu nước dùng xương ăn ngon miệng.','Available','MIEN_NAM','DINNER'),
+(@shop1_id,'Combo nấu bún bò',85000,'Rau ăn kèm bún bò Huế truyền thống: rau muống tươi, xà lách, rau mùi thơm, hành lá thái nhỏ. Đủ bộ rau sạch cho tô bún bò đúng điệu, ăn kèm chả cua tôm càng thêm ngon.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo làm gỏi cuốn',60000,'Nguyên liệu gỏi cuốn tươi ngon: xà lách giòn, cà rốt bào sợi, dưa leo thái thanh, rau mùi thơm. Cuốn cùng tôm hoặc thịt luộc, chấm tương hoisin hoặc nước mắm chua ngọt.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo sinh tố rau củ',75000,'Nguyên liệu để xay sinh tố rau củ healthy: cà rốt ngọt, cần tây giòn, gừng tươi cay nhẹ, táo xanh. Giàu enzyme sống và vitamin, uống mỗi ngày tốt cho da và tiêu hóa.','Available','MIEN_NAM','BREAKFAST'),
+(@shop1_id,'Combo cơm chiên rau củ',80000,'Rau củ để nấu cơm chiên ngũ sắc: cà rốt hạt lựu, hành tây xắt nhỏ, hành lá thái, mướp hương thái hạt lựu. Cơm chiên màu sắc đẹp, thơm ngon bổ dưỡng cho cả gia đình.','Available','MIEN_NAM','LUNCH'),
+(@shop1_id,'Combo nấu canh ngót',70000,'Nguyên liệu nấu canh ngót bổ dưỡng: rau muống tươi non, hành lá xanh, gừng tươi thơm, hành lá. Nấu cùng thịt heo xay hoặc cua đồng ra nồi canh ngọt thanh rất bổ dưỡng.','Available','MIEN_NAM','DINNER'),
+(@shop1_id,'Combo ăn kiêng eat clean',70000,'Rau củ cho chế độ ăn kiêng eat clean nghiêm túc: cải bó xôi giàu sắt, bông cải xanh nhiều vitamin, cà rốt beta-carotene, cần tây ít calo, dưa leo mát. Luộc hấp đơn giản, không dầu mỡ.','Available','MIEN_NAM','BREAKFAST'),
+(@shop2_id,'Combo canh rau ngọt',55000,'Rau nấu canh ngọt thanh đậm vị: rau ngót tươi đặc trưng, mồng tơi non mướt, cải thìa xanh mát. Nấu cùng tôm khô hoặc xương heo ra nồi canh ngọt tự nhiên không cần bột ngọt.','Available','MIEN_NAM','LUNCH'),
+(@shop2_id,'Combo giải nhiệt mùa hè',80000,'Trái cây giải nhiệt ngày nóng: dưa hấu đỏ mọng nước cắt sẵn, bưởi da xanh ngọt thanh, cam sành mọng nước. Ăn tươi hoặc ép nước uống đều mát lạnh, bổ sung điện giải tự nhiên.','Available','MIEN_NAM','SNACK'),
+(@shop2_id,'Combo rau mầm healthy',60000,'Rau sạch cho bữa eat clean hoàn hảo: rau mầm đậu xanh giàu enzyme sống, đậu que tươi giòn, đậu bắp xanh mướt. Luộc nhẹ hoặc ăn sống trực tiếp đều giữ nguyên dinh dưỡng.','Available','MIEN_NAM','BREAKFAST'),
+(@shop2_id,'Combo xào cà tím hành tỏi',75000,'Nguyên liệu xào cà tím thơm ngon: cà tím tươi thái khúc vừa, hành tím bóc sẵn, ớt đỏ thái lát cay nhẹ, sả thơm. Xào với nước tương và dầu hào ra món ăn đậm đà hấp dẫn.','Available','MIEN_NAM','LUNCH'),
+(@shop2_id,'Combo trái cây nhiệt đới',100000,'Đặc sản trái cây miền Nam chính gốc: xoài cát Hòa Lộc thơm lừng, thanh long ruột đỏ mọng nước, ổi ruột đỏ giòn ngọt. Tươi ngon bổ dưỡng, giàu vitamin và khoáng chất.','Available','MIEN_NAM','SNACK'),
+(@shop2_id,'Combo súp bí đao bổ mát',65000,'Nguyên liệu nấu súp bí đao giải nhiệt: bí đao to thái miếng vuông, bí ngòi non thái khoanh, su su tươi bổ tư, hành lá thái nhỏ. Nấu cùng tôm khô ra nồi súp mát ngọt tự nhiên.','Available','MIEN_NAM','DINNER'),
+(@shop2_id,'Combo gia vị tươi cần thiết',85000,'Bộ gia vị tươi không thể thiếu trong bếp Việt: hành tím thơm nồng, sả cây thơm đặc trưng, ớt đỏ cay vừa, tỏi tây vị nhẹ. Đủ gia vị để nấu bất kỳ món ăn ngon nào.','Available','MIEN_NAM','LUNCH'),
+(@shop2_id,'Combo nước ép hoa quả',90000,'Trái cây để ép nước uống hàng ngày: cam sành vắt nước mọng, bưởi da xanh ép lạnh thanh mát, ổi ruột đỏ xay sinh tố. Giàu vitamin C, tăng đề kháng tự nhiên mỗi ngày.','Available','MIEN_NAM','BREAKFAST'),
+(@shop2_id,'Combo nấu canh chua tôm',110000,'Nguyên liệu canh chua tôm kiểu miền Tây: mồng tơi tươi, đậu bắp xanh, sả thơm, ớt đỏ cay nhẹ. Kết hợp với tôm tươi và me chua sẽ ra nồi canh chua đặc trưng miền sông nước.','Available','MIEN_NAM','LUNCH'),
+(@shop2_id,'Combo lẩu rau củ chay',85000,'Rau củ nhúng lẩu chay thanh đạm: bí đao, su su, đậu bắp, cải thìa, mồng tơi, đậu que, rau mầm. Nhúng nước lẩu nấm thanh đạm hoặc nước dùng rau củ rất ngon miệng.','Available','MIEN_NAM','DINNER'),
+(@shop2_id,'Combo gỏi xoài xanh',75000,'Nguyên liệu làm gỏi xoài chua ngọt: xoài tươi thái lát, rau dền tía giòn, tía tô thơm, húng quế tươi. Trộn nước mắm chua ngọt chanh tỏi ăn kèm bánh phồng tôm rất ngon.','Available','MIEN_NAM','SNACK'),
+(@shop2_id,'Combo rau ăn phở',50000,'Rau ăn kèm phở truyền thống đúng điệu: giá đỗ tươi (rau mầm), húng quế thơm, tía tô thơm đặc trưng. Đủ bộ rau sạch cho tô phở đậm đà, thêm vài lát ớt là hoàn hảo.','Available','MIEN_NAM','BREAKFAST'),
+(@shop2_id,'Combo dưa góp ăn kèm',55000,'Nguyên liệu làm dưa góp giòn ngon: cà tím thái khoanh, hành tím bóc vỏ, ớt đỏ thái lát. Muối chua 30-60 phút là ăn được, giòn ngon ăn kèm thịt kho hay cá chiên.','Available','MIEN_NAM','LUNCH'),
+(@shop2_id,'Combo sinh tố trái cây',95000,'Trái cây xay sinh tố bổ dưỡng ngon miệng: xoài chín ngọt lịm, cam vắt nước cốt, ổi ruột đỏ thơm. Xay với sữa chua hoặc sữa tươi ra ly sinh tố vừa ngon vừa bổ dưỡng cho cả nhà.','Available','MIEN_NAM','BREAKFAST');
+
+-- 7. PRODUCT COMBO MAPPINGS
+SET @p_rau_muong=(SELECT product_id FROM products WHERE product_name='Rau muống' AND shop_owner_id=@shop1_id);
+SET @p_cai_ngot=(SELECT product_id FROM products WHERE product_name='Cải ngọt' AND shop_owner_id=@shop1_id);
+SET @p_xa_lach=(SELECT product_id FROM products WHERE product_name='Xà lách' AND shop_owner_id=@shop1_id);
+SET @p_cai_bo_xoi=(SELECT product_id FROM products WHERE product_name='Cải bó xôi' AND shop_owner_id=@shop1_id);
+SET @p_hanh_la=(SELECT product_id FROM products WHERE product_name='Hành lá' AND shop_owner_id=@shop1_id);
+SET @p_rau_mui=(SELECT product_id FROM products WHERE product_name='Rau mùi' AND shop_owner_id=@shop1_id);
+SET @p_bong_cai=(SELECT product_id FROM products WHERE product_name='Bông cải xanh' AND shop_owner_id=@shop1_id);
+SET @p_cai_thao=(SELECT product_id FROM products WHERE product_name='Cải thảo' AND shop_owner_id=@shop1_id);
+SET @p_rau_can=(SELECT product_id FROM products WHERE product_name='Rau cần' AND shop_owner_id=@shop1_id);
+SET @p_ca_rot=(SELECT product_id FROM products WHERE product_name='Cà rốt' AND shop_owner_id=@shop1_id);
+SET @p_khoai_tay=(SELECT product_id FROM products WHERE product_name='Khoai tây' AND shop_owner_id=@shop1_id);
+SET @p_khoai_lang=(SELECT product_id FROM products WHERE product_name='Khoai lang' AND shop_owner_id=@shop1_id);
+SET @p_cu_cai=(SELECT product_id FROM products WHERE product_name='Củ cải trắng' AND shop_owner_id=@shop1_id);
+SET @p_bi_do=(SELECT product_id FROM products WHERE product_name='Bí đỏ' AND shop_owner_id=@shop1_id);
+SET @p_hanh_tay=(SELECT product_id FROM products WHERE product_name='Hành tây' AND shop_owner_id=@shop1_id);
+SET @p_can_tay=(SELECT product_id FROM products WHERE product_name='Cần tây' AND shop_owner_id=@shop1_id);
+SET @p_toi=(SELECT product_id FROM products WHERE product_name='Tỏi' AND shop_owner_id=@shop1_id);
+SET @p_gung=(SELECT product_id FROM products WHERE product_name='Gừng' AND shop_owner_id=@shop1_id);
+SET @p_nghe=(SELECT product_id FROM products WHERE product_name='Nghệ' AND shop_owner_id=@shop1_id);
+SET @p_ca_chua=(SELECT product_id FROM products WHERE product_name='Cà chua' AND shop_owner_id=@shop1_id);
+SET @p_dua_leo=(SELECT product_id FROM products WHERE product_name='Dưa leo' AND shop_owner_id=@shop1_id);
+SET @p_ot_chuong=(SELECT product_id FROM products WHERE product_name='Ớt chuông' AND shop_owner_id=@shop1_id);
+SET @p_dau_tay=(SELECT product_id FROM products WHERE product_name='Dâu tây' AND shop_owner_id=@shop1_id);
+SET @p_chuoi=(SELECT product_id FROM products WHERE product_name='Chuối' AND shop_owner_id=@shop1_id);
+SET @p_tao=(SELECT product_id FROM products WHERE product_name='Táo' AND shop_owner_id=@shop1_id);
+SET @p_muop=(SELECT product_id FROM products WHERE product_name='Mướp' AND shop_owner_id=@shop1_id);
+
+SET @p2_rau_ngot=(SELECT product_id FROM products WHERE product_name='Rau ngót' AND shop_owner_id=@shop2_id);
+SET @p2_rau_den=(SELECT product_id FROM products WHERE product_name='Rau dền' AND shop_owner_id=@shop2_id);
+SET @p2_cai_thia=(SELECT product_id FROM products WHERE product_name='Cải thìa' AND shop_owner_id=@shop2_id);
+SET @p2_mong_toi=(SELECT product_id FROM products WHERE product_name='Mồng tơi' AND shop_owner_id=@shop2_id);
+SET @p2_rau_mam=(SELECT product_id FROM products WHERE product_name='Rau mầm' AND shop_owner_id=@shop2_id);
+SET @p2_dau_bap=(SELECT product_id FROM products WHERE product_name='Đậu bắp' AND shop_owner_id=@shop2_id);
+SET @p2_dau_que=(SELECT product_id FROM products WHERE product_name='Đậu que' AND shop_owner_id=@shop2_id);
+SET @p2_hung_que=(SELECT product_id FROM products WHERE product_name='Húng quế' AND shop_owner_id=@shop2_id);
+SET @p2_tia_to=(SELECT product_id FROM products WHERE product_name='Tía tô' AND shop_owner_id=@shop2_id);
+SET @p2_bi_dao=(SELECT product_id FROM products WHERE product_name='Bí đao' AND shop_owner_id=@shop2_id);
+SET @p2_bi_ngoi=(SELECT product_id FROM products WHERE product_name='Bí ngòi' AND shop_owner_id=@shop2_id);
+SET @p2_su_su=(SELECT product_id FROM products WHERE product_name='Su su' AND shop_owner_id=@shop2_id);
+SET @p2_ca_tim=(SELECT product_id FROM products WHERE product_name='Cà tím' AND shop_owner_id=@shop2_id);
+SET @p2_hanh_tim=(SELECT product_id FROM products WHERE product_name='Hành tím' AND shop_owner_id=@shop2_id);
+SET @p2_sa=(SELECT product_id FROM products WHERE product_name='Sả' AND shop_owner_id=@shop2_id);
+SET @p2_khoai_mon=(SELECT product_id FROM products WHERE product_name='Khoai môn' AND shop_owner_id=@shop2_id);
+SET @p2_ot_do=(SELECT product_id FROM products WHERE product_name='Ớt đỏ' AND shop_owner_id=@shop2_id);
+SET @p2_toi_tay=(SELECT product_id FROM products WHERE product_name='Tỏi tây' AND shop_owner_id=@shop2_id);
+SET @p2_dua_hau=(SELECT product_id FROM products WHERE product_name='Dưa hấu' AND shop_owner_id=@shop2_id);
+SET @p2_thanh_long=(SELECT product_id FROM products WHERE product_name='Thanh long' AND shop_owner_id=@shop2_id);
+SET @p2_xoai=(SELECT product_id FROM products WHERE product_name='Xoài' AND shop_owner_id=@shop2_id);
+SET @p2_cam=(SELECT product_id FROM products WHERE product_name='Cam' AND shop_owner_id=@shop2_id);
+SET @p2_buoi=(SELECT product_id FROM products WHERE product_name='Bưởi' AND shop_owner_id=@shop2_id);
+SET @p2_oi=(SELECT product_id FROM products WHERE product_name='Ổi' AND shop_owner_id=@shop2_id);
+SET @p2_nho=(SELECT product_id FROM products WHERE product_name='Nho' AND shop_owner_id=@shop2_id);
+
+SET @c1_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nấu canh chua cá' AND shop_owner_id=@shop1_id);
+SET @c2_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo salad giảm cân' AND shop_owner_id=@shop1_id);
+SET @c3_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo xào rau thập cẩm' AND shop_owner_id=@shop1_id);
+SET @c4_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo detox xanh buổi sáng' AND shop_owner_id=@shop1_id);
+SET @c5_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo hầm rau củ bổ dưỡng' AND shop_owner_id=@shop1_id);
+SET @c6_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo trái cây tráng miệng' AND shop_owner_id=@shop1_id);
+SET @c7_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo rau sống ăn kèm' AND shop_owner_id=@shop1_id);
+SET @c8_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nấu lẩu rau củ' AND shop_owner_id=@shop1_id);
+SET @c9_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nấu bún bò' AND shop_owner_id=@shop1_id);
+SET @c10_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo làm gỏi cuốn' AND shop_owner_id=@shop1_id);
+SET @c11_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo sinh tố rau củ' AND shop_owner_id=@shop1_id);
+SET @c12_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo cơm chiên rau củ' AND shop_owner_id=@shop1_id);
+SET @c13_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nấu canh ngót' AND shop_owner_id=@shop1_id);
+SET @c14_s1=(SELECT combo_id FROM build_combos WHERE combo_name='Combo ăn kiêng eat clean' AND shop_owner_id=@shop1_id);
+SET @c1_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo canh rau ngọt' AND shop_owner_id=@shop2_id);
+SET @c2_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo giải nhiệt mùa hè' AND shop_owner_id=@shop2_id);
+SET @c3_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo rau mầm healthy' AND shop_owner_id=@shop2_id);
+SET @c4_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo xào cà tím hành tỏi' AND shop_owner_id=@shop2_id);
+SET @c5_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo trái cây nhiệt đới' AND shop_owner_id=@shop2_id);
+SET @c6_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo súp bí đao bổ mát' AND shop_owner_id=@shop2_id);
+SET @c7_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo gia vị tươi cần thiết' AND shop_owner_id=@shop2_id);
+SET @c8_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nước ép hoa quả' AND shop_owner_id=@shop2_id);
+SET @c9_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo nấu canh chua tôm' AND shop_owner_id=@shop2_id);
+SET @c10_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo lẩu rau củ chay' AND shop_owner_id=@shop2_id);
+SET @c11_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo gỏi xoài xanh' AND shop_owner_id=@shop2_id);
+SET @c12_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo rau ăn phở' AND shop_owner_id=@shop2_id);
+SET @c13_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo dưa góp ăn kèm' AND shop_owner_id=@shop2_id);
+SET @c14_s2=(SELECT combo_id FROM build_combos WHERE combo_name='Combo sinh tố trái cây' AND shop_owner_id=@shop2_id);
+
+INSERT INTO product_combo (combo_id,product_id,quantity,price) VALUES
+(@c1_s1,@p_ca_chua,2,35000),(@c1_s1,@p_rau_muong,2,12000),(@c1_s1,@p_hanh_la,1,8000),
+(@c2_s1,@p_xa_lach,1,15000),(@c2_s1,@p_dua_leo,1,15000),(@c2_s1,@p_ot_chuong,1,55000),
+(@c3_s1,@p_cai_ngot,2,15000),(@c3_s1,@p_bong_cai,1,15000),(@c3_s1,@p_ca_rot,1,25000),(@c3_s1,@p_hanh_tay,1,25000),
+(@c4_s1,@p_cai_bo_xoi,1,18000),(@c4_s1,@p_dua_leo,1,15000),(@c4_s1,@p_can_tay,1,15000),(@c4_s1,@p_gung,1,55000),
+(@c5_s1,@p_khoai_tay,1,30000),(@c5_s1,@p_ca_rot,1,25000),(@c5_s1,@p_bi_do,1,22000),(@c5_s1,@p_cu_cai,1,18000),
+(@c6_s1,@p_tao,1,110000),(@c6_s1,@p_chuoi,1,25000),(@c6_s1,@p_dau_tay,1,180000),
+(@c7_s1,@p_xa_lach,1,15000),(@c7_s1,@p_rau_mui,1,8000),(@c7_s1,@p_hanh_la,1,8000),(@c7_s1,@p_dua_leo,1,15000),
+(@c8_s1,@p_cai_ngot,2,15000),(@c8_s1,@p_bong_cai,1,15000),(@c8_s1,@p_ca_rot,1,25000),(@c8_s1,@p_muop,1,18000),
+(@c9_s1,@p_rau_muong,2,12000),(@c9_s1,@p_xa_lach,1,15000),(@c9_s1,@p_rau_mui,1,8000),
+(@c10_s1,@p_xa_lach,1,15000),(@c10_s1,@p_ca_rot,1,25000),(@c10_s1,@p_dua_leo,1,15000),
+(@c11_s1,@p_ca_rot,1,25000),(@c11_s1,@p_can_tay,1,15000),(@c11_s1,@p_gung,1,55000),
+(@c12_s1,@p_ca_rot,1,25000),(@c12_s1,@p_hanh_tay,1,25000),(@c12_s1,@p_hanh_la,1,8000),
+(@c13_s1,@p_rau_muong,2,12000),(@c13_s1,@p_hanh_la,1,8000),(@c13_s1,@p_gung,1,55000),
+(@c14_s1,@p_cai_bo_xoi,1,18000),(@c14_s1,@p_bong_cai,1,15000),(@c14_s1,@p_ca_rot,1,25000),(@c14_s1,@p_dua_leo,1,15000),
+(@c1_s2,@p2_rau_ngot,2,10000),(@c1_s2,@p2_mong_toi,2,10000),(@c1_s2,@p2_cai_thia,1,14000),
+(@c2_s2,@p2_dua_hau,2,12000),(@c2_s2,@p2_buoi,1,65000),(@c2_s2,@p2_cam,1,35000),
+(@c3_s2,@p2_rau_mam,1,20000),(@c3_s2,@p2_dau_que,1,25000),(@c3_s2,@p2_dau_bap,1,20000),
+(@c4_s2,@p2_ca_tim,1,22000),(@c4_s2,@p2_hanh_tim,1,45000),(@c4_s2,@p2_ot_do,1,50000),
+(@c5_s2,@p2_xoai,1,85000),(@c5_s2,@p2_thanh_long,1,35000),(@c5_s2,@p2_oi,1,30000),
+(@c6_s2,@p2_bi_dao,1,15000),(@c6_s2,@p2_bi_ngoi,1,18000),(@c6_s2,@p2_su_su,1,20000),
+(@c7_s2,@p2_hanh_tim,1,45000),(@c7_s2,@p2_sa,1,10000),(@c7_s2,@p2_ot_do,1,50000),
+(@c8_s2,@p2_cam,2,35000),(@c8_s2,@p2_buoi,1,65000),(@c8_s2,@p2_oi,1,30000),
+(@c9_s2,@p2_mong_toi,2,10000),(@c9_s2,@p2_dau_bap,1,20000),(@c9_s2,@p2_sa,1,10000),
+(@c10_s2,@p2_bi_dao,1,15000),(@c10_s2,@p2_su_su,1,20000),(@c10_s2,@p2_dau_bap,1,20000),(@c10_s2,@p2_cai_thia,1,14000),
+(@c11_s2,@p2_xoai,1,85000),(@c11_s2,@p2_rau_den,1,12000),(@c11_s2,@p2_tia_to,1,8000),
+(@c12_s2,@p2_rau_mam,1,20000),(@c12_s2,@p2_hung_que,1,8000),(@c12_s2,@p2_tia_to,1,8000),
+(@c13_s2,@p2_ca_tim,1,22000),(@c13_s2,@p2_hanh_tim,1,45000),(@c13_s2,@p2_ot_do,1,50000),
+(@c14_s2,@p2_xoai,1,85000),(@c14_s2,@p2_cam,1,35000),(@c14_s2,@p2_oi,1,30000);
+
+-- 8. MYSTERY BOXES
+INSERT INTO mystery_boxes (shop_owner_id,box_type,image_url,price,description,note,is_active,total_quantity,sold_quantity) VALUES
+(@shop1_id,'Hộp Rau Xanh Bí Ẩn','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop',89000,'Hộp rau xanh tươi bí ẩn từ vườn organic Đà Lạt. Bên trong là 4-5 loại rau lá tươi ngon được chọn lọc kỹ càng.','Giao hàng trong ngày, bảo đảm tươi sạch',TRUE,20,5),
+(@shop1_id,'Hộp Củ Quả Dinh Dưỡng','https://images.unsplash.com/photo-1488459711616-24745375c507?w=400&h=300&fit=crop',129000,'Hộp củ quả bí ẩn gồm 3-4 loại củ và 2-3 loại quả tươi ngon, đầy đủ vitamin và khoáng chất.','Giá trị thực tế cao hơn 30% so với giá bán',TRUE,15,3),
+(@shop2_id,'Hộp Rau Miền Tây Tươi','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=300&fit=crop',75000,'Hộp rau đặc sản miền Tây gồm 4-5 loại rau tươi xanh mát, thích hợp nấu canh và xào.','Thu hoạch buổi sáng, giao ngay trong ngày',TRUE,25,8),
+(@shop2_id,'Hộp Trái Cây Nhiệt Đới','https://images.unsplash.com/photo-1619566636858-adf3ef46400b?w=400&h=300&fit=crop',149000,'Hộp trái cây nhiệt đới đặc sản miền Nam gồm 4-5 loại trái cây ngọt ngon tươi mát.','Phù hợp giải nhiệt mùa hè',TRUE,15,4);
+
+SET @box1_s1=(SELECT mystery_id FROM mystery_boxes WHERE box_type='Hộp Rau Xanh Bí Ẩn' AND shop_owner_id=@shop1_id);
+SET @box2_s1=(SELECT mystery_id FROM mystery_boxes WHERE box_type='Hộp Củ Quả Dinh Dưỡng' AND shop_owner_id=@shop1_id);
+SET @box1_s2=(SELECT mystery_id FROM mystery_boxes WHERE box_type='Hộp Rau Miền Tây Tươi' AND shop_owner_id=@shop2_id);
+SET @box2_s2=(SELECT mystery_id FROM mystery_boxes WHERE box_type='Hộp Trái Cây Nhiệt Đới' AND shop_owner_id=@shop2_id);
+
+INSERT INTO product_mystery (product_id,mystery_id,quantity) VALUES
+(@p_rau_muong,@box1_s1,2),(@p_cai_ngot,@box1_s1,1),(@p_xa_lach,@box1_s1,1),(@p_cai_bo_xoi,@box1_s1,1),
+(@p_ca_rot,@box2_s1,1),(@p_khoai_tay,@box2_s1,1),(@p_bi_do,@box2_s1,1),
+(@p2_rau_ngot,@box1_s2,2),(@p2_cai_thia,@box1_s2,1),(@p2_mong_toi,@box1_s2,1),(@p2_dau_bap,@box1_s2,1),
+(@p2_dua_hau,@box2_s2,2),(@p2_thanh_long,@box2_s2,1),(@p2_xoai,@box2_s2,1);
+
+-- 9. VOUCHERS
+INSERT INTO vouchers (shop_id,voucher_code,discount_value,max_discount,min_order_value,usage_limit,expiry_date) VALUES
+(@shop1_id,'RAUSACH10',10000,20000,50000,100,DATE_ADD(NOW(),INTERVAL 30 DAY)),
+(@shop1_id,'ORGANIC20',20000,40000,100000,50,DATE_ADD(NOW(),INTERVAL 30 DAY)),
+(@shop1_id,'DALAT50K',50000,50000,200000,20,DATE_ADD(NOW(),INTERVAL 15 DAY)),
+(@shop1_id,'FREESHIP1',15000,15000,80000,200,DATE_ADD(NOW(),INTERVAL 60 DAY)),
+(@shop2_id,'VUONXANH15',15000,30000,70000,100,DATE_ADD(NOW(),INTERVAL 30 DAY)),
+(@shop2_id,'MIENTAY25',25000,50000,120000,50,DATE_ADD(NOW(),INTERVAL 30 DAY)),
+(@shop2_id,'TRAICAY30',30000,30000,150000,30,DATE_ADD(NOW(),INTERVAL 20 DAY)),
+(@shop2_id,'SHIP0DONG',20000,20000,100000,150,DATE_ADD(NOW(),INTERVAL 45 DAY));
+
+-- 10. ORDERS
+INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Giao buổi sáng trước 10h','PENDING',95000,'COD',DATE_SUB(NOW(),INTERVAL 2 HOUR)),
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Để trước cửa nếu vắng nhà','PENDING',125000,'PAYOS',DATE_SUB(NOW(),INTERVAL 1 HOUR)),
+(@buyer1_id,@shop2_id,NULL,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,'Gọi trước khi giao 30 phút','PENDING',87000,'COD',DATE_SUB(NOW(),INTERVAL 30 MINUTE)),
+(@buyer1_id,@shop2_id,NULL,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,NULL,'PENDING',155000,'PAYOS',DATE_SUB(NOW(),INTERVAL 15 MINUTE));
+
+SET @op1=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop1_id ORDER BY created_at ASC LIMIT 1);
+SET @op2=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+SET @op3=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop2_id ORDER BY created_at ASC LIMIT 1);
+SET @op4=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
+
+INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
+(@op1,@p_rau_muong,3,12000),(@op1,@p_cai_ngot,2,15000),(@op1,@p_ca_rot,1,25000),
+(@op2,@p_bong_cai,2,15000),(@op2,@p_xa_lach,2,15000),(@op2,@p_dua_leo,2,15000),
+(@op3,@p2_rau_ngot,3,10000),(@op3,@p2_cai_thia,2,14000),(@op3,@p2_dau_bap,1,20000),
+(@op4,@p2_dua_hau,3,12000),(@op4,@p2_thanh_long,1,35000),(@op4,@p2_xoai,1,85000);
+
+INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Rau tươi ngon nhé shop','CONFIRMED',112000,'COD',DATE_SUB(NOW(),INTERVAL 3 HOUR)),
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,NULL,'CONFIRMED',198000,'PAYOS',DATE_SUB(NOW(),INTERVAL 4 HOUR)),
+(@buyer1_id,@shop2_id,NULL,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,'Trái cây chín tự nhiên nhé','CONFIRMED',163000,'COD',DATE_SUB(NOW(),INTERVAL 5 HOUR)),
+(@buyer1_id,@shop2_id,NULL,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,NULL,'CONFIRMED',145000,'PAYOS',DATE_SUB(NOW(),INTERVAL 6 HOUR));
+
+SET @oc1=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @oc2=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+SET @oc3=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @oc4=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
+
+INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
+(@oc1,@p_cai_bo_xoi,2,18000),(@oc1,@p_hanh_tay,2,25000),(@oc1,@p_can_tay,2,15000),
+(@oc2,@p_dau_tay,1,180000),(@oc2,@p_tao,1,110000),
+(@oc3,@p2_cam,2,35000),(@oc3,@p2_buoi,1,65000),(@oc3,@p2_dua_hau,1,12000),
+(@oc4,@p2_ca_tim,2,22000),(@oc4,@p2_hanh_tim,1,45000);
+
+INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Giao nhanh giúp mình','SHIPPING',135000,'COD',DATE_SUB(NOW(),INTERVAL 2 HOUR)),
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,NULL,'SHIPPING',225000,'PAYOS',DATE_SUB(NOW(),INTERVAL 3 HOUR)),
+(@buyer1_id,@shop2_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,'Cẩn thận trái cây dễ dập','SHIPPING',172000,'COD',DATE_SUB(NOW(),INTERVAL 1 HOUR)),
+(@buyer1_id,@shop2_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,NULL,'SHIPPING',188000,'PAYOS',DATE_SUB(NOW(),INTERVAL 90 MINUTE));
+
+SET @os1=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @os2=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+SET @os3=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @os4=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
+
+INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
+(@os1,@p_rau_muong,4,12000),(@os1,@p_cai_ngot,3,15000),(@os1,@p_bong_cai,2,15000),
+(@os2,@p_ca_rot,2,25000),(@os2,@p_khoai_tay,2,30000),(@os2,@p_bi_do,2,22000),
+(@os3,@p2_xoai,2,85000),(@os3,@p2_thanh_long,1,35000),
+(@os4,@p2_cam,3,35000),(@os4,@p2_buoi,2,65000);
+
+INSERT IGNORE INTO shipper_locations (shipper_id,order_id,latitude,longitude,updated_at)
+VALUES (@shipper1_id,@os1,10.8670,106.7730,NOW());
+
+INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,NULL,'DELIVERED',183000,'COD',DATE_SUB(NOW(),INTERVAL 1 DAY)),
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Rau rất tươi, sẽ mua lại','DELIVERED',245000,'PAYOS',DATE_SUB(NOW(),INTERVAL 2 DAY)),
+(@buyer1_id,@shop2_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,NULL,'DELIVERED',162000,'COD',DATE_SUB(NOW(),INTERVAL 3 DAY)),
+(@buyer1_id,@shop2_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,NULL,'DELIVERED',217000,'PAYOS',DATE_SUB(NOW(),INTERVAL 4 DAY));
+
+SET @od1=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @od2=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+SET @od3=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @od4=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
+
+INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
+(@od1,@p_rau_muong,5,12000),(@od1,@p_cai_ngot,3,15000),(@od1,@p_ca_rot,2,25000),
+(@od2,@p_dau_tay,1,180000),(@od2,@p_tao,1,110000),(@od2,@p_chuoi,1,25000),
+(@od3,@p2_cam,2,35000),(@od3,@p2_dua_hau,3,12000),(@od3,@p2_thanh_long,1,35000),
+(@od4,@p2_xoai,2,85000),(@od4,@p2_buoi,1,65000),(@od4,@p2_cam,1,35000);
+
+INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Đặt nhầm sản phẩm','CANCELLED',75000,'COD',DATE_SUB(NOW(),INTERVAL 5 DAY)),
+(@buyer1_id,@shop2_id,NULL,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,'Thay đổi kế hoạch','CANCELLED',92000,'COD',DATE_SUB(NOW(),INTERVAL 6 DAY)),
+(@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,NULL,'CANCELLED',115000,'PAYOS',DATE_SUB(NOW(),INTERVAL 7 DAY)),
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Không có nhà','FAILED',95000,'COD',DATE_SUB(NOW(),INTERVAL 8 DAY)),
+(@buyer1_id,@shop2_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','A15 Tiền Giang, Đông Hòa, Dĩ An, Bình Dương',10.8978,106.7731,10.9021,106.7698,'Địa chỉ không tìm được','FAILED',78000,'COD',DATE_SUB(NOW(),INTERVAL 9 DAY)),
+(@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,NULL,'FAILED',125000,'COD',DATE_SUB(NOW(),INTERVAL 10 DAY));
+
+SET @oca1=(SELECT order_id FROM orders WHERE status='CANCELLED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @oca2=(SELECT order_id FROM orders WHERE status='CANCELLED' AND shop_owner_id=@shop2_id LIMIT 1);
+SET @oca3=(SELECT order_id FROM orders WHERE status='CANCELLED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+SET @of1=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
+SET @of2=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@shop2_id LIMIT 1);
+SET @of3=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
+
+INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
+(@oca1,@p_rau_muong,3,12000),(@oca1,@p_xa_lach,2,15000),
+(@oca2,@p2_cam,2,35000),(@oca2,@p2_dua_hau,1,12000),
+(@oca3,@p_bong_cai,3,15000),(@oca3,@p_ca_rot,2,25000),
+(@of1,@p_rau_muong,4,12000),(@of1,@p_cai_ngot,2,15000),
+(@of2,@p2_cam,1,35000),(@of2,@p2_thanh_long,1,35000),
+(@of3,@p_bong_cai,3,15000),(@of3,@p_hanh_tay,2,25000);
+
+-- 11. REVIEWS
+SET @ood1=(SELECT order_detail_id FROM order_details WHERE order_id=@od1 LIMIT 1);
+SET @ood2=(SELECT order_detail_id FROM order_details WHERE order_id=@od1 LIMIT 1 OFFSET 1);
+SET @ood3=(SELECT order_detail_id FROM order_details WHERE order_id=@od2 LIMIT 1);
+SET @ood4=(SELECT order_detail_id FROM order_details WHERE order_id=@od3 LIMIT 1);
+SET @ood5=(SELECT order_detail_id FROM order_details WHERE order_id=@od4 LIMIT 1);
+
+INSERT INTO reviews (buyer_id,shop_owner_id,order_detail_id,rating_star,comment,evidence,reply_from_shop) VALUES
+(@buyer1_id,@shop1_id,@ood1,5.0,'Rau muống rất tươi, xanh mướt! Đóng gói cẩn thận, giao nhanh. Sẽ ủng hộ thường xuyên!','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=300&fit=crop','Cảm ơn bạn đã tin tưởng Nông Sản Xấu Mã! 🌿'),
+(@buyer1_id,@shop1_id,@ood2,4.0,'Cải ngọt tươi non, cà rốt to đều, ngọt tự nhiên. Hài lòng!',NULL,'Cảm ơn bạn đã đánh giá! Chúng tôi sẽ cố gắng hoàn thiện hơn!'),
+(@buyer1_id,@shop1_id,@ood3,5.0,'Dâu tây Đà Lạt tuyệt vời! Táo giòn ngọt. Đáng tiền lắm!','https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=400&h=300&fit=crop','Dâu tây nhập trực tiếp từ Đà Lạt mỗi sáng 🍓'),
+(@buyer1_id,@shop2_id,@ood4,4.5,'Cam ngọt lịm, dưa hấu đỏ au. Đóng gói cẩn thận không bị dập.',NULL,'Cảm ơn bạn đã ủng hộ Vườn Xanh Bình Dương! 🍊'),
+(@buyer1_id,@shop2_id,@ood5,5.0,'Xoài thơm lừng, bưởi không hạt, cam ngon xuất sắc!','https://images.unsplash.com/photo-1553279768-865429fa0078?w=400&h=300&fit=crop','Đây đều là đặc sản miền Tây chính gốc! 🌟');
+
+UPDATE users SET rating_average=4.8 WHERE id=@shop1_id;
+UPDATE users SET rating_average=4.7 WHERE id=@shop2_id;
+
+-- 12. PAYMENTS
+INSERT INTO payments (order_id,payment_date,amount,payment_gateway,status,created_at,updated_at,payos_order_code) VALUES
+(@od2,DATE_SUB(NOW(),INTERVAL 2 DAY),245000,'PAYOS','SUCCESS',DATE_SUB(NOW(),INTERVAL 2 DAY),DATE_SUB(NOW(),INTERVAL 2 DAY),'FOOD20240001'),
+(@od4,DATE_SUB(NOW(),INTERVAL 4 DAY),217000,'PAYOS','SUCCESS',DATE_SUB(NOW(),INTERVAL 4 DAY),DATE_SUB(NOW(),INTERVAL 4 DAY),'FOOD20240002'),
+(@os2,NULL,225000,'PAYOS','PENDING',DATE_SUB(NOW(),INTERVAL 3 HOUR),NOW(),'FOOD20240003'),
+(@os4,NULL,188000,'PAYOS','PENDING',DATE_SUB(NOW(),INTERVAL 90 MINUTE),NOW(),'FOOD20240004'),
+(@op2,NULL,125000,'PAYOS','PENDING',DATE_SUB(NOW(),INTERVAL 1 HOUR),NOW(),'FOOD20240005');
+
+-- 13. WITHDRAW REQUESTS
+INSERT INTO withdraw_requests (admin_id,wallet_id,reason,admin_note,created_at,processed_at,status,amount,fee,receive_amount,bank_name,bank_account_number,bank_account_holder,payout_provider,payout_status) VALUES
+(1,@wallet_shop1_id,'Rút tiền doanh thu tháng này','Đã xác nhận, đang xử lý',DATE_SUB(NOW(),INTERVAL 1 DAY),DATE_SUB(NOW(),INTERVAL 12 HOUR),'APPROVED',200000,5000,195000,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','PENDING'),
+(1,@wallet_shop2_id,'Rút tiền tuần',NULL,DATE_SUB(NOW(),INTERVAL 2 HOUR),NULL,'PENDING',150000,3750,146250,'Techcombank','19034567890123','LE THI NGOC','PAYOS','CREATED'),
+(1,@wallet_shop1_id,'Rút tiền tuần trước','Đã chuyển khoản thành công',DATE_SUB(NOW(),INTERVAL 7 DAY),DATE_SUB(NOW(),INTERVAL 6 DAY),'SUCCESS',128000,3200,124800,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','SUCCESS');
+
+-- 14. NOTIFICATIONS
+INSERT INTO notifications (admin_id,title,message,evidence,create_at,receiver_type) VALUES
+(1,'🌿 Chào mừng đến Food Market!','Chào mừng bạn đến với Food Market - nền tảng mua sắm rau củ quả sạch hàng đầu! Khám phá hàng trăm sản phẩm tươi ngon từ các vườn rau organic uy tín.',NULL,NOW(),'BUYER'),
+(1,'🎉 Khuyến mãi tháng này - Giảm 20% rau củ','Tháng này Food Market có chương trình khuyến mãi đặc biệt! Giảm 20% tất cả sản phẩm rau củ khi đặt đơn từ 100.000đ. Đừng bỏ lỡ!','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&h=400&fit=crop',DATE_SUB(NOW(),INTERVAL 1 DAY),'BUYER'),
+(1,'📦 Cập nhật chính sách giao hàng','Food Market vừa cập nhật: Miễn phí ship cho đơn từ 200.000đ. Giao hàng trong 2-4 giờ tại TP.HCM và Bình Dương.',NULL,DATE_SUB(NOW(),INTERVAL 2 DAY),'BUYER,SHOP_OWNER'),
+(1,'🏪 Thông báo Shop: Cập nhật quy định bán hàng','Kính gửi các Shop, vui lòng cập nhật thông tin sản phẩm đầy đủ để tăng tỷ lệ chuyển đổi đơn hàng.',NULL,DATE_SUB(NOW(),INTERVAL 3 DAY),'SHOP_OWNER'),
+(1,'🚚 Thông báo Shipper: Khu vực giao hàng mới','Food Market mở rộng sang Bình Dương và Đồng Nai. Shipper đăng ký khu vực mới được phụ cấp thêm 5.000đ/đơn.',NULL,DATE_SUB(NOW(),INTERVAL 4 DAY),'SHIPPER'),
+(1,'⭐ Hệ thống đánh giá mới','Food Market vừa ra mắt hệ thống đánh giá mới! Shop có rating cao sẽ được hiển thị ưu tiên trên trang chủ.',NULL,DATE_SUB(NOW(),INTERVAL 5 DAY),'BUYER,SHOP_OWNER');
+
+SET @n1=(SELECT not_id FROM notifications WHERE title LIKE '%Chào mừng%' LIMIT 1);
+SET @n2=(SELECT not_id FROM notifications WHERE title LIKE '%Khuyến mãi%' LIMIT 1);
+SET @n3=(SELECT not_id FROM notifications WHERE title LIKE '%giao hàng%' LIMIT 1);
+SET @n4=(SELECT not_id FROM notifications WHERE title LIKE '%quy định%' LIMIT 1);
+SET @n5=(SELECT not_id FROM notifications WHERE title LIKE '%Shipper%' LIMIT 1);
+SET @n6=(SELECT not_id FROM notifications WHERE title LIKE '%đánh giá%' LIMIT 1);
+
+INSERT INTO user_notifications (user_id,notification_id,is_read,is_deleted) VALUES
+(@buyer1_id,@n1,TRUE,FALSE),(@buyer1_id,@n2,FALSE,FALSE),(@buyer1_id,@n3,FALSE,FALSE),(@buyer1_id,@n6,FALSE,FALSE),
+(@shop1_id,@n3,TRUE,FALSE),(@shop1_id,@n4,FALSE,FALSE),(@shop1_id,@n6,FALSE,FALSE),
+(@shop2_id,@n3,TRUE,FALSE),(@shop2_id,@n4,FALSE,FALSE),
+(@shipper1_id,@n5,FALSE,FALSE);
+
+-- 15. BLOGS
+INSERT INTO blogs (admin_id,title,content,picture_url,status,category,create_at) VALUES
+(1,'Mẹo chọn rau củ quả tươi ngon không hóa chất','Việc lựa chọn rau củ quả sạch là ưu tiên hàng đầu.\n\n1. Màu sắc tự nhiên, không bóng bẩy.\n2. Rau lá tươi giòn, không vàng úa.\n3. Có thể có lỗ sâu nhỏ - ít thuốc BVTV.\n4. Ngửi thấy mùi tự nhiên đặc trưng.','https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=400&fit=crop','PUBLISHED','Kiến thức',NOW()),
+(1,'Thực đơn detox rau củ 7 ngày cho người bận rộn','Detox bằng rau củ quả không cần phức tạp:\n- Sáng: Nước ép cần tây + cà rốt + táo\n- Trưa: Salad xà lách + cà chua + dưa leo\n- Tối: Canh rau ngọt với bông cải xanh','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773920858/brands/a23bsuby6hhu2ty2r3bb.jpg','PUBLISHED','Sức khỏe',NOW()),
+(1,'Trái cây miền Nam theo mùa - Nên mua gì?','Mùa hè là thời điểm vàng của trái cây Nam Bộ:\n- Xoài cát Hòa Lộc: ngọt đậm thơm lừng\n- Thanh long ruột đỏ: mọng nước bổ dưỡng\n- Bưởi da xanh: thanh ngọt không hạt\n- Ổi ruột đỏ: giòn ngọt vitamin C cao','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773921072/brands/zhzaxj3de5vhhuw2ankp.jpg','PUBLISHED','Tin tức',NOW());
+
+-- 16. BOT KNOWLEDGE (CHỈ POLICY + FAQ - KHÔNG có PRODUCT/BUILD_PLAN)
+-- Lý do: để AI tự gen câu trả lời và RAG service tự match product từ DB thật
+-- Nếu có PRODUCT knowledge hardcode → AI sẽ dùng text đó thay vì match product link
+INSERT INTO bot_knowledge (type,title,content,keywords,active) VALUES
+
+('POLICY','Chính sách giao hàng',
+'Food Market hỗ trợ giao hàng toàn quốc.\n- Nội thành TP.HCM và Bình Dương: giao trong 2-4 giờ.\n- Tỉnh thành khác: 1-3 ngày làm việc.\n- Phí giao hàng: 15.000đ - 30.000đ tùy khu vực.\n- Miễn phí giao hàng cho đơn từ 200.000đ trở lên.\n- Rau củ quả tươi được đóng gói lạnh giữ độ tươi.',
+'giao hàng, ship, phí ship, vận chuyển, bao lâu, miễn phí ship',TRUE),
+
+('POLICY','Chính sách đổi trả và hoàn tiền',
+'Food Market cam kết chất lượng sản phẩm:\n- Đổi trả miễn phí trong 24 giờ nếu không tươi, dập nát hoặc không đúng mô tả.\n- Hoàn tiền 100% nếu sản phẩm bị lỗi do shop hoặc shipper.\n- Liên hệ hotline hoặc chat trực tiếp để được hỗ trợ.\n- Chụp ảnh sản phẩm lỗi gửi kèm để xử lý nhanh hơn.',
+'đổi trả, hoàn tiền, lỗi, không tươi, dập, chất lượng, khiếu nại',TRUE),
+
+('POLICY','Phương thức thanh toán',
+'Food Market hỗ trợ nhiều hình thức thanh toán:\n- COD: Thanh toán tiền mặt khi nhận hàng.\n- Chuyển khoản ngân hàng.\n- PayOS: Quét mã QR thanh toán nhanh.',
+'thanh toán, COD, chuyển khoản, PayOS, QR',TRUE),
+
+('POLICY','Chính sách chất lượng sản phẩm',
+'Food Market đảm bảo chất lượng nghiêm ngặt:\n- Tất cả sản phẩm có nguồn gốc xuất xứ rõ ràng.\n- Ưu tiên sản phẩm đạt chuẩn VietGAP, GlobalGAP hoặc Organic.\n- Kiểm tra chất lượng trước khi đưa lên sàn.\n- Shop vi phạm chất lượng sẽ bị xử lý theo quy định.',
+'chất lượng, organic, VietGAP, an toàn, nguồn gốc, xuất xứ',TRUE),
+
+('FAQ','Làm thế nào để đặt hàng?',
+'Đặt hàng trên Food Market rất đơn giản:\n1. Tìm kiếm sản phẩm hoặc duyệt theo danh mục.\n2. Chọn sản phẩm và thêm vào giỏ hàng.\n3. Điền địa chỉ giao hàng và chọn thanh toán.\n4. Xác nhận đơn hàng và chờ shop xác nhận.\n5. Shipper sẽ giao hàng trong 2-4 giờ.',
+'đặt hàng, mua hàng, giỏ hàng, checkout, order',TRUE),
+
+('FAQ','Làm thế nào để theo dõi đơn hàng?',
+'Bạn có thể theo dõi đơn hàng:\n- Vào mục "Đơn hàng của tôi" trong tài khoản.\n- Xem trạng thái: Chờ xác nhận → Đã xác nhận → Đang giao → Đã giao.\n- Khi shipper đang giao, có thể xem GPS thời gian thực.\n- Nhận thông báo cập nhật trạng thái qua app.',
+'theo dõi đơn, trạng thái đơn hàng, GPS, shipper đang giao',TRUE),
+
+('FAQ','Làm thế nào để bảo quản rau củ quả tươi lâu?',
+'Mẹo bảo quản rau củ quả:\n- Rau lá (rau muống, cải ngọt, xà lách, cải bó xôi, mồng tơi, rau ngót): Bọc khăn ẩm, ngăn mát tủ lạnh, dùng trong 3-5 ngày.\n- Củ (cà rốt, khoai tây, khoai lang, bí đỏ, bí đao, su su, cà tím): Nơi thoáng mát, tránh ánh nắng, dùng 1-2 tuần.\n- Trái cây chín (chuối, xoài, ổi, dưa hấu): Nhiệt độ phòng 3-5 ngày.\n- Trái cây chua (cam, bưởi, dâu tây, nho, thanh long): Ngăn mát 5-7 ngày.\n- Gia vị (tỏi, gừng, nghệ, sả, hành tím): Nơi khô thoáng 2-4 tuần.',
+'bảo quản, tươi lâu, tủ lạnh, để được bao lâu, hư, úa',TRUE),
+
+('FAQ','Tôi muốn lên kế hoạch ăn uống thì làm thế nào?',
+'Food Market có tính năng Build Plan - Lên kế hoạch ăn uống:\n- Vào mục "Thực đơn" trên menu.\n- Chọn số người ăn, số ngày và phong cách (gia đình, giảm cân, ăn chay, bình dân).\n- Hệ thống tự gợi ý thực đơn theo ngày với combo rau củ phù hợp.\n- Nhấn "Mua tất cả" để thêm nguyên liệu vào giỏ hàng.\n- Bạn cũng có thể hỏi chatbot để được tư vấn thực đơn chi tiết.',
+'kế hoạch ăn uống, build plan, thực đơn, meal plan, gợi ý món ăn',TRUE),
+
+('FAQ','Combo là gì và có tiết kiệm không?',
+'Combo là bộ rau củ quả chọn sẵn cho một món ăn cụ thể:\n- Ví dụ: Combo nấu canh chua cá, Combo salad giảm cân, Combo xào rau thập cẩm...\n- Giá combo thường tiết kiệm 10-15% so với mua lẻ từng món.\n- Mỗi combo có mô tả chi tiết nguyên liệu và gợi ý nấu ăn.\n- Chọn combo theo bữa: Sáng, Trưa, Tối hoặc Bữa phụ.\n- Vào mục Combo hoặc Build Plan để xem tất cả.',
+'combo, mua combo, nguyên liệu, combo nấu ăn, tiết kiệm, set',TRUE),
+
+('FAQ','Làm thế nào để liên hệ hỗ trợ?',
+'Liên hệ Food Market qua nhiều kênh:\n- Chat với trợ lý AI ngay trên app (biểu tượng chat góc phải).\n- Nhắn tin trực tiếp với shop qua tính năng chat.\n- Email: support@foodmarket.vn\n- Hotline: 1900-xxxx (8h-22h mỗi ngày)\nThời gian phản hồi thường trong vòng 30 phút.',
+'liên hệ, hỗ trợ, hotline, chat, email, tư vấn',TRUE);
+
+SET FOREIGN_KEY_CHECKS = 1;
