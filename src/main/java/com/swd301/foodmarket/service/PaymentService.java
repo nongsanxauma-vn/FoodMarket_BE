@@ -16,8 +16,6 @@ public interface PaymentService {
 
     PaymentResponse createPaymentWithPayOS(CreatePaymentRequest request);
 
-    void handlePayOSWebhook(PayOSWebhookRequest payload);
-
     void confirmPaymentByOrderCode(String orderCode);
 
     void cancelPaymentByOrderCode(String orderCode);

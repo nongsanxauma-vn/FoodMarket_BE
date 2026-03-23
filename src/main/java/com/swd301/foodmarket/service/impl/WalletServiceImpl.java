@@ -218,6 +218,9 @@ public class WalletServiceImpl implements WalletService {
         platformWallet.setTotalBalance(
                 platformWallet.getTotalBalance().subtract(wr.getReceiveAmount())
         );
+        platformWallet.setFrozenBalance(
+                platformWallet.getFrozenBalance().subtract(wr.getReceiveAmount())
+        );
         platformWallet.setCommissionWallet(
                 platformWallet.getCommissionWallet().add(wr.getFee())
         );

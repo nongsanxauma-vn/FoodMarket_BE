@@ -3,7 +3,10 @@ package com.swd301.foodmarket.enums;
 public enum ReturnStatus {
 
     PENDING,
+    SHOP_APPROVED,
     APPROVED,
     REJECTED,
-    COMPLETED
+    DISPUTED,
+    COMPLETED,
+    REFUND_PENDING
 }

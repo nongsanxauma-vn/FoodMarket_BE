@@ -51,12 +51,7 @@ public class PaymentController {
                 .build();
     }
 
-    @PostMapping("/webhook/payos")
-    public ApiResponse<String> handlePayOSWebhook(@RequestBody PayOSWebhookRequest payload) {
-        log.info("📩 PayOS webhook: {}", payload);
-        paymentService.handlePayOSWebhook(payload);
-        return ApiResponse.<String>builder().result("OK").build();
-    }
+
     @PostMapping("/{orderCode}/confirm")
     public ApiResponse<String> confirmPayment(@PathVariable String orderCode) {
 

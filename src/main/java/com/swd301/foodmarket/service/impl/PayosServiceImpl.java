@@ -7,6 +7,7 @@ import com.swd301.foodmarket.dto.request.PayOSCreateRequest;
 import com.swd301.foodmarket.dto.request.PayosPayoutRequest;
 import com.swd301.foodmarket.dto.response.PayOSCreateResponse;
 import com.swd301.foodmarket.dto.response.PayosPayoutResponse;
+import com.swd301.foodmarket.dto.response.PayOSPaymentInfoResponse;
 import com.swd301.foodmarket.entity.PayosPayoutResult;
 import com.swd301.foodmarket.service.PayosService;
 import lombok.RequiredArgsConstructor;
@@ -133,9 +134,9 @@ public class PayosServiceImpl implements PayosService {
         PayOSCreateRequest request = PayOSCreateRequest.builder()
                 .orderCode(Long.valueOf(orderCode))
                 .amount(amount.longValue())
-                .description("Rut tien:  " + bankAccountHolder)
-                .returnUrl("http://localhost:3000/payment/success")
-                .cancelUrl("http://localhost:3000/payment/cancel")
+                .description(truncateDescription("Rut tien " + bankAccountHolder))
+                .returnUrl("http://localhost:3000/admin/disputes")
+                .cancelUrl("http://localhost:3000/admin/disputes")
                 .build();
 
         PayOSCreateResponse response = createPaymentLink(request);
@@ -165,7 +166,7 @@ public class PayosServiceImpl implements PayosService {
         PayOSCreateRequest request = PayOSCreateRequest.builder()
                 .orderCode(orderCode)
                 .amount(amount.longValue())
-                .description("Thanh toan - " + customerName)
+                .description(truncateDescription("Thanh toan " + customerName))
                 .returnUrl("http://localhost:3000/payment/success")
                 .cancelUrl("http://localhost:3000/payment/cancel")
                 .build();
@@ -187,6 +188,19 @@ public class PayosServiceImpl implements PayosService {
                 .qrCodeUrl(response.getData().getQrCode())
                 .build();
     }
+    private String truncateDescription(String desc) {
+        if (desc == null) return "Thanh toan FoodMarket";
+        // Remove accents
+        String normalized = java.text.Normalizer.normalize(desc, java.text.Normalizer.Form.NFD);
+        String nonAccented = normalized.replaceAll("\\p{InCombiningDiacriticalMarks}+", "");
+        // Only keep alphanumeric and space
+        String sanitized = nonAccented.replaceAll("[^a-zA-Z0-9 ]", "");
+        if (sanitized.length() > 25) {
+            return sanitized.substring(0, 25);
+        }
+        return sanitized;
+    }
+
     private String generateSignature(PayOSCreateRequest request) throws Exception {
         SortedMap<String, String> sortedParams = new TreeMap<>();
         sortedParams.put("amount", String.valueOf(request.getAmount()));
@@ -214,5 +228,30 @@ public class PayosServiceImpl implements PayosService {
         return hash.toString();
     }
 
+    @Override
+    public PayOSPaymentInfoResponse getPaymentLinkInformation(Long orderCode) {
+        try {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-client-id", clientId);
+            headers.set("x-api-key", apiKey);
+
+            HttpEntity<Void> entity = new HttpEntity<>(headers);
+
+            // Standard PayOS status check URL
+            String checkUrl = "https://api.payos.vn/v2/payment-links/" + orderCode;
+
+            ResponseEntity<PayOSPaymentInfoResponse> response = restTemplate.exchange(
+                    checkUrl, HttpMethod.GET, entity, PayOSPaymentInfoResponse.class
+            );
+
+            log.info("🔍 Check PayOS Status for {}: {}", orderCode, response.getStatusCode());
+            return response.getBody();
+
+        } catch (Exception e) {
+            log.error("❌ Lỗi khi lấy thông tin thanh toán PayOS | orderCode = {}", orderCode, e);
+            return null;
+        }
+    }
 
 }

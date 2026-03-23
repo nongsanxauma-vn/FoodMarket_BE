@@ -42,13 +42,18 @@ public class Wallet {
     @JsonIgnore
     User shipper;
 
-    // ===============================
-    // ADMIN WALLET
-    // ===============================
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "admin_id", unique = true)
     @JsonIgnore
     User admin;
+
+    // ===============================
+    // BUYER WALLET
+    // ===============================
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buyer_id", unique = true)
+    @JsonIgnore
+    User buyer;
 
     // ===============================
     // WITHDRAW REQUESTS

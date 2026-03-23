@@ -1,10 +1,14 @@
 package com.swd301.foodmarket.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.swd301.foodmarket.enums.ReturnStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "return_requests")
@@ -25,7 +29,6 @@ public class ReturnRequest {
 
     @ManyToOne
     @JoinColumn(name = "order_detail_id", nullable = false)
-    @JsonIgnore
     OrderDetail orderDetail;
 
     @ManyToOne
@@ -40,12 +43,57 @@ public class ReturnRequest {
 
     // ================= DATA =================
 
-    @Column(length = 255)
+    @Column(length = 1000)
     String reason;
 
-    @Column(length = 500)
-    String evidence;
+    @Column(length = 2000)
+    String evidence; // Semicolon separated URLs
+
+    @Column(length = 1000)
+    String shopResponse;
+
+    @Column(length = 1000)
+    String adminRemark;
+
+    @Column(precision = 18, scale = 2)
+    BigDecimal refundAmount;
+
+    @Column(name = "payout_order_code")
+    Long payoutOrderCode;
 
     @Enumerated(EnumType.STRING)
+    @Column(length = 50)
     ReturnStatus status;
+
+    @Column(name = "created_at")
+    LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
+    }
+
+    @JsonProperty("productName")
+    public String getProductName() {
+        return orderDetail != null && orderDetail.getProduct() != null ? orderDetail.getProduct().getProductName() : "Product";
+    }
+
+    @JsonProperty("quantity")
+    public Integer getQuantity() {
+        return orderDetail != null ? orderDetail.getQuantity() : 0;
+    }
+
+    @JsonProperty("unitPrice")
+    public BigDecimal getUnitPrice() {
+        return orderDetail != null ? orderDetail.getUnitPrice() : BigDecimal.ZERO;
+    }
 }
