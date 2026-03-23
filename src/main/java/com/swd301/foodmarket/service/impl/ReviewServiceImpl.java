@@ -156,6 +156,15 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    public List<ReviewResponse> getReviewsByProduct(Integer productId) {
+
+        return reviewRepository.findByOrderDetailProductId(productId)
+                .stream()
+                .map(reviewMapper::toResponse)
+                .toList();
+    }
+
+    @Override
     public PageResponse<ReviewResponse> getReviewsByShopPaged(Integer shopId, int page, int size) {
         Pageable pageable = PageRequest.of(page, size, Sort.by("id").descending());
         Page<Review> pageResult = reviewRepository.findByShopOwnerId(shopId, pageable);

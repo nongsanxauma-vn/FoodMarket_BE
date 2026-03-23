@@ -21,6 +21,7 @@ public interface ReviewService {
     List<ReviewResponse> getAllReviews();
 
     List<ReviewResponse> getReviewsByShop(Integer shopId);
+    List<ReviewResponse> getReviewsByProduct(Integer productId);
     PageResponse<ReviewResponse> getReviewsByShopPaged(Integer shopId, int page, int size);
 
     ReviewResponse replyReview(Integer reviewId, ReviewReplyRequest request);
