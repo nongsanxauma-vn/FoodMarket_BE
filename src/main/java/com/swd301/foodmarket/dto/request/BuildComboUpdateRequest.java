@@ -29,4 +29,6 @@ public class BuildComboUpdateRequest {
     MealType mealType;
 
     List<ProductComboRequest> items;
+
+    String imageUrl;
 }

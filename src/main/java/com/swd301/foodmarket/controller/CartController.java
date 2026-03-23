@@ -83,4 +83,23 @@ public class CartController {
                 .result("Cart cleared")
                 .build();
     }
+
+    @PutMapping("/build-combo/quantity")
+    public ApiResponse<CartResponse> updateBuildComboQuantity(
+            @RequestParam Integer comboId,
+            @RequestParam Integer quantity
+    ) {
+        return ApiResponse.<CartResponse>builder()
+                .result(cartService.updateBuildComboQuantity(comboId, quantity))
+                .build();
+    }
+
+    // Xóa combo
+    @DeleteMapping("/build-combo/{comboId}")
+    public ApiResponse<String> removeBuildCombo(@PathVariable Integer comboId) {
+        cartService.removeBuildCombo(comboId);
+        return ApiResponse.<String>builder()
+                .result("Build combo removed from cart")
+                .build();
+    }
 }

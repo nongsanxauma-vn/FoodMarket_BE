@@ -77,6 +77,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
 
         user.setRole(role);
+        user.setCreateAt(LocalDateTime.now());
 
         // ===== STATUS BASED ON ROLE =====
 
