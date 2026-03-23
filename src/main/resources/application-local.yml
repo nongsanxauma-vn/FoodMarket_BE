@@ -115,7 +115,9 @@ payos:
 # ===============================
 goong:
   api:
-    key: "IcOmgvOXmWEJ9EE9vdqshZHA0XwTA2JddQF93Txi"
+#    key: "IcOmgvOXmWEJ9EE9vdqshZHA0XwTA2JddQF93Txi"
+#    key: "AIzaSyC_o4JcKb93DbfDqfqVtYGs8w3Ss2SN__c"
+    key: "AIzaSyCxkGRSYU01OUQG-JTgfSWWZ-qNqemyihg"
   geocode:
     url: "https://rsapi.goong.io/geocode"
   distance:

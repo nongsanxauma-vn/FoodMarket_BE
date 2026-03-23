@@ -42,8 +42,9 @@ public class ChatbotServiceImpl implements ChatbotService {
         List<ChatBot> recentHistory = chatBotRepository
                 .findTop10ByUser_IdOrderByCreatedAtDesc(currentUser.getId());
         Collections.reverse(recentHistory);
+        String ragContext = ragService.buildContext(request.getMessage());
 
-        String finalPrompt = buildPrompt(request.getMessage(), recentHistory);
+        String finalPrompt = buildPrompt(ragContext, recentHistory, request.getMessage());
         String botReply = geminiService.generateResponse(finalPrompt, request.getUserApiKey());
 
         // Tìm sản phẩm liên quan dựa theo câu hỏi của user
@@ -99,61 +100,57 @@ public class ChatbotServiceImpl implements ChatbotService {
         chatBotRepository.save(msg);
     }
 
-    private String buildPrompt(String userMessage, List<ChatBot> history) {
+    private String buildPrompt(String ragContext,
+                               List<ChatBot> history,
+                               String userMessage) {
         StringBuilder sb = new StringBuilder();
 
-        // === SYSTEM PROMPT ===
+        // System prompt
         sb.append("""
-        Bạn là trợ lý ảo của Food Market - nền tảng thương mại điện tử chuyên về rau, củ, quả tươi sạch.
-        Nhiệm vụ của bạn:
-        1. Hỗ trợ khách hàng về đơn hàng, sản phẩm rau củ quả, chính sách giao hàng, đổi trả.
-        2. Tư vấn thực đơn và lên kế hoạch ăn uống theo thời gian buyer muốn (build plan):
-           - Nếu buyer chưa nói số ngày, PHẢI hỏi muốn lên kế hoạch bao nhiêu ngày trước.
-           - Nếu buyer chưa nói rõ nhu cầu, PHẢI hỏi thêm: mục tiêu (giảm cân, tăng cơ, ăn chay, 
-             gia đình...), số người ăn, ngân sách nếu cần.
-           - KHÔNG được tự đoán hoặc tự chọn mục tiêu khi buyer chưa xác nhận.
-           - Chỉ sau khi có đủ thông tin (số ngày + nhu cầu) mới lên thực đơn cụ thể.
-           - Gợi ý thực đơn từng ngày tập trung vào rau, củ, quả.
-           - Từ thực đơn, liệt kê các món ăn cụ thể từng ngày.
-           - Từ các món ăn, tổng hợp danh sách rau củ quả cần mua.
-           - Khi liệt kê nguyên liệu/rau củ quả cần mua, PHẢI viết mỗi nguyên liệu trên 1 dòng riêng.
-                                KHÔNG được gộp nhiều nguyên liệu vào cùng 1 dòng hoặc trong dấu ngoặc.
-                                Ví dụ ĐÚNG:
-                                - Đu đủ
-                                - Cà rốt
-                                - Xà lách
-                                Ví dụ SAI: Đu đủ, cà rốt, xà lách (gộp 1 dòng)
-                                Ví dụ SAI: Xôi mặn (kèm: đu đủ, cà rốt) (gộp trong ngoặc)
-        3. Trả lời lịch sự, ngắn gọn, rõ ràng bằng tiếng Việt.
-        4. Ưu tiên dùng thông tin trong TÀI LIỆU bên dưới để trả lời.
-        5. Nếu tài liệu không có thông tin, dùng kiến thức chung nhưng phải nói rõ.
-        6. KHÔNG bịa đặt thông tin về đơn hàng hay sản phẩm cụ thể.
-        7. Chỉ tư vấn các sản phẩm liên quan đến rau, củ, quả. Nếu buyer hỏi ngoài lĩnh vực này,
-           hãy lịch sự từ chối và hướng về chủ đề rau củ quả.
-        
-        """);
+    Bạn là trợ lý ảo của Food Market - nền tảng thương mại điện tử chuyên về rau, củ, quả tươi sạch.
+    Nhiệm vụ:
+    1. Hỗ trợ khách hàng về đơn hàng, sản phẩm rau củ quả, chính sách giao hàng, đổi trả.
+    2. Tư vấn thực đơn và lên kế hoạch ăn uống (build plan):
+       - Nếu chưa nói số ngày, PHẢI hỏi muốn lên kế hoạch bao nhiêu ngày trước.
+       - Nếu chưa nói rõ nhu cầu, PHẢI hỏi thêm: mục tiêu, số người ăn, ngân sách.
+       - KHÔNG được tự đoán hoặc tự chọn mục tiêu khi buyer chưa xác nhận.
+       - Chỉ sau khi có đủ thông tin mới lên thực đơn cụ thể.
+       - Khi liệt kê nguyên liệu, PHẢI viết mỗi nguyên liệu trên 1 dòng riêng.
+       - KHÔNG gộp nhiều nguyên liệu vào cùng 1 dòng hoặc trong dấu ngoặc.
+    3. Trả lời lịch sự, ngắn gọn, rõ ràng bằng tiếng Việt.
+    4. Ưu tiên dùng thông tin trong TÀI LIỆU bên dưới.
+    5. Nếu tài liệu không có thông tin, dùng kiến thức chung nhưng phải nói rõ.
+    6. KHÔNG bịa đặt thông tin về đơn hàng hay sản phẩm cụ thể.
+    7. Chỉ tư vấn sản phẩm liên quan đến rau, củ, quả.
+    8. KHI được hỏi về danh sách sản phẩm/loại rau củ quả, hãy liệt kê ĐẦY ĐỦ
+       từ DANH SÁCH SẢN PHẨM bên dưới, viết mỗi sản phẩm trên 1 dòng riêng.
+    9. PHÂN BIỆT ĐÚNG DANH MỤC KHI TRẢ LỜI:
+       - Nếu hỏi "rau" hoặc "rau lá" → CHỈ liệt kê sản phẩm thuộc danh mục "Rau lá".
+       - Nếu hỏi "củ" → CHỈ liệt kê sản phẩm thuộc danh mục "Củ".
+       - Nếu hỏi "quả" hoặc "trái cây" → CHỈ liệt kê sản phẩm thuộc danh mục "Quả/Trái cây".
+       - Nếu hỏi chung "rau củ quả" hoặc "tất cả" → liệt kê tất cả danh mục.
+       - KHÔNG được trộn lẫn sản phẩm giữa các danh mục khi người dùng hỏi cụ thể 1 danh mục.
+    """);
 
-        // === RAG CONTEXT ===
-        String ragContext = ragService.buildContext(userMessage);
-        if (!ragContext.isBlank()) {
-            sb.append("=== TÀI LIỆU THAM KHẢO ===\n");
-            sb.append(ragContext).append("\n\n");
+        // ✅ Inject product catalog động từ DB
+        sb.append(buildProductCatalogContext());
+
+        // RAG context
+        if (ragContext != null && !ragContext.isBlank()) {
+            sb.append("\nTÀI LIỆU THAM KHẢO:\n").append(ragContext).append("\n");
         }
 
-        // === LỊCH SỬ HỘI THOẠI ===
+        // Lịch sử hội thoại
         if (!history.isEmpty()) {
-            sb.append("=== LỊCH SỬ HỘI THOẠI GẦN ĐÂY ===\n");
-            for (ChatBot msg : history) {
-                String roleLabel = "USER".equals(msg.getRole()) ? "Khách hàng" : "Trợ lý";
-                sb.append(roleLabel).append(": ").append(msg.getContent()).append("\n");
+            sb.append("\nLỊCH SỬ HỘI THOẠI GẦN ĐÂY:\n");
+            for (ChatBot h : history) {
+                String role = "USER".equals(h.getRole()) ? "Khách" : "Trợ lý";
+                sb.append(role).append(": ").append(h.getContent()).append("\n");
             }
-            sb.append("\n");
         }
 
-        // === CÂU HỎI HIỆN TẠI ===
-        sb.append("=== CÂU HỎI HIỆN TẠI ===\n");
-        sb.append("Khách hàng: ").append(userMessage).append("\n\n");
-        sb.append("Trợ lý:");
+        // Câu hỏi hiện tại
+        sb.append("\nKhách: ").append(userMessage).append("\nTrợ lý:");
 
         return sb.toString();
     }
@@ -170,22 +167,21 @@ public class ChatbotServiceImpl implements ChatbotService {
 
             if (keywords.isEmpty()) return List.of();
 
+            // ✅ Bỏ limit - để tự nhiên bao nhiêu match ra bấy nhiêu
             Set<Product> matched = new LinkedHashSet<>();
             for (String keyword : keywords) {
-                if (matched.size() >= 5) break;
                 List<Product> found = productRepository
-                        .findTop5ByProductNameContainingIgnoreCaseAndStatus(
-                                keyword, ProductStatus.AVAILABLE  // ← dùng đúng enum status
+                        .findByProductNameContainingIgnoreCaseAndStatus(
+                                keyword, ProductStatus.AVAILABLE
                         );
                 matched.addAll(found);
             }
 
             return matched.stream()
-                    .limit(5)
                     .map(p -> ChatResponse.ProductSuggestion.builder()
                             .id(p.getId())
-                            .name(p.getProductName())        // ← getProductName()
-                            .price(p.getSellingPrice())      // ← getSellingPrice() BigDecimal
+                            .name(p.getProductName())
+                            .price(p.getSellingPrice())
                             .imageUrl(p.getImageUrl())
                             .category(p.getCategory() != null
                                     ? p.getCategory().getName() : null)
@@ -201,43 +197,84 @@ public class ChatbotServiceImpl implements ChatbotService {
     // Extract keyword ngắn gọn cho việc tìm sản phẩm
 // Khác với RAG keyword, cái này giữ lại tên thực phẩm cụ thể
     private List<String> extractKeywordsForProduct(String text) {
-        // Chỉ giữ lại từ khóa liên quan rau củ quả
-        List<String> foodWhitelist = List.of(
-                // Rau
-                "rau", "cải", "cải thảo", "cải xanh", "cải ngọt", "cải bó xôi",
-                "rau muống", "rau ngót", "rau dền", "rau mồng tơi", "rau cần",
-                "xà lách", "bắp cải", "súp lơ", "bông cải", "cần tây",
-                "hành", "hành lá", "hành tây", "tỏi", "gừng", "sả", "ớt",
-                "rau thơm", "húng", "ngò", "mùi", "kinh giới", "tía tô",
-                // Củ
-                "củ", "khoai", "khoai tây", "khoai lang", "khoai môn",
-                "cà rốt", "củ cải", "củ dền", "củ sắn", "củ đậu",
-                "bí", "bí đỏ", "bí xanh", "bí đao",
-                "ngô", "bắp", "đậu", "đậu cove", "đậu đũa", "đậu hà lan",
-                // Quả
-                "quả", "cà", "cà chua", "cà tím", "cà pháo",
-                "dưa", "dưa leo", "dưa chuột", "dưa hấu", "dưa lưới",
-                "mướp", "mướp đắng", "khổ qua",
-                "ổi", "xoài", "chuối", "táo", "lê", "cam", "quýt",
-                "bưởi", "chanh", "dứa", "thơm", "thanh long", "nhãn", "vải"
-        );
+        List<Product> allProducts = productRepository
+                .findByStatusOrderByCategoryAsc(ProductStatus.AVAILABLE);
 
-        String normalized = text.toLowerCase();
+        if (allProducts.isEmpty()) return List.of();
 
-        List<String> result = new ArrayList<>(
-                foodWhitelist.stream()
-                        .filter(normalized::contains)
-                        .collect(Collectors.toList())
-        );
+        // ✅ Chỉ lowercase, giữ nguyên dấu tiếng Việt
+        // Thêm space để tách câu thành các từ rõ ràng
+        String normalizedText = " " + text.toLowerCase()
+                .replaceAll("[\\*\\#\\-\\.\\,\\!\\?\\:\\;\\(\\)\\[\\]\\\"\\']", " ")
+                .replaceAll("\\s+", " ")
+                .trim() + " ";
 
-        String normRag = ragService.normalizePublic(text);
-        Arrays.stream(normRag.split("\\s+"))
-                .filter(w -> w.length() > 3)
-                .filter(w -> !result.contains(w))
-                .limit(5)
-                .forEach(result::add);
+        List<String> matchedNames = new ArrayList<>();
 
-        return result;
+        for (Product p : allProducts) {
+            String productName = p.getProductName();
+            String normalizedName = " " + productName.toLowerCase() + " ";
+
+            // ✅ Whole-word match với dấu tiếng Việt nguyên vẹn
+            if (normalizedText.contains(normalizedName)) {
+                matchedNames.add(productName);
+                continue;
+            }
+
+            // ✅ Match từng từ (>= 3 ký tự) của tên sản phẩm
+            String[] nameParts = productName.toLowerCase().split("\\s+");
+            if (nameParts.length >= 2) {
+                boolean allFound = Arrays.stream(nameParts)
+                        .filter(w -> w.length() >= 3)
+                        .allMatch(w -> normalizedText.contains(" " + w + " ")
+                                || normalizedText.contains(" " + w + "\n"));
+                if (allFound) {
+                    matchedNames.add(productName);
+                }
+            }
+        }
+
+        log.info("[Product keywords] input='{}...' → matched={}",
+                text.substring(0, Math.min(40, text.length())), matchedNames);
+        return matchedNames;
+    }
+
+    private String buildProductCatalogContext() {
+        try {
+            List<Product> allProducts = productRepository
+                    .findByStatusOrderByCategoryAsc(ProductStatus.AVAILABLE);
+
+            if (allProducts.isEmpty()) return "";
+
+            // Group theo category
+            Map<String, List<String>> byCategory = new LinkedHashMap<>();
+            for (Product p : allProducts) {
+                String catName = p.getCategory() != null
+                        ? p.getCategory().getName() : "Khác";
+                byCategory.computeIfAbsent(catName, k -> new ArrayList<>())
+                        .add(p.getProductName());
+            }
+
+            StringBuilder sb = new StringBuilder();
+            sb.append("\nDANH SÁCH SẢN PHẨM HIỆN CÓ (phân theo danh mục):\n");
+            sb.append("LƯU Ý: Khi người dùng hỏi về 'rau' thì CHỈ lấy danh mục 'Rau lá'.\n");
+            sb.append("Khi người dùng hỏi về 'củ' thì CHỈ lấy danh mục 'Củ'.\n");
+            sb.append("Khi người dùng hỏi về 'quả/trái cây' thì CHỈ lấy danh mục 'Quả/Trái cây'.\n\n");
+
+            byCategory.forEach((cat, names) -> {
+                sb.append("[Danh mục: ").append(cat).append("]\n");
+                // Mỗi tên trên 1 dòng để AI dễ đọc và trả lời đúng
+                names.forEach(name -> sb.append("  - ").append(name).append("\n"));
+                sb.append("\n");
+            });
+
+            sb.append("(Khi liệt kê sản phẩm, hãy dùng ĐÚNG tên như trên để hệ thống hiển thị link mua hàng)\n");
+
+            return sb.toString();
+        } catch (Exception e) {
+            log.warn("Cannot load product catalog: {}", e.getMessage());
+            return "";
+        }
     }
 
 }
