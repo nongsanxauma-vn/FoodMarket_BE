@@ -16,5 +16,7 @@ public interface ProductRepository extends JpaRepository<Product,Integer> {
     Page<Product> findAll(Pageable pageable);
     Page<Product> findByShopOwnerId(Integer ownerId, Pageable pageable);
     List<Product> findByExpiryDateBeforeAndStatusNot(LocalDate date, ProductStatus status);
-    List<Product> findTop5ByProductNameContainingIgnoreCaseAndStatus(String keyword, ProductStatus status);}
+    List<Product> findByProductNameContainingIgnoreCaseAndStatus(String keyword, ProductStatus status);
+    List<Product> findByStatusOrderByCategoryAsc(ProductStatus status);
+}
 

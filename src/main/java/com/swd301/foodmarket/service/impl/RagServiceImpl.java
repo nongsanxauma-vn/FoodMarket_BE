@@ -19,7 +19,7 @@ public class RagServiceImpl implements RagService {
 
     private final BotKnowledgeRepository botKnowledgeRepository;
 
-    private static final int MAX_CHUNKS = 5;
+    private static final int MAX_CHUNKS = 20;
 
     private static final List<String> STOP_WORDS = List.of(
             "la", "gi", "co", "khong", "the", "nao", "duoc", "thi", "va",

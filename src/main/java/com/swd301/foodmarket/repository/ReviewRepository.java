@@ -12,6 +12,8 @@ public interface ReviewRepository extends JpaRepository<Review, Integer> {
     Page<Review> findAll(Pageable pageable);
     Page<Review> findByShopOwnerId(Integer shopOwnerId, Pageable pageable);
 
+    List<Review> findByOrderDetailProductId(Integer productId);
+
     boolean existsByOrderDetailId(Integer orderDetailId);
 
     boolean existsByMysteryBoxId(Integer mysteryBoxId);

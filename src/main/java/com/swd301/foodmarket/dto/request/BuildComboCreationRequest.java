@@ -31,4 +31,6 @@ public class BuildComboCreationRequest {
     MealType mealType;
 
     List<ProductComboRequest> items;
+
+    String imageUrl;
 }

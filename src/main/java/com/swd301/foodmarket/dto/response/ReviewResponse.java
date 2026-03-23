@@ -26,6 +26,10 @@ public class ReviewResponse {
 
     BigDecimal ratingStar;
 
+    Integer productId;
+
+    String productName;
+
     String comment;
 
     String evidence;

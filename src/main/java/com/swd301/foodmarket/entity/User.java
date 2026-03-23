@@ -147,4 +147,6 @@ public class User {
     List<Order> shipperOrders;
 
     LocalDateTime lockedAt;
+
+    LocalDateTime createAt;
 }

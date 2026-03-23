@@ -4,6 +4,8 @@ import com.swd301.foodmarket.enums.UserStatus;
 import lombok.*;
 import lombok.experimental.FieldDefaults;
 
+import java.time.LocalDateTime;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -33,4 +35,6 @@ public class UserResponse {
     String vehicleNumber;
     String licenseImageUrl;
     String vehicleDocImageUrl;
+
+    LocalDateTime createAt;
 }
