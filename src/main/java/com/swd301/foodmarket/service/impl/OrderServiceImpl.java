@@ -486,7 +486,7 @@ public class OrderServiceImpl implements OrderService {
             long failedCount = orderRepository
                     .countByBuyerIdAndStatus(buyerId, OrderStatus.FAILED);
 
-            if (failedCount >= 3) {
+            if (failedCount == 3) {
 
                 userService.deactivateUser(buyerId);
 
