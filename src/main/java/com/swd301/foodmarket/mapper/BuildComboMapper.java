@@ -34,5 +34,6 @@ public interface BuildComboMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "shopOwner", ignore = true)
     @Mapping(target = "items", ignore = true)
+    @Mapping(target = "imageUrl", ignore = true)
     void update(@MappingTarget BuildCombo combo, BuildComboUpdateRequest request);
 }

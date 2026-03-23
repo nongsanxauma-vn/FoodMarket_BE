@@ -213,12 +213,7 @@ public class CartServiceImpl implements CartService {
                         .mysteryBoxId(null)
                         .productName(combo.getComboName())
                         .price(combo.getDiscountPrice())
-                        .imageUrl(
-                                combo.getItems() != null && !combo.getItems().isEmpty()
-                                        && combo.getItems().get(0).getProduct() != null
-                                        ? combo.getItems().get(0).getProduct().getImageUrl()
-                                        : null
-                        )
+                        .imageUrl(combo.getImageUrl())
                         .shopName(combo.getShopOwner() != null ? combo.getShopOwner().getShopName() : null)
                         .itemType("BUILD_COMBO")
                         .shopOwnerId(combo.getShopOwner() != null ? combo.getShopOwner().getId() : null);

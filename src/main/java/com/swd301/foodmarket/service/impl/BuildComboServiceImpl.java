@@ -16,10 +16,12 @@ import com.swd301.foodmarket.repository.BuildComboRepository;
 import com.swd301.foodmarket.repository.ProductRepository;
 import com.swd301.foodmarket.repository.UserRepository;
 import com.swd301.foodmarket.service.BuildComboService;
+import com.swd301.foodmarket.service.CloudinaryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -33,13 +35,19 @@ public class BuildComboServiceImpl implements BuildComboService {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final BuildComboMapper comboMapper;
+    private final CloudinaryService cloudinaryService;
 
     @Override
-    public BuildComboResponse create(BuildComboCreationRequest request) {
+    public BuildComboResponse create(BuildComboCreationRequest request, MultipartFile image) {
         User shopOwner = getCurrentUser();
 
         BuildCombo combo = comboMapper.toEntity(request);
         combo.setShopOwner(shopOwner);
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = cloudinaryService.uploadImage(image);
+            combo.setImageUrl(imageUrl);
+        }
 
         List<ProductCombo> items = request.getItems().stream().map(itemReq -> {
 
@@ -71,13 +79,18 @@ public class BuildComboServiceImpl implements BuildComboService {
     }
 
     @Override
-    public BuildComboResponse update(Integer id, BuildComboUpdateRequest request) {
+    public BuildComboResponse update(Integer id, BuildComboUpdateRequest request, MultipartFile image) {
 
         BuildCombo combo = comboRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.BUILD_COMBO_NOT_FOUND));
 
         if (!combo.getShopOwner().getId().equals(getCurrentUser().getId())) {
             throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+
+        if (image != null && !image.isEmpty()) {
+            String imageUrl = cloudinaryService.uploadImage(image);
+            combo.setImageUrl(imageUrl);
         }
 
         comboMapper.update(combo, request);

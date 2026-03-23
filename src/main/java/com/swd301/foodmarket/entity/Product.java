@@ -7,6 +7,7 @@
     import lombok.experimental.FieldDefaults;
 
     import java.math.BigDecimal;
+    import java.time.LocalDate;
     import java.util.List;
 
     @Entity
@@ -70,4 +71,7 @@
 
         @Column(length = 500)
         String imageUrl;
+
+        @Column(name = "expiry_date")
+        LocalDate expiryDate;
     }

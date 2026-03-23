@@ -31,4 +31,6 @@ public class BuildComboResponse {
 
     MealType mealType;
     List<ProductComboResponse> items;
+
+    String imageUrl;
 }
