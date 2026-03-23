@@ -96,4 +96,9 @@ public class ReturnRequest {
     public BigDecimal getUnitPrice() {
         return orderDetail != null ? orderDetail.getUnitPrice() : BigDecimal.ZERO;
     }
+
+    @JsonProperty("orderId")
+    public Integer getOrderId() {
+        return orderDetail != null && orderDetail.getOrder() != null ? orderDetail.getOrder().getId() : null;
+    }
 }

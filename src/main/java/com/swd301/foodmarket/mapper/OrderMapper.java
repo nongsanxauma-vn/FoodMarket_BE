@@ -25,7 +25,18 @@ public interface OrderMapper {
     @Mapping(target = "unitPrice", source = "unitPrice")
     @Mapping(target = "imageUrl", source = "product.imageUrl")
     @Mapping(target = "itemType", constant = "PRODUCT")
+    @Mapping(target = "isRequestedReturn", source = "isRequestedReturn")
     OrderItemResponse toItemResponse(OrderDetail detail);
+
+    @AfterMapping
+    default void mapReturnStatus(OrderDetail detail, @MappingTarget OrderItemResponse response) {
+        if (detail.getReturnRequests() != null && !detail.getReturnRequests().isEmpty()) {
+            ReturnRequest latest = detail.getReturnRequests().get(detail.getReturnRequests().size() - 1);
+            if (latest.getStatus() != null) {
+                response.setReturnStatus(latest.getStatus().name());
+            }
+        }
+    }
 
     // ================== MYSTERY BOX ==================
     @Mapping(target = "mysteryBoxId", source = "mysteryBox.id")

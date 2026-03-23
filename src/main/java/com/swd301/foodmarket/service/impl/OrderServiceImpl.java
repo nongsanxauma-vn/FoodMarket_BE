@@ -499,6 +499,13 @@ public class OrderServiceImpl implements OrderService {
 
     @Transactional
     @Override
+    public OrderResponse getOrderById(Integer id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));
+        return orderMapper.toResponse(order);
+    }
+
+    @Override
     public void deleteOrder(Integer id) {
         Order order = orderRepository.findById(id)
                 .orElseThrow(() -> new AppException(ErrorCode.ORDER_NOT_FOUND));

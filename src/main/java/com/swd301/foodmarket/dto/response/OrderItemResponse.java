@@ -22,4 +22,6 @@ public class OrderItemResponse {
 
     String  itemType;           // "PRODUCT" hoặc "MYSTERY_BOX"
     String  imageUrl;           // ảnh sản phẩm / túi mù
+    Boolean isRequestedReturn;  // đã yêu cầu trả hàng chưa
+    String  returnStatus;       // trạng thái hoàn tiền (PENDING, COMPLETED, ...)
 }
