@@ -12,6 +12,7 @@ TRUNCATE TABLE notifications;
 TRUNCATE TABLE reviews;
 TRUNCATE TABLE return_requests;
 TRUNCATE TABLE payments;
+TRUNCATE TABLE transactions;
 TRUNCATE TABLE order_details;
 TRUNCATE TABLE order_mystery_boxes;
 TRUNCATE TABLE orders;
@@ -27,11 +28,20 @@ TRUNCATE TABLE vouchers;
 TRUNCATE TABLE bot_knowledge;
 TRUNCATE TABLE blogs;
 TRUNCATE TABLE shipper_locations;
+TRUNCATE TABLE cart_item;
+TRUNCATE TABLE cart;
+TRUNCATE TABLE chat_messages;
+TRUNCATE TABLE conversations;
+TRUNCATE TABLE meal_products;
+TRUNCATE TABLE meal_item;
+TRUNCATE TABLE meal;
+TRUNCATE TABLE plan_day;
+TRUNCATE TABLE build_plans;
+TRUNCATE TABLE build_plan_items;
+TRUNCATE TABLE users;
+TRUNCATE TABLE roles;
+TRUNCATE TABLE chat_bot;
 
-DELETE FROM users WHERE email IN (
-    'buyer1@gmail.com','shipper1@gmail.com',
-    'shop1@gmail.com','shop2@gmail.com'
-);
 
 -- 1. ROLES
 INSERT INTO roles (name, description) VALUES
@@ -56,6 +66,11 @@ SET @cat_cu=(SELECT category_id FROM categories WHERE name='Củ');
 SET @cat_trai_cay=(SELECT category_id FROM categories WHERE name='Quả/Trái cây');
 
 -- 3. USERS
+INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,create_at)
+VALUES ('admin@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@admin_role_id,'ACTIVE','Hệ thống Admin','0900000000','TP.HCM','Quản trị viên hệ thống',NOW())
+ON DUPLICATE KEY UPDATE email=email;
+SET @admin_id=(SELECT id FROM users WHERE email='admin@gmail.com');
+
 INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,description,rating_average,bank_name,bank_account,bank_account_holder,create_at,logo_url)
 VALUES ('buyer1@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@buyer_role_id,'ACTIVE','Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM','Khách hàng thân thiết',5.0,'VietinBank','101888888888','NGO GIA SANG',NOW(),'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252968/brands/vxm3b2gvixlqzf7xocoy.jpg')
 ON DUPLICATE KEY UPDATE email=email;
@@ -72,7 +87,7 @@ ON DUPLICATE KEY UPDATE email=email;
 SET @shop1_id=(SELECT id FROM users WHERE email='shop1@gmail.com');
 
 INSERT INTO users (email,password,role_id,status,full_name,phone_number,address,shop_name,logo_url,description,rating_average,bank_name,bank_account,bank_account_holder,achievement,create_at)
-VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Lệ Thị Ngọc','0944444444','62 Nguyễn Bỉnh Khiêm, Dĩ An, Bình Dương','Vườn Xanh Bình Dương','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252337/brands/t9muel0yqmqfzfu3ndij.jpg','Chuyên rau củ quả tươi miền Nam, đặc sản miền Tây chất lượng cao.',4.7,'Techcombank','19034567890123','LE THI NGOC','Nông Dân Tinh Hoa',NOW())
+VALUES ('shop2@gmail.com','$2a$12$lU/EpH6mhkL4ERuMRO2cjeeT1CPHxqAyDHGwnDctIWzojS6k/oG/K',@shop_role_id,'ACTIVE','Lê Thị Ngọc','0944444444','62 Nguyễn Bỉnh Khiêm, Dĩ An, Bình Dương','Vườn Xanh Bình Dương','https://res.cloudinary.com/dfp44sbsj/image/upload/v1774252337/brands/t9muel0yqmqfzfu3ndij.jpg','Chuyên rau củ quả tươi miền Nam, đặc sản miền Tây chất lượng cao.',4.7,'Techcombank','19034567890123','LE THI NGOC','Nông Dân Tinh Hoa',NOW())
 ON DUPLICATE KEY UPDATE email=email;
 SET @shop2_id=(SELECT id FROM users WHERE email='shop2@gmail.com');
 
@@ -439,18 +454,18 @@ INSERT INTO payments (order_id,payment_date,amount,payment_gateway,status,create
 
 -- 13. WITHDRAW REQUESTS
 INSERT INTO withdraw_requests (admin_id,wallet_id,reason,admin_note,created_at,processed_at,status,amount,fee,receive_amount,bank_name,bank_account_number,bank_account_holder,payout_provider,payout_status) VALUES
-(1,@wallet_shop1_id,'Rút tiền doanh thu tháng này','Đã xác nhận, đang xử lý',DATE_SUB(NOW(),INTERVAL 1 DAY),DATE_SUB(NOW(),INTERVAL 12 HOUR),'APPROVED',200000,5000,195000,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','PENDING'),
-(1,@wallet_shop2_id,'Rút tiền tuần',NULL,DATE_SUB(NOW(),INTERVAL 2 HOUR),NULL,'PENDING',150000,3750,146250,'Techcombank','19034567890123','LE THI NGOC','PAYOS','CREATED'),
-(1,@wallet_shop1_id,'Rút tiền tuần trước','Đã chuyển khoản thành công',DATE_SUB(NOW(),INTERVAL 7 DAY),DATE_SUB(NOW(),INTERVAL 6 DAY),'SUCCESS',128000,3200,124800,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','SUCCESS');
+(@admin_id,@wallet_shop1_id,'Rút tiền doanh thu tháng này','Đã xác nhận, đang xử lý',DATE_SUB(NOW(),INTERVAL 1 DAY),DATE_SUB(NOW(),INTERVAL 12 HOUR),'APPROVED',200000,5000,195000,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','PENDING'),
+(@admin_id,@wallet_shop2_id,'Rút tiền tuần',NULL,DATE_SUB(NOW(),INTERVAL 2 HOUR),NULL,'PENDING',150000,3750,146250,'Techcombank','19034567890123','LE THI NGOC','PAYOS','CREATED'),
+(@admin_id,@wallet_shop1_id,'Rút tiền tuần trước','Đã chuyển khoản thành công',DATE_SUB(NOW(),INTERVAL 7 DAY),DATE_SUB(NOW(),INTERVAL 6 DAY),'SUCCESS',128000,3200,124800,'Vietcombank','0071000123456','TRAN VAN KIET','PAYOS','SUCCESS');
 
 -- 14. NOTIFICATIONS
 INSERT INTO notifications (admin_id,title,message,evidence,create_at,receiver_type) VALUES
-(1,'🌿 Chào mừng đến Food Market!','Chào mừng bạn đến với Food Market - nền tảng mua sắm rau củ quả sạch hàng đầu! Khám phá hàng trăm sản phẩm tươi ngon từ các vườn rau organic uy tín.',NULL,NOW(),'BUYER'),
-(1,'🎉 Khuyến mãi tháng này - Giảm 20% rau củ','Tháng này Food Market có chương trình khuyến mãi đặc biệt! Giảm 20% tất cả sản phẩm rau củ khi đặt đơn từ 100.000đ. Đừng bỏ lỡ!','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&h=400&fit=crop',DATE_SUB(NOW(),INTERVAL 1 DAY),'BUYER'),
-(1,'📦 Cập nhật chính sách giao hàng','Food Market vừa cập nhật: Miễn phí ship cho đơn từ 200.000đ. Giao hàng trong 2-4 giờ tại TP.HCM và Bình Dương.',NULL,DATE_SUB(NOW(),INTERVAL 2 DAY),'BUYER,SHOP_OWNER'),
-(1,'🏪 Thông báo Shop: Cập nhật quy định bán hàng','Kính gửi các Shop, vui lòng cập nhật thông tin sản phẩm đầy đủ để tăng tỷ lệ chuyển đổi đơn hàng.',NULL,DATE_SUB(NOW(),INTERVAL 3 DAY),'SHOP_OWNER'),
-(1,'🚚 Thông báo Shipper: Khu vực giao hàng mới','Food Market mở rộng sang Bình Dương và Đồng Nai. Shipper đăng ký khu vực mới được phụ cấp thêm 5.000đ/đơn.',NULL,DATE_SUB(NOW(),INTERVAL 4 DAY),'SHIPPER'),
-(1,'⭐ Hệ thống đánh giá mới','Food Market vừa ra mắt hệ thống đánh giá mới! Shop có rating cao sẽ được hiển thị ưu tiên trên trang chủ.',NULL,DATE_SUB(NOW(),INTERVAL 5 DAY),'BUYER,SHOP_OWNER');
+(@admin_id,'🌿 Chào mừng đến Food Market!','Chào mừng bạn đến với Food Market - nền tảng mua sắm rau củ quả sạch hàng đầu! Khám phá hàng trăm sản phẩm tươi ngon từ các vườn rau organic uy tín.',NULL,NOW(),'BUYER'),
+(@admin_id,'🎉 Khuyến mãi tháng này - Giảm 20% rau củ','Tháng này Food Market có chương trình khuyến mãi đặc biệt! Giảm 20% tất cả sản phẩm rau củ khi đặt đơn từ 100.000đ. Đừng bỏ lỡ!','https://images.unsplash.com/photo-1540420773420-3366772f4999?w=800&h=400&fit=crop',DATE_SUB(NOW(),INTERVAL 1 DAY),'BUYER'),
+(@admin_id,'📦 Cập nhật chính sách giao hàng','Food Market vừa cập nhật: Miễn phí ship cho đơn từ 200.000đ. Giao hàng trong 2-4 giờ tại TP.HCM và Bình Dương.',NULL,DATE_SUB(NOW(),INTERVAL 2 DAY),'BUYER,SHOP_OWNER'),
+(@admin_id,'🏪 Thông báo Shop: Cập nhật quy định bán hàng','Kính gửi các Shop, vui lòng cập nhật thông tin sản phẩm đầy đủ để tăng tỷ lệ chuyển đổi đơn hàng.',NULL,DATE_SUB(NOW(),INTERVAL 3 DAY),'SHOP_OWNER'),
+(@admin_id,'🚚 Thông báo Shipper: Khu vực giao hàng mới','Food Market mở rộng sang Bình Dương và Đồng Nai. Shipper đăng ký khu vực mới được phụ cấp thêm 5.000đ/đơn.',NULL,DATE_SUB(NOW(),INTERVAL 4 DAY),'SHIPPER'),
+(@admin_id,'⭐ Hệ thống đánh giá mới','Food Market vừa ra mắt hệ thống đánh giá mới! Shop có rating cao sẽ được hiển thị ưu tiên trên trang chủ.',NULL,DATE_SUB(NOW(),INTERVAL 5 DAY),'BUYER,SHOP_OWNER');
 
 SET @n1=(SELECT not_id FROM notifications WHERE title LIKE '%Chào mừng%' LIMIT 1);
 SET @n2=(SELECT not_id FROM notifications WHERE title LIKE '%Khuyến mãi%' LIMIT 1);
@@ -467,9 +482,9 @@ INSERT INTO user_notifications (user_id,notification_id,is_read,is_deleted) VALU
 
 -- 15. BLOGS
 INSERT INTO blogs (admin_id,title,content,picture_url,status,category,create_at) VALUES
-(1,'Mẹo chọn rau củ quả tươi ngon không hóa chất','Việc lựa chọn rau củ quả sạch là ưu tiên hàng đầu.\n\n1. Màu sắc tự nhiên, không bóng bẩy.\n2. Rau lá tươi giòn, không vàng úa.\n3. Có thể có lỗ sâu nhỏ - ít thuốc BVTV.\n4. Ngửi thấy mùi tự nhiên đặc trưng.','https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=400&fit=crop','PUBLISHED','Kiến thức',NOW()),
-(1,'Thực đơn detox rau củ 7 ngày cho người bận rộn','Detox bằng rau củ quả không cần phức tạp:\n- Sáng: Nước ép cần tây + cà rốt + táo\n- Trưa: Salad xà lách + cà chua + dưa leo\n- Tối: Canh rau ngọt với bông cải xanh','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773920858/brands/a23bsuby6hhu2ty2r3bb.jpg','PUBLISHED','Sức khỏe',NOW()),
-(1,'Trái cây miền Nam theo mùa - Nên mua gì?','Mùa hè là thời điểm vàng của trái cây Nam Bộ:\n- Xoài cát Hòa Lộc: ngọt đậm thơm lừng\n- Thanh long ruột đỏ: mọng nước bổ dưỡng\n- Bưởi da xanh: thanh ngọt không hạt\n- Ổi ruột đỏ: giòn ngọt vitamin C cao','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773921072/brands/zhzaxj3de5vhhuw2ankp.jpg','PUBLISHED','Tin tức',NOW());
+(@admin_id,'Mẹo chọn rau củ quả tươi ngon không hóa chất','Việc lựa chọn rau củ quả sạch là ưu tiên hàng đầu.\n\n1. Màu sắc tự nhiên, không bóng bẩy.\n2. Rau lá tươi giòn, không vàng úa.\n3. Có thể có lỗ sâu nhỏ - ít thuốc BVTV.\n4. Ngửi thấy mùi tự nhiên đặc trưng.','https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&h=400&fit=crop','PUBLISHED','Kiến thức',NOW()),
+(@admin_id,'Thực đơn detox rau củ 7 ngày cho người bận rộn','Detox bằng rau củ quả không cần phức tạp:\n- Sáng: Nước ép cần tây + cà rốt + táo\n- Trưa: Salad xà lách + cà chua + dưa leo\n- Tối: Canh rau ngọt với bông cải xanh','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773920858/brands/a23bsuby6hhu2ty2r3bb.jpg','PUBLISHED','Sức khỏe',NOW()),
+(@admin_id,'Trái cây miền Nam theo mùa - Nên mua gì?','Mùa hè là thời điểm vàng của trái cây Nam Bộ:\n- Xoài cát Hòa Lộc: ngọt đậm thơm lừng\n- Thanh long ruột đỏ: mọng nước bổ dưỡng\n- Bưởi da xanh: thanh ngọt không hạt\n- Ổi ruột đỏ: giòn ngọt vitamin C cao','https://res.cloudinary.com/dfp44sbsj/image/upload/v1773921072/brands/zhzaxj3de5vhhuw2ankp.jpg','PUBLISHED','Tin tức',NOW());
 
 -- 16. BOT KNOWLEDGE (CHỈ POLICY + FAQ - KHÔNG có PRODUCT/BUILD_PLAN)
 -- Lý do: để AI tự gen câu trả lời và RAG service tự match product từ DB thật
