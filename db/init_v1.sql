@@ -107,13 +107,16 @@ ON DUPLICATE KEY UPDATE email=email;
 SET @shop3_id=(SELECT id FROM users WHERE email='shop3@gmail.com');
 
 -- 4. WALLETS
+INSERT IGNORE INTO wallets (admin_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
+VALUES (@admin_id,'ACTIVE',100000000,100000000,0,0,0,'PLATFORM');
+
 INSERT IGNORE INTO wallets (shop_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
-VALUES (@shop1_id,'ACTIVE',350000,0,428000,0,0,'SHOP'),
-       (@shop2_id,'ACTIVE',280000,0,379000,0,0,'SHOP'),
+VALUES (@shop1_id,'ACTIVE',350000,350000,428000,0,0,'SHOP'),
+       (@shop2_id,'ACTIVE',280000,280000,379000,0,0,'SHOP'),
        (@shop3_id,'ACTIVE',0,0,0,0,0,'SHOP');
 
 INSERT IGNORE INTO wallets (shipper_id,status,total_balance,frozen_balance,total_revenue_all_time,total_withdrawn,commission_wallet,type)
-VALUES (@shipper1_id,'ACTIVE',0,1350,1350,0,0,'SHIPPER'),
+VALUES (@shipper1_id,'ACTIVE',0,0,0,0,0,'SHIPPER'),
        (@shipper2_id,'ACTIVE',0,0,0,0,0,'SHIPPER');
 
 SET @wallet_shop1_id=(SELECT wallet_id FROM wallets WHERE shop_id=@shop1_id);
@@ -366,11 +369,11 @@ SET @op2=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@
 SET @op3=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop2_id ORDER BY created_at ASC LIMIT 1);
 SET @op4=(SELECT order_id FROM orders WHERE status='PENDING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
 
-INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
-(@op1,@p_rau_muong,3,12000),(@op1,@p_cai_ngot,2,15000),(@op1,@p_ca_rot,1,25000),
-(@op2,@p_bong_cai,2,15000),(@op2,@p_xa_lach,2,15000),(@op2,@p_dua_leo,2,15000),
-(@op3,@p2_rau_ngot,3,10000),(@op3,@p2_cai_thia,2,14000),(@op3,@p2_dau_bap,1,20000),
-(@op4,@p2_dua_hau,3,12000),(@op4,@p2_thanh_long,1,35000),(@op4,@p2_xoai,1,85000);
+INSERT INTO order_details (order_id,product_id,quantity,unit_price,is_requested_return) VALUES
+(@op1,@p_rau_muong,3,12000,0),(@op1,@p_cai_ngot,2,15000,0),(@op1,@p_ca_rot,1,25000,0),
+(@op2,@p_bong_cai,2,15000,0),(@op2,@p_xa_lach,2,15000,0),(@op2,@p_dua_leo,2,15000,0),
+(@op3,@p2_rau_ngot,3,10000,0),(@op3,@p2_cai_thia,2,14000,0),(@op3,@p2_dau_bap,1,20000,0),
+(@op4,@p2_dua_hau,3,12000,0),(@op4,@p2_thanh_long,1,35000,0),(@op4,@p2_xoai,1,85000,0);
 
 INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
 (@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Rau tươi ngon nhé shop','CONFIRMED',112000,'COD',DATE_SUB(NOW(),INTERVAL 3 HOUR)),
@@ -383,11 +386,11 @@ SET @oc2=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id
 SET @oc3=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
 SET @oc4=(SELECT order_id FROM orders WHERE status='CONFIRMED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
 
-INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
-(@oc1,@p_cai_bo_xoi,2,18000),(@oc1,@p_hanh_tay,2,25000),(@oc1,@p_can_tay,2,15000),
-(@oc2,@p_dau_tay,1,180000),(@oc2,@p_tao,1,110000),
-(@oc3,@p2_cam,2,35000),(@oc3,@p2_buoi,1,65000),(@oc3,@p2_dua_hau,1,12000),
-(@oc4,@p2_ca_tim,2,22000),(@oc4,@p2_hanh_tim,1,45000);
+INSERT INTO order_details (order_id,product_id,quantity,unit_price,is_requested_return) VALUES
+(@oc1,@p_cai_bo_xoi,2,18000,0),(@oc1,@p_hanh_tay,2,25000,0),(@oc1,@p_can_tay,2,15000,0),
+(@oc2,@p_dau_tay,1,180000,0),(@oc2,@p_tao,1,110000,0),
+(@oc3,@p2_cam,2,35000,0),(@oc3,@p2_buoi,1,65000,0),(@oc3,@p2_dua_hau,1,12000,0),
+(@oc4,@p2_ca_tim,2,22000,0),(@oc4,@p2_hanh_tim,1,45000,0);
 
 INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
 (@buyer1_id,@shop1_id,@shipper1_id,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Giao nhanh giúp mình','SHIPPING',135000,'COD',DATE_SUB(NOW(),INTERVAL 2 HOUR)),
@@ -400,11 +403,11 @@ SET @os2=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=
 SET @os3=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
 SET @os4=(SELECT order_id FROM orders WHERE status='SHIPPING' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
 
-INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
-(@os1,@p_rau_muong,4,12000),(@os1,@p_cai_ngot,3,15000),(@os1,@p_bong_cai,2,15000),
-(@os2,@p_ca_rot,2,25000),(@os2,@p_khoai_tay,2,30000),(@os2,@p_bi_do,2,22000),
-(@os3,@p2_xoai,2,85000),(@os3,@p2_thanh_long,1,35000),
-(@os4,@p2_cam,3,35000),(@os4,@p2_buoi,2,65000);
+INSERT INTO order_details (order_id,product_id,quantity,unit_price,is_requested_return) VALUES
+(@os1,@p_rau_muong,4,12000,0),(@os1,@p_cai_ngot,3,15000,0),(@os1,@p_bong_cai,2,15000,0),
+(@os2,@p_ca_rot,2,25000,0),(@os2,@p_khoai_tay,2,30000,0),(@os2,@p_bi_do,2,22000,0),
+(@os3,@p2_xoai,2,85000,0),(@os3,@p2_thanh_long,1,35000,0),
+(@os4,@p2_cam,3,35000,0),(@os4,@p2_buoi,2,65000,0);
 
 INSERT IGNORE INTO shipper_locations (shipper_id,order_id,latitude,longitude,updated_at)
 VALUES (@shipper1_id,@os1,10.8670,106.7730,NOW());
@@ -420,11 +423,11 @@ SET @od2=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id
 SET @od3=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1 OFFSET 1);
 SET @od4=(SELECT order_id FROM orders WHERE status='DELIVERED' AND shop_owner_id=@shop2_id ORDER BY created_at DESC LIMIT 1);
 
-INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
-(@od1,@p_rau_muong,5,12000),(@od1,@p_cai_ngot,3,15000),(@od1,@p_ca_rot,2,25000),
-(@od2,@p_dau_tay,1,180000),(@od2,@p_tao,1,110000),(@od2,@p_chuoi,1,25000),
-(@od3,@p2_cam,2,35000),(@od3,@p2_dua_hau,3,12000),(@od3,@p2_thanh_long,1,35000),
-(@od4,@p2_xoai,2,85000),(@od4,@p2_buoi,1,65000),(@od4,@p2_cam,1,35000);
+INSERT INTO order_details (order_id,product_id,quantity,unit_price,is_requested_return) VALUES
+(@od1,@p_rau_muong,5,12000,0),(@od1,@p_cai_ngot,3,15000,0),(@od1,@p_ca_rot,2,25000,0),
+(@od2,@p_dau_tay,1,180000,0),(@od2,@p_tao,1,110000,0),(@od2,@p_chuoi,1,25000,0),
+(@od3,@p2_cam,2,35000,0),(@od3,@p2_dua_hau,3,12000,0),(@od3,@p2_thanh_long,1,35000,0),
+(@od4,@p2_xoai,2,85000,0),(@od4,@p2_buoi,1,65000,0),(@od4,@p2_cam,1,35000,0);
 
 INSERT INTO orders (buyer_id,shop_owner_id,shipper_id,shipping_fee,recipient_name,recipient_phone,shipping_address,shipping_latitude,shipping_longitude,shop_latitude,shop_longitude,note,status,total_amount,payment_method,created_at) VALUES
 (@buyer1_id,@shop1_id,NULL,15000,'Ngô Gia Sang','0911111111','Đ. Võ Trường Toản, Linh Trung, Thủ Đức, TP.HCM',10.8651,106.7752,10.8697,106.7717,'Đặt nhầm sản phẩm','CANCELLED',75000,'COD',DATE_SUB(NOW(),INTERVAL 5 DAY)),
@@ -441,13 +444,13 @@ SET @of1=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@s
 SET @of2=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@shop2_id LIMIT 1);
 SET @of3=(SELECT order_id FROM orders WHERE status='FAILED' AND shop_owner_id=@shop1_id ORDER BY created_at DESC LIMIT 1);
 
-INSERT INTO order_details (order_id,product_id,quantity,unit_price) VALUES
-(@oca1,@p_rau_muong,3,12000),(@oca1,@p_xa_lach,2,15000),
-(@oca2,@p2_cam,2,35000),(@oca2,@p2_dua_hau,1,12000),
-(@oca3,@p_bong_cai,3,15000),(@oca3,@p_ca_rot,2,25000),
-(@of1,@p_rau_muong,4,12000),(@of1,@p_cai_ngot,2,15000),
-(@of2,@p2_cam,1,35000),(@of2,@p2_thanh_long,1,35000),
-(@of3,@p_bong_cai,3,15000),(@of3,@p_hanh_tay,2,25000);
+INSERT INTO order_details (order_id,product_id,quantity,unit_price,is_requested_return) VALUES
+(@oca1,@p_rau_muong,3,12000,0),(@oca1,@p_xa_lach,2,15000,0),
+(@oca2,@p2_cam,2,35000,0),(@oca2,@p2_dua_hau,1,12000,0),
+(@oca3,@p_bong_cai,3,15000,0),(@oca3,@p_ca_rot,2,25000,0),
+(@of1,@p_rau_muong,4,12000,0),(@of1,@p_cai_ngot,2,15000,0),
+(@of2,@p2_cam,1,35000,0),(@of2,@p2_thanh_long,1,35000,0),
+(@of3,@p_bong_cai,3,15000,0),(@of3,@p_hanh_tay,2,25000,0);
 
 -- 11. REVIEWS
 SET @ood1=(SELECT order_detail_id FROM order_details WHERE order_id=@od1 LIMIT 1);
@@ -552,5 +555,18 @@ INSERT INTO bot_knowledge (type,title,content,keywords,active) VALUES
 ('FAQ','Làm thế nào để liên hệ hỗ trợ?',
 'Liên hệ Food Market qua nhiều kênh:\n- Chat với trợ lý AI ngay trên app (biểu tượng chat góc phải).\n- Nhắn tin trực tiếp với shop qua tính năng chat.\n- Email: support@foodmarket.vn\n- Hotline: 1900-xxxx (8h-22h mỗi ngày)\nThời gian phản hồi thường trong vòng 30 phút.',
 'liên hệ, hỗ trợ, hotline, chat, email, tư vấn',TRUE);
+
+-- 15. RETURN REQUESTS (Sample Data)
+SET @od1_det=(SELECT order_detail_id FROM order_details WHERE order_id=@od1 LIMIT 1);
+SET @od2_det=(SELECT order_detail_id FROM order_details WHERE order_id=@od2 LIMIT 1);
+SET @od3_det=(SELECT order_detail_id FROM order_details WHERE order_id=@od3 LIMIT 1);
+
+INSERT INTO return_requests (order_detail_id, shop_owner_id, buyer_id, reason, evidence, status, refund_amount, created_at, updated_at) VALUES 
+(@od1_det, @shop1_id, @buyer1_id, 'Sản phẩm không tươi như quảng cáo, bị héo nhiều khi nhận hàng', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253772/brands/sftnvmjw2mvym1plcpql.jpg', 'PENDING', 35000, DATE_SUB(NOW(), INTERVAL 1 HOUR), DATE_SUB(NOW(), INTERVAL 1 HOUR)),
+(@od2_det, @shop1_id, @buyer1_id, 'Giao nhầm loại táo, mình đặt táo Fuji nhưng giao táo thường', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253772/brands/sftnvmjw2mvym1plcpql.jpg', 'SHOP_APPROVED', 110000, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(@od3_det, @shop2_id, @buyer1_id, 'Cam bị dập nát do quá trình vận chuyển không cẩn thận', 'https://res.cloudinary.com/dfp44sbsj/image/upload/v1774253772/brands/sftnvmjw2mvym1plcpql.jpg', 'COMPLETED', 70000, DATE_SUB(NOW(), INTERVAL 2 DAY), DATE_SUB(NOW(), INTERVAL 2 DAY));
+
+-- Update is_requested_return flag for mapped details
+UPDATE order_details SET is_requested_return = 1 WHERE order_detail_id IN (@od1_det, @od2_det, @od3_det);
 
 SET FOREIGN_KEY_CHECKS = 1;

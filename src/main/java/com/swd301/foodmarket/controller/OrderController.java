@@ -59,6 +59,13 @@ public class OrderController {
                 .build();
     }
 
+    @GetMapping("/{id}")
+    public ApiResponse<OrderResponse> getOrderById(@PathVariable Integer id) {
+        return ApiResponse.<OrderResponse>builder()
+                .result(orderService.getOrderById(id))
+                .build();
+    }
+
     /**
      * ✅ Preview phí ship trước khi đặt hàng
      * FE gọi khi buyer nhập địa chỉ ở trang Checkout

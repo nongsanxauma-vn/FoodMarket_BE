@@ -15,6 +15,7 @@ public interface OrderService {
     OrderResponse updateOrder(Integer id, OrderUpdateRequest request);
     List<OrderResponse> getOrdersByUserId(Integer userId);
     PageResponse<OrderResponse> getOrdersByUserIdPaged(Integer userId, int page, int size);
+    OrderResponse getOrderById(Integer id);
     void deleteOrder(Integer id);
 
     BigDecimal calculateShippingFee(String shippingAddress, Integer shopId);
